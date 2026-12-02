@@ -1,6 +1,6 @@
 # Base de teste da Central COA
 
-- Endereço: https://jvitoradm19.github.io/registro-de-molhagem/teste/
+- Endereço: https://joaovitor-crv.github.io/registro-de-molhagem/teste/
 - É o `index.html` oficial com as mudanças em avaliação (`mudancas/*.py`, aplicadas em ordem) e uma faixa vermelha. **Não grava nada no banco**: só login e leitura funcionam; registrar, editar e cadastrar dão "Base de teste".
 - Gerar de novo depois de mudar o oficial ou uma mudança:
   `python3 teste/gerar_teste.py index.html teste/index.html teste/mudancas/*.py`
