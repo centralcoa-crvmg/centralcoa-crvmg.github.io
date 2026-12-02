@@ -1429,9 +1429,9 @@ function mnJanelaAnterior(){const hm2=v=>{const [h,mm]=(v||"0:0").split(":").map
   return {hi:ph,hf:pf,viraDe:hi-len<0?ph:null,txt:fmt(ph)+"–"+fmt(pf)};}
 const mnLimLbl=()=>MN.res.lim?`acima de ${mnNum(MN.res.lim)} RPM`:"acima do limite de RPM";
 function mnTol(tipo){const v=$("#mnTol").value;if(v!=="")return (+v)/100;return tipo&&MN.res.mediaTipo&&tipo in MN.res.mediaTipo?MN.res.mediaTipo[tipo]:MN.res.media;}
-function mnComp(x,prev){if(!prev)return "";const p=x.lig?x.exc/x.lig:0;if(!prev.lig)return `<td class="num" style="color:var(--muted)">—</td><td class="num" style="color:var(--muted)">sem dados</td>`;
-  const pp=prev.exc/prev.lig,d=(p-pp)*100,s=Math.abs(d)<0.05?"=":d>0?"▲":"▼",cor=s==="▲"?"var(--late)":s==="▼"?"var(--ok)":"var(--muted)";
-  return `<td class="num">${mnPct(pp)}</td><td class="num" style="color:${cor};font-weight:700">${s} ${Math.abs(d).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} p.p.</td>`;}
+function mnComp(x,prev){if(!prev)return "";if(!prev.lig)return `<td class="num" style="color:var(--muted)">—</td><td class="num" style="color:var(--muted)">sem dados</td>`;
+  const d=Math.round(x.exc/60)-Math.round(prev.exc/60),s=d===0?"=":d>0?"▲":"▼",cor=s==="▲"?"var(--late)":s==="▼"?"var(--ok)":"var(--muted)";
+  return `<td class="num">${mnHM(prev.exc)}</td><td class="num" style="color:${cor};font-weight:700">${s} ${mnHM(Math.abs(d)*60)}</td>`;}
 function mnLinhaTab(nome,x,extra,attr){const p=x.lig?x.exc/x.lig:0,po=x.lig?x.oc/x.lig:0,tol=mnTol(x.tipo||(x.eq&&MN.res.EQ.get(x.eq)?.tipo)),ocl=(+$("#mnOc").value||10)/100;
   return `<tr class="${attr?"cl":""}" ${attr||""}><td>${nome}</td>${extra||""}<td class="num">${mnHM(x.lig)}</td><td class="num">${mnHM(x.exc)}</td><td class="num ${p>tol?"exc":""}">${mnPct(p)}<span class="mnbar"><i style="width:${Math.min(100,p*100).toFixed(1)}%"></i></span></td><td class="num">${mnNum(x.max)}</td><td class="num">${mnHM(x.oc)}</td><td class="num ${po>ocl?"exc":"okc"}">${mnPct(po)}</td>${x.__cmp??""}</tr>`;}
 const mnCab=(c1,extra)=>`<thead><tr><th>${c1}</th>${extra||""}<th class="num">Motor ligado</th><th class="num">${MN.res.lim?"Acima de "+mnNum(MN.res.lim)+" RPM":"Acima do limite"}</th><th class="num">% do tempo</th><th class="num">RPM máx.</th><th class="num">Motor ocioso</th><th class="num">% ocioso</th>${mnCab.comp||""}</tr></thead>`;
@@ -1449,7 +1449,7 @@ function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior
     <div class="kpi ${nEx?"late":""}"><div class="lbl">${MN.res.tipos.length===1?mnLimTxt(MN.res.tipos[0])+" acima de "+mnPct(tol):"Equipamentos acima da média do tipo"}</div><div class="val">${nEx}<small> de ${eqs.length}</small></div></div>
     <div class="kpi ${nOx?"late":""}"><div class="lbl">Operadores acima de ${mnPct(tol)}</div><div class="val">${nOx}<small> de ${ops.length}</small></div></div>`;
   $("#mnEq").className="mnt";$("#mnOp").className="mnt";
-  const PV=MN.res.prev;mnCab.comp=PV?`<th class="num">% anterior<br><span style="font-weight:400;text-transform:none">${PV.txt}</span></th><th class="num">Variação</th>`:"";
+  const PV=MN.res.prev;mnCab.comp=PV?`<th class="num">Acima do limite antes<br><span style="font-weight:400;text-transform:none">${PV.txt}</span></th><th class="num">Variação</th>`:"";
   for(const [k,e] of eqs)e.__cmp=PV?mnComp(e,PV.EQ.get(k)||{lig:0}):"";for(const [k,o] of ops)o.__cmp=PV?mnComp(o,PV.OP.get(k)||{lig:0}):"";
   const varios=MN.res.tipos.length>1;$("#mnTitEq").textContent=varios?"Equipamentos":mnLimTxt(MN.res.tipos[0]||"Colhedora");
   $("#mnEq").innerHTML=mnCab("Frota",`${varios?"<th>Tipo</th>":""}<th>Frente</th><th class="num">Limite RPM</th><th class="num">Oper.</th>`)+"<tbody>"+(eqs.map(([k,e])=>mnLinhaTab(`<b>${esc(k)}</b>`,e,`${varios?`<td>${esc(mnTipoTxt(e.tipo))}</td>`:""}<td>${esc(e.g.replace(/^frente\s*/i,"F"))}</td><td class="num">${mnNum(e.lim)}</td><td class="num">${e.ops.length}</td>`,`data-mneq="${esc(k)}"`)).join("")||`<tr><td colspan="9" class="empty">Nada com esses filtros.</td></tr>`)+"</tbody>";
@@ -1462,8 +1462,8 @@ function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior
   $("#mnNotaEq").textContent+=` · mínimo de ${minTxt} de motor ligado${escEq?` (${escEq} frota${escEq>1?"s":""} com menos ficaram de fora)`:""}`;
   $("#mnNotaOp").textContent=`Mínimo de ${minTxt} de motor ligado${escOp?` (${escOp} operador${escOp>1?"es":""} com menos ficaram de fora)`:""} · cada frota usa o limite de RPM do seu tipo · toque para ver as frotas e os dias`;
   mnCab.comp="";for(const [,e] of eqs)delete e.__cmp;for(const [,o] of ops)delete o.__cmp;
-  if(PV){const pt=PV.tot.lig?PV.tot.exc/PV.tot.lig:0,d=(media-pt)*100;const el=document.querySelector("#mnKpis .kpi.late .lbl:last-child");if(el)el.innerHTML+=` · anterior (${PV.txt}): <b>${mnPct(pt)}</b> ${Math.abs(d)<0.05?"=":d>0?"▲":"▼"} ${Math.abs(d).toLocaleString("pt-BR",{maximumFractionDigits:1})} p.p.`;
-    $("#mnNotaEq").textContent+=` · comparação: mesmo intervalo logo antes (${PV.txt}); ▲ = subiu (piorou), ▼ = caiu (melhorou)`;}
+  if(PV){const d=Math.round(tot.exc/60)-Math.round(PV.tot.exc/60);const el=document.querySelector("#mnKpis .kpi.late .lbl:last-child");if(el)el.innerHTML+=` · antes (${PV.txt}): <b>${mnHM(PV.tot.exc)} h</b> ${d===0?"=":d>0?"▲":"▼"} ${mnHM(Math.abs(d)*60)}`;
+    $("#mnNotaEq").textContent+=` · comparação do tempo acima do limite com o mesmo intervalo logo antes (${PV.txt}); ▲ = mais tempo (piorou), ▼ = menos tempo (melhorou)`;}
   $("#mnKpis").hidden=false;$("#mnRes").hidden=false;}
 function mnHoras(k){const e=MN.res.EQ.get(k),tol=mnTol(e.tipo),ocl=(+$("#mnOc").value||10)/100;
   const H=Array.from({length:24},(_,h)=>MN.res.HR.get(k+"|"+h)||{h,lig:0,exc:0,oc:0,max:0});const usadas=H.filter(x=>x.lig>0);

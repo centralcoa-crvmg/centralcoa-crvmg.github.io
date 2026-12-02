@@ -15,17 +15,17 @@ function mnJanelaAnterior(){const hm2=v=>{const [h,mm]=(v||"0:0").split(":").map
   return {hi:ph,hf:pf,viraDe:hi-len<0?ph:null,txt:fmt(ph)+"–"+fmt(pf)};}''')
 R('''function mnRender(){if(!MN.rows.length)return;mnCalc();''','''function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior();MN.res.prev=JA?Object.assign(mnCalc({hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}),{txt:JA.txt}):null;''')
 # colunas de comparação nas duas tabelas principais
-R('''function mnLinhaTab(nome,x,extra,attr){''','''function mnComp(x,prev){if(!prev)return "";const p=x.lig?x.exc/x.lig:0;if(!prev.lig)return `<td class="num" style="color:var(--muted)">—</td><td class="num" style="color:var(--muted)">sem dados</td>`;
-  const pp=prev.exc/prev.lig,d=(p-pp)*100,s=Math.abs(d)<0.05?"=":d>0?"▲":"▼",cor=s==="▲"?"var(--late)":s==="▼"?"var(--ok)":"var(--muted)";
-  return `<td class="num">${mnPct(pp)}</td><td class="num" style="color:${cor};font-weight:700">${s} ${Math.abs(d).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} p.p.</td>`;}
+R('''function mnLinhaTab(nome,x,extra,attr){''','''function mnComp(x,prev){if(!prev)return "";if(!prev.lig)return `<td class="num" style="color:var(--muted)">—</td><td class="num" style="color:var(--muted)">sem dados</td>`;
+  const d=Math.round(x.exc/60)-Math.round(prev.exc/60),s=d===0?"=":d>0?"▲":"▼",cor=s==="▲"?"var(--late)":s==="▼"?"var(--ok)":"var(--muted)";
+  return `<td class="num">${mnHM(prev.exc)}</td><td class="num" style="color:${cor};font-weight:700">${s} ${mnHM(Math.abs(d)*60)}</td>`;}
 function mnLinhaTab(nome,x,extra,attr){''')
 R('''<td class="num ${po>ocl?"exc":"okc"}">${mnPct(po)}</td></tr>`;}''','''<td class="num ${po>ocl?"exc":"okc"}">${mnPct(po)}</td>${x.__cmp??""}</tr>`;}''')
 R('''<th class="num">% ocioso</th></tr></thead>`;''','''<th class="num">% ocioso</th>${mnCab.comp||""}</tr></thead>`;''')
 R('''  $("#mnEq").className="mnt";$("#mnOp").className="mnt";''','''  $("#mnEq").className="mnt";$("#mnOp").className="mnt";
-  const PV=MN.res.prev;mnCab.comp=PV?`<th class="num">% anterior<br><span style="font-weight:400;text-transform:none">${PV.txt}</span></th><th class="num">Variação</th>`:"";
+  const PV=MN.res.prev;mnCab.comp=PV?`<th class="num">Acima do limite antes<br><span style="font-weight:400;text-transform:none">${PV.txt}</span></th><th class="num">Variação</th>`:"";
   for(const [k,e] of eqs)e.__cmp=PV?mnComp(e,PV.EQ.get(k)||{lig:0}):"";for(const [k,o] of ops)o.__cmp=PV?mnComp(o,PV.OP.get(k)||{lig:0}):"";''')
 R('''  $("#mnKpis").hidden=false;$("#mnRes").hidden=false;}''','''  mnCab.comp="";for(const [,e] of eqs)delete e.__cmp;for(const [,o] of ops)delete o.__cmp;
-  if(PV){const pt=PV.tot.lig?PV.tot.exc/PV.tot.lig:0,d=(media-pt)*100;const el=document.querySelector("#mnKpis .kpi.late .lbl:last-child");if(el)el.innerHTML+=` · anterior (${PV.txt}): <b>${mnPct(pt)}</b> ${Math.abs(d)<0.05?"=":d>0?"▲":"▼"} ${Math.abs(d).toLocaleString("pt-BR",{maximumFractionDigits:1})} p.p.`;
-    $("#mnNotaEq").textContent+=` · comparação: mesmo intervalo logo antes (${PV.txt}); ▲ = subiu (piorou), ▼ = caiu (melhorou)`;}
+  if(PV){const d=Math.round(tot.exc/60)-Math.round(PV.tot.exc/60);const el=document.querySelector("#mnKpis .kpi.late .lbl:last-child");if(el)el.innerHTML+=` · antes (${PV.txt}): <b>${mnHM(PV.tot.exc)} h</b> ${d===0?"=":d>0?"▲":"▼"} ${mnHM(Math.abs(d)*60)}`;
+    $("#mnNotaEq").textContent+=` · comparação do tempo acima do limite com o mesmo intervalo logo antes (${PV.txt}); ▲ = mais tempo (piorou), ▼ = menos tempo (melhorou)`;}
   $("#mnKpis").hidden=false;$("#mnRes").hidden=false;}''')
 open(p,'w').write(s)
