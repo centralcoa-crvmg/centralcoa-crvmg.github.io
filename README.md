@@ -26,3 +26,6 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 ## Caminhões e Socorro desativados (02/12/2026)
 - A pedido do usuário, as abas **Caminhões** e **Socorro** saíram do menu (não serão usadas) e o cadastro de caminhões canavieiros e frentes ficou escondido em Cadastros. O site não carrega mais esses dados.
 - O código, as funções (`molh_cam_*`, `molh_socorro_*`, `molh_trela_*`) e as tabelas continuam no Supabase, sem alteração: para voltar, é só repor os botões no menu, os nomes em `allowed()`, a chamada `carregarCam()` em `carregar()` e tirar o `hidden` do bloco de cadastro.
+
+## Nome: Central COA (02/12/2026)
+- O sistema passou a se chamar **Central COA** (topo, título da aba do navegador e tela de login). As imagens e o PDF do painel de molhagem saem como "Central COA · Controle de Poeira"; o endereço do site e o repositório continuam os mesmos.
