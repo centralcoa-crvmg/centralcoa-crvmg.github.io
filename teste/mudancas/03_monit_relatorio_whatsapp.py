@@ -6,7 +6,8 @@ def R(a,b):
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
 R('''    <div id="mnRes" hidden>''','''    <div id="mnRes" hidden>
       <div class="actions" style="margin:2px 0 10px"><button class="btn" type="button" id="mnBtnImg">Gerar imagem (WhatsApp)</button><button class="btn ghost" type="button" id="mnBtnTxt">Gerar texto (WhatsApp)</button>
-        <label style="flex:0 1 auto;flex-direction:row;align-items:center;gap:6px">Relatório: excesso de RPM acima de<input type="number" id="mnRelExc" min="1" max="100" step="1" value="20" style="width:70px;padding:6px 8px">% do tempo</label></div>''')
+        <label style="flex:0 1 auto;flex-direction:row;align-items:center;gap:6px">Relatório: excesso de RPM acima de<input type="number" id="mnRelExc" min="1" max="100" step="1" value="20" style="width:70px;padding:6px 8px">% do tempo</label></div>
+      <div class="actions" id="mnRelFrentes" style="margin:-4px 0 12px;gap:14px"></div>''')
 R('''  <div class="ov" id="mnOv" hidden>''','''  <div class="ov" id="mnRelOv" hidden><div class="ovbox" role="dialog" aria-modal="true" aria-labelledby="mnRelTit" style="width:min(760px,100%)">
     <h2 id="mnRelTit">Relatório Monit (RPM)</h2>
     <p class="hint" id="mnRelHint">Por frente, com os filtros escolhidos na tela. Envie no grupo do WhatsApp.</p>
@@ -22,16 +23,28 @@ R('''  <div class="ov" id="mnOv" hidden>''','''  <div class="ov" id="mnRelOv" hi
   </div></div>
   <div class="ov" id="mnOv" hidden>''')
 R('''function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=$("#mnFrente").value,''','''function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,''')
+R('''const R=MN.rows.filter(r=>mnEhFrente(r.g)&&(!fr||r.g===fr)&&''','''const R=MN.rows.filter(r=>mnEhFrente(r.g)&&(o.frs&&!o.fr?o.frs.has(r.g):(!fr||r.g===fr))&&''')
+R('''if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}}''','''if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();}''')
 JS=r'''
 /* ===== Relatório da aba Monit (imagem e texto para o WhatsApp), por frente ===== */
 const mnRelExc=()=>{const v=+$("#mnRelExc").value;return (v>0?v:20)/100;};
 try{const v=localStorage.getItem("molh_monit_relexc");if(v)$("#mnRelExc").value=v;}catch(e){}
 $("#mnRelExc").addEventListener("input",()=>{try{localStorage.setItem("molh_monit_relexc",$("#mnRelExc").value);}catch(e){}});
-function mnRelDados(){mnCalc();const R=MN.res,JA=mnJanelaAnterior?mnJanelaAnterior():null;
+const MN_REL_FRENTES_PADRAO=[1,2,3];
+const mnFrNum=g=>{const m=String(g).match(/(\d+)/);return m?+m[1]:null;};
+function mnRelFrentesUI(){const gs=[...new Set(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>r.g))].sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
+  let salvo=null;try{salvo=JSON.parse(localStorage.getItem("molh_monit_relfrentes")||"null");}catch(e){}
+  const marcado=g=>Array.isArray(salvo)?salvo.includes(mnFrNum(g)):MN_REL_FRENTES_PADRAO.includes(mnFrNum(g));
+  $("#mnRelFrentes").innerHTML=`<span class="hint" style="margin:0">Frentes no relatório:</span>`+gs.map(g=>`<label class="chk" style="flex:0 0 auto"><input type="checkbox" data-mnrelfr="${esc(g)}"${marcado(g)?" checked":""}>${esc(g.trim().replace(/^frente/i,"Frente"))}</label>`).join("");
+  document.querySelectorAll("[data-mnrelfr]").forEach(i=>i.addEventListener("change",()=>{try{localStorage.setItem("molh_monit_relfrentes",JSON.stringify([...document.querySelectorAll("[data-mnrelfr]:checked")].map(x=>mnFrNum(x.dataset.mnrelfr))));}catch(e){}}));}
+const mnRelFrentesSel=()=>[...document.querySelectorAll("[data-mnrelfr]:checked")].map(x=>x.dataset.mnrelfr);
+function mnRelDados(){mnCalc();const JA=mnJanelaAnterior?mnJanelaAnterior():null;
   const minAuto=$("#mnMin").value==="",minH=minAuto?mnMinAuto():(+$("#mnMin").value||0)*3600,b=$("#mnBusca").value.trim().toLowerCase();
   const excL=mnRelExc(),ocl=(+$("#mnOc").value||10)/100,frSel=$("#mnFrente").value,tp=$("#mnTipo").value;
-  const frentes=frSel?[frSel]:[...new Set(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>r.g))].sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
-  const PV=JA?Object.assign(mnCalc({hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}),{txt:JA.txt}):null;
+  const frentes=frSel?[frSel]:mnRelFrentesSel().sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
+  if(!frentes.length)throw new Error("Marque pelo menos uma frente em \"Frentes no relatório\".");
+  const frs=new Set(frentes),R=mnCalc({frs,so:true});
+  const PV=JA?Object.assign(mnCalc({frs,hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}),{txt:JA.txt}):null;
   const todos=new Set(),comExc=new Set(),comOc=new Set(),tiposVistos=new Set();
   const F=frentes.map(fr=>{const C=mnCalc({fr,so:true}),P=JA?mnCalc({fr,hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}):null;
     const eqs=[...C.EQ.entries()].filter(([k,e])=>e.lig>0&&e.lig>=minH&&(!b||k.toLowerCase().includes(b)||(e.ops||[]).some(o=>o.oper.toLowerCase().includes(b))));
@@ -44,7 +57,7 @@ function mnRelDados(){mnCalc();const R=MN.res,JA=mnJanelaAnterior?mnJanelaAnteri
   const de=$("#mnDe").selectedOptions[0]?.textContent,ate=$("#mnAte").selectedOptions[0]?.textContent,hi=$("#mnHi").value||"00:00",hf=$("#mnHf").value||"23:59";
   return {R,PV,F,excL,ocl,varios:tiposVistos.size>1,nTodos:todos.size,nExc:comExc.size,nOc:comOc.size,
     periodo:de===ate?de:de+" a "+ate,horario:(hi==="00:00"&&hf==="23:59")?"dia todo":"das "+hi+" às "+hf,
-    filtro:[tp?mnLimTxt(tp):"Todos os equipamentos",frSel?frSel.trim().replace(/^frente/i,"Frente"):"todas as frentes"].join(" · "),
+    filtro:[tp?mnLimTxt(tp):"Todos os equipamentos",(frentes.length>1?"Frentes ":"Frente ")+frentes.map(g=>mnFrNum(g)??g).join(", ").replace(/, ([^,]*)$/," e $1")].join(" · "),
     tipos:R.tipos.map(t=>mnTipoTxt(t)+" "+mnNum(mnLims()[t]||2000)).join(" · ")};}
 const mnVar=(a,b)=>{const d=Math.round(a/60)-Math.round(b/60);return (d===0?"= ":d>0?"▲ ":"▼ ")+mnHM(Math.abs(d)*60);};
 const mnP=(a,b)=>mnPct(b?a/b:0);
@@ -59,6 +72,7 @@ function mnRelTexto(){const D=mnRelDados(),T=D.R.tot,L=[];
   const tp=x=>D.varios?" ("+x.tipo+")":"";
   D.F.forEach(f=>{L.push("","*"+f.nome+"*","Motor ligado "+mnHM(f.tot.lig)+" h · ocioso "+mnHM(f.tot.oc)+" h ("+mnP(f.tot.oc,f.tot.lig)+")",
       "Acima do limite "+mnHM(f.tot.exc)+" h ("+mnP(f.tot.exc,f.tot.lig)+")"+(f.ant===undefined?"":" · antes "+mnHM(f.ant)+" "+mnVar(f.tot.exc,f.ant)));
+    if(!f.n){L.push("Sem frota com motor ligado suficiente nesse período.");return;}
     L.push("_Excesso de RPM, acima de "+mnPL(D.excL)+" do tempo:_");
     if(!f.rpm.length)L.push("Nenhuma frota.");
     f.rpm.forEach(x=>L.push("• "+x.eq+tp(x)+" — "+mnHM(x.exc)+" acima ("+mnPct(x.p)+")"+(x.ant===undefined?"":x.ant===null?" · antes: sem dados":" · antes "+mnHM(x.ant)+" "+mnVar(x.exc,x.ant))));
@@ -101,6 +115,7 @@ async function mnRelImagem(){
       doc.setFont("helvetica","normal");doc.setFontSize(7.3);
       doc.text(txt("Motor ligado "+mnHM(f.tot.lig)+" h · acima do limite "+mnHM(f.tot.exc)+" h ("+mnP(f.tot.exc,f.tot.lig)+")"+(f.ant===undefined?"":" · antes "+mnHM(f.ant)+" "+mnVar(f.tot.exc,f.ant))+" · ocioso "+mnHM(f.tot.oc)+" h ("+mnP(f.tot.oc,f.tot.lig)+")"),PW-M-3,y+6,{align:"right"});
       y+=13;
+      if(!f.n){doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...MUTED);doc.text("Sem frota com motor ligado suficiente nesse período.",M+1.5,y+1);y+=9;return;}
       doc.setFont("helvetica","bold");doc.setFontSize(8.3);doc.setTextColor(...RED);doc.text("EXCESSO DE RPM · acima de "+mnPL(D.excL)+" do tempo ("+f.rpm.length+" de "+f.n+")",M,y);y+=2;
       tabela(colsRpm,f.rpm,"Nenhuma frota acima de "+mnPL(D.excL)+".");
       doc.setFont("helvetica","bold");doc.setFontSize(8.3);doc.setTextColor(...ORANGE);doc.text("MOTOR OCIOSO · acima de "+mnPL(D.ocl)+" ("+f.oc.length+" de "+f.n+")",M,y+1);y+=3;
@@ -120,7 +135,7 @@ $("#mnRelBaixar").addEventListener("click",()=>{if(mnRelImgArq)baixarArquivo(mnR
 $("#mnRelShare").addEventListener("click",async()=>{if(!mnRelImgArq)return;try{await navigator.share({files:[new File([mnRelImgArq.blob],mnRelImgArq.nome,{type:"image/png"})],title:"Monit RPM"});}catch(e){}});
 $("#mnRelFechar").addEventListener("click",()=>{$("#mnRelOv").hidden=true;});
 $("#mnRelOv").addEventListener("click",e=>{if(e.target.id==="mnRelOv")$("#mnRelOv").hidden=true;});
-$("#mnBtnTxt").addEventListener("click",()=>{const t=mnRelTexto();$("#mnTxt").value=t;$("#mnTxtWa").href="https://wa.me/?text="+encodeURIComponent(t);setMsg("#mnTxtMsg","");$("#mnTxtOv").hidden=false;});
+$("#mnBtnTxt").addEventListener("click",()=>{let t="",erro="";try{t=mnRelTexto();}catch(e){erro=msgErr(e);}$("#mnTxt").value=t;$("#mnTxtWa").href="https://wa.me/?text="+encodeURIComponent(t);setMsg("#mnTxtMsg",erro,!!erro);$("#mnTxtOv").hidden=false;});
 $("#mnTxt").addEventListener("input",()=>{$("#mnTxtWa").href="https://wa.me/?text="+encodeURIComponent($("#mnTxt").value);});
 $("#mnTxtCopiar").addEventListener("click",async()=>{const t=$("#mnTxt").value;try{await navigator.clipboard.writeText(t);setMsg("#mnTxtMsg","Texto copiado.");}
   catch(e){$("#mnTxt").select();try{document.execCommand("copy");setMsg("#mnTxtMsg","Texto copiado.");}catch(x){setMsg("#mnTxtMsg","Não foi possível copiar.",true);}}});
