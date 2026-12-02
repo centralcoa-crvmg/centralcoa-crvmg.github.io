@@ -22,3 +22,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Reproduzir o apontamento (25/11/2026): no fim da tela do caminhão, **Reproduzir para outras frotas** abre a lista das frotas da frente escolhida (toque para marcar) e um campo para digitar outras frotas. Ao salvar (com confirmação), todas recebem a mesma situação, observação, local e frente.
 - Socorro (25/11/2026): além de **Resolvido**, cada reboque tem **Resolvido, aguardando caminhão** (a trela foi consertada e espera o caminhão buscar: continua em "Aguardando socorro", em amarelo, e sai no texto como "consertada, aguardando caminhão"; **Voltar para quebrado** desfaz) e todo registro aberto tem **Editar** (trela, caminhão, frente, carga, motivo, local e data/hora). Funções `molh_trela_aguardando` e `molh_socorro_editar`; coluna `aguardando_caminhao_em` em `molh_trelas`.
 - Relatório (texto) sai todo em maiúsculas (25/11/2026).
+
+## Caminhões e Socorro desativados (02/12/2026)
+- A pedido do usuário, as abas **Caminhões** e **Socorro** saíram do menu (não serão usadas) e o cadastro de caminhões canavieiros e frentes ficou escondido em Cadastros. O site não carrega mais esses dados.
+- O código, as funções (`molh_cam_*`, `molh_socorro_*`, `molh_trela_*`) e as tabelas continuam no Supabase, sem alteração: para voltar, é só repor os botões no menu, os nomes em `allowed()`, a chamada `carregarCam()` em `carregar()` e tirar o `hidden` do bloco de cadastro.
