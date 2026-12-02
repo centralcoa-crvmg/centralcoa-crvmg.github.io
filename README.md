@@ -38,3 +38,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Filtros: frente, equipamento, de/até (dias), hora de/até (com atalhos Dia todo e turnos A 07–15, B 15–23, C 23–07; fim em :59 inclui o minuto), busca, mínimo de motor ligado (automático = 1 h ou 25% do tempo da janela, o menor). Vermelho = acima da média do tipo (ou do % digitado em "Destacar acima de").
 - Tabelas de frotas e de operadores; clique abre o detalhe (operadores ou frotas e por dia), com botão Voltar.
 - Leitores de `.zip` (JSZip 3.10.1) e `.xlsx` (SheetJS 0.18.5) vêm do cdnjs, carregados só quando necessários.
+- 02/12/2026: janela da frota com "Por hora do dia" (% do motor ligado acima do limite em cada hora 00h–23h, somando os dias do filtro; vermelho = acima da média do tipo; tabela por hora). Com um horário escolhido, as tabelas de frotas e operadores comparam o tempo acima do limite com o mesmo intervalo logo antes ("Acima do limite antes" e "Variação": ▲ mais tempo, ▼ menos tempo); o cartão de RPM mostra o tempo geral anterior.
+
+## Base de teste
+- https://joaovitor-crv.github.io/registro-de-molhagem/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).
