@@ -283,7 +283,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
       <button data-v="registrar" id="tabReg" hidden>Registrar</button>
       <button data-v="historico">Histórico</button>
       <button data-v="cadastros" id="tabCad" hidden>Cadastros</button>
-      <button data-v="monit" id="tabMonit" hidden>Monit (RPM)</button>
+      <button data-v="monit" id="tabMonit">Monit (RPM)</button>
       <button data-v="usuarios" id="tabUsr" hidden>Usuários</button>
     </nav>
   </div>
@@ -1479,7 +1479,7 @@ $("#mnOvFechar").addEventListener("click",()=>{$("#mnOv").hidden=true;MN.pilha=[
 $("#mnOv").addEventListener("click",e=>{if(e.target.id==="mnOv"){$("#mnOv").hidden=true;MN.pilha=[];}});
 $("#mnOvVoltar").addEventListener("click",()=>{const a=MN.pilha.pop();if(a)mnAbrir(a[0],a[1],true);});
 
-function allowed(){const v=["painel","historico"];if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin()){v.push("usuarios");v.push("monit");}return v;}
+function allowed(){const v=["painel","historico","monit"];if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");return v;}
 function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";
   ["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit"].forEach(x=>$("#v-"+x).hidden=x!==v);
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));
@@ -1495,7 +1495,7 @@ async function entrar(){
   try{await carregar();}catch(e){if(e.message!=="SESSAO_EXPIRADA"){tela("vLogin");setMsg("#lMsg",msgErr(e),true);}return;}
   if(perfil.troca_senha){abrirSenha(true);return;}
   $("#whoName").textContent=perfil.nome;$("#whoRole").textContent=PAPEL[perfil.papel]||perfil.papel;
-  $("#tabReg").hidden=!canReg();$("#tabCad").hidden=!canReg();$("#tabUsr").hidden=!canAdmin();$("#tabMonit").hidden=!canAdmin();
+  $("#tabReg").hidden=!canReg();$("#tabCad").hidden=!canReg();$("#tabUsr").hidden=!canAdmin();
   $("#mQuando").value=toLocalInput(new Date());$("#tSaida").value=toLocalInput(new Date());$("#trQuando").value=toLocalInput(new Date());
   tela("vApp");aba(location.hash.slice(1));
   if(perfil.papel==="consulta")banner("Seu acesso é de <b>consulta</b>: você acompanha o painel e o histórico, sem registrar molhagens.");

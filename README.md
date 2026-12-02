@@ -30,7 +30,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 ## Nome: Central COA (02/12/2026)
 - O sistema passou a se chamar **Central COA** (topo, título da aba do navegador e tela de login). As imagens e o PDF do painel de molhagem saem como "Central COA · Controle de Poeira"; o endereço do site e o repositório continuam os mesmos.
 
-## Aba Monit (RPM) — só administrador (02/12/2026)
+## Aba Monit (RPM) (02/12/2026; liberada para todos os perfis no mesmo dia)
 - Importa a exportação do monit da Solinftec (`.csv` com `;`, o `.zip` "Info-Relatorio" ou `.xlsx`; vários arquivos de uma vez). O arquivo é lido só no navegador: nada é gravado no banco.
 - Só entram leituras de grupos que começam com "FRENTE" (manutenção/reforma/parado ficam de fora).
 - Limite de RPM por tipo de equipamento, editável e lembrado no navegador: colhedora 2.000, trator (transbordo) 1.650, demais 2.000. "% do tempo" = parte do motor ligado com RPM acima do limite do tipo; "RPM máx." = maior leitura.
