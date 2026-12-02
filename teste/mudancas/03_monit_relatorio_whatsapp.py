@@ -5,10 +5,11 @@ def R(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
 R('''    <div id="mnRes" hidden>''','''    <div id="mnRes" hidden>
-      <div class="actions" style="margin:2px 0 10px"><button class="btn" type="button" id="mnBtnImg">Gerar imagem (WhatsApp)</button><button class="btn ghost" type="button" id="mnBtnTxt">Gerar texto (WhatsApp)</button></div>''')
+      <div class="actions" style="margin:2px 0 10px"><button class="btn" type="button" id="mnBtnImg">Gerar imagem (WhatsApp)</button><button class="btn ghost" type="button" id="mnBtnTxt">Gerar texto (WhatsApp)</button>
+        <label style="flex:0 1 auto;flex-direction:row;align-items:center;gap:6px">Relatório: excesso de RPM acima de<input type="number" id="mnRelExc" min="1" max="100" step="1" value="20" style="width:70px;padding:6px 8px">% do tempo</label></div>''')
 R('''  <div class="ov" id="mnOv" hidden>''','''  <div class="ov" id="mnRelOv" hidden><div class="ovbox" role="dialog" aria-modal="true" aria-labelledby="mnRelTit" style="width:min(760px,100%)">
     <h2 id="mnRelTit">Relatório Monit (RPM)</h2>
-    <p class="hint">Resumo e frotas acima da média, com os filtros escolhidos na tela. Envie no grupo do WhatsApp.</p>
+    <p class="hint" id="mnRelHint">Por frente, com os filtros escolhidos na tela. Envie no grupo do WhatsApp.</p>
     <span class="msg" id="mnRelMsg" role="status"></span>
     <img id="mnRelImg" alt="Prévia do relatório Monit" hidden style="width:100%;border:1px solid var(--line);border-radius:8px;background:#fff">
     <div class="actions"><button class="btn" type="button" id="mnRelShare" hidden>Compartilhar (WhatsApp)</button><button class="btn" type="button" id="mnRelBaixar">Baixar imagem</button><button class="btn ghost" type="button" id="mnRelFechar">Fechar</button></div>
@@ -20,65 +21,98 @@ R('''  <div class="ov" id="mnOv" hidden>''','''  <div class="ov" id="mnRelOv" hi
     <div class="actions"><button class="btn" type="button" id="mnTxtCopiar">Copiar</button><a class="btn ghost" id="mnTxtWa" target="_blank" rel="noopener" style="text-decoration:none">Abrir no WhatsApp</a><button class="btn ghost" type="button" id="mnTxtFechar">Fechar</button><span class="msg" id="mnTxtMsg" role="status"></span></div>
   </div></div>
   <div class="ov" id="mnOv" hidden>''')
+R('''function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=$("#mnFrente").value,''','''function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,''')
 JS=r'''
-/* ===== Relatório da aba Monit: imagem e texto para o WhatsApp ===== */
-function mnRelDados(){mnCalc();const JA=mnJanelaAnterior?mnJanelaAnterior():null;const PV=JA?Object.assign(mnCalc({hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}),{txt:JA.txt}):null;
-  const R=MN.res,minAuto=$("#mnMin").value==="",minH=minAuto?mnMinAuto():(+$("#mnMin").value||0)*3600,b=$("#mnBusca").value.trim().toLowerCase();
-  const eqs=[...R.EQ.entries()].filter(([k,e])=>e.lig>=minH&&(!b||k.toLowerCase().includes(b)||e.ops.some(o=>o.oper.toLowerCase().includes(b))));
-  const lista=eqs.filter(([,e])=>e.exc/e.lig>mnTol(e.tipo)).sort((a,c)=>c[1].exc/c[1].lig-a[1].exc/a[1].lig).map(([k,e])=>{const pv=PV?PV.EQ.get(k):null;
-    return {eq:k,g:e.g.replace(/^frente\s*/i,"F"),tipo:mnTipoTxt(e.tipo),lim:e.lim,lig:e.lig,exc:e.exc,p:e.exc/e.lig,max:e.max,oc:e.oc,po:e.lig?e.oc/e.lig:0,ant:PV?(pv&&pv.lig?pv.exc:null):undefined};});
+/* ===== Relatório da aba Monit (imagem e texto para o WhatsApp), por frente ===== */
+const mnRelExc=()=>{const v=+$("#mnRelExc").value;return (v>0?v:20)/100;};
+try{const v=localStorage.getItem("molh_monit_relexc");if(v)$("#mnRelExc").value=v;}catch(e){}
+$("#mnRelExc").addEventListener("input",()=>{try{localStorage.setItem("molh_monit_relexc",$("#mnRelExc").value);}catch(e){}});
+function mnRelDados(){mnCalc();const R=MN.res,JA=mnJanelaAnterior?mnJanelaAnterior():null;
+  const minAuto=$("#mnMin").value==="",minH=minAuto?mnMinAuto():(+$("#mnMin").value||0)*3600,b=$("#mnBusca").value.trim().toLowerCase();
+  const excL=mnRelExc(),ocl=(+$("#mnOc").value||10)/100,frSel=$("#mnFrente").value,tp=$("#mnTipo").value;
+  const frentes=frSel?[frSel]:[...new Set(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>r.g))].sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
+  const PV=JA?Object.assign(mnCalc({hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}),{txt:JA.txt}):null;
+  const todos=new Set(),comExc=new Set(),comOc=new Set(),tiposVistos=new Set();
+  const F=frentes.map(fr=>{const C=mnCalc({fr,so:true}),P=JA?mnCalc({fr,hi:JA.hi,hf:JA.hf,viraDe:JA.viraDe,so:true}):null;
+    const eqs=[...C.EQ.entries()].filter(([k,e])=>e.lig>0&&e.lig>=minH&&(!b||k.toLowerCase().includes(b)||(e.ops||[]).some(o=>o.oper.toLowerCase().includes(b))));
+    const it=([k,e])=>{const pv=P?P.EQ.get(k):null;return {eq:k,tipo:mnTipoTxt(e.tipo),lig:e.lig,exc:e.exc,p:e.exc/e.lig,max:e.max,oc:e.oc,po:e.oc/e.lig,par:e.par,ant:P?(pv&&pv.lig?pv.exc:null):undefined};};
+    eqs.forEach(([k,e])=>{todos.add(k);tiposVistos.add(e.tipo);});
+    const rpm=eqs.filter(([,e])=>e.exc/e.lig>excL).sort((x,y)=>y[1].exc/y[1].lig-x[1].exc/x[1].lig).map(it);
+    const oc=eqs.filter(([,e])=>e.oc/e.lig>ocl).sort((x,y)=>y[1].oc/y[1].lig-x[1].oc/x[1].lig).map(it);
+    rpm.forEach(x=>comExc.add(x.eq));oc.forEach(x=>comOc.add(x.eq));
+    return {fr,nome:fr.trim().toUpperCase(),tot:C.tot,ant:P?P.tot.exc:undefined,rpm,oc,n:eqs.length};}).filter(f=>f.tot.lig>0);
   const de=$("#mnDe").selectedOptions[0]?.textContent,ate=$("#mnAte").selectedOptions[0]?.textContent,hi=$("#mnHi").value||"00:00",hf=$("#mnHf").value||"23:59";
-  const tipos=R.tipos.map(t=>mnTipoTxt(t)+" "+mnNum(mnLims()[t]||2000)).join(" · ");
-  const fr=$("#mnFrente").value,tp=$("#mnTipo").value;
-  return {R,PV,lista,total:eqs.length,periodo:de===ate?de:de+" a "+ate,horario:(hi==="00:00"&&hf==="23:59")?"dia todo":"das "+hi+" às "+hf,
-    filtro:[tp?mnLimTxt(tp):"Todos os equipamentos",fr?fr.replace(/^frente/i,"Frente"):"todas as frentes"].join(" · "),tipos,ocl:(+$("#mnOc").value||10)/100,
-    regraTxt:$("#mnTol").value===""?(R.tipos.length>1?"acima da média do tipo":"acima da média ("+mnPct(R.media)+")"):"acima de "+mnPct((+$("#mnTol").value)/100)+" do tempo"};}
+  return {R,PV,F,excL,ocl,varios:tiposVistos.size>1,nTodos:todos.size,nExc:comExc.size,nOc:comOc.size,
+    periodo:de===ate?de:de+" a "+ate,horario:(hi==="00:00"&&hf==="23:59")?"dia todo":"das "+hi+" às "+hf,
+    filtro:[tp?mnLimTxt(tp):"Todos os equipamentos",frSel?frSel.trim().replace(/^frente/i,"Frente"):"todas as frentes"].join(" · "),
+    tipos:R.tipos.map(t=>mnTipoTxt(t)+" "+mnNum(mnLims()[t]||2000)).join(" · ")};}
 const mnVar=(a,b)=>{const d=Math.round(a/60)-Math.round(b/60);return (d===0?"= ":d>0?"▲ ":"▼ ")+mnHM(Math.abs(d)*60);};
+const mnP=(a,b)=>mnPct(b?a/b:0);
+const mnPL=v=>(Math.round(v*1000)/10).toLocaleString("pt-BR")+"%";
 function mnRelTexto(){const D=mnRelDados(),T=D.R.tot,L=[];
-  L.push("*MONIT · RPM E MOTOR OCIOSO*","Período: "+D.periodo+" · "+D.horario,D.filtro,"Limite de RPM: "+D.tipos,"");
-  L.push("Motor ligado: "+mnHM(T.lig)+" h","Acima do limite: "+mnHM(T.exc)+" h ("+mnPct(T.lig?T.exc/T.lig:0)+")");
+  L.push("*MONIT · RPM E MOTOR OCIOSO*","Período: "+D.periodo+" · "+D.horario,D.filtro,"Limite de RPM: "+D.tipos,
+    "Excesso de RPM: acima de "+mnPL(D.excL)+" do tempo · Motor ocioso: acima de "+mnPL(D.ocl),"");
+  L.push("*GERAL*","Motor ligado: "+mnHM(T.lig)+" h","Acima do limite: "+mnHM(T.exc)+" h ("+mnP(T.exc,T.lig)+")");
   if(D.PV)L.push("Antes ("+D.PV.txt+"): "+mnHM(D.PV.tot.exc)+" h · "+mnVar(T.exc,D.PV.tot.exc));
-  L.push("Motor ocioso: "+mnHM(T.oc)+" h ("+mnPct(T.lig?T.oc/T.lig:0)+") · limite "+mnPct(D.ocl),"");
-  L.push("*Frotas "+D.regraTxt+" ("+D.lista.length+" de "+D.total+")*");
-  if(!D.lista.length)L.push("Nenhuma frota acima.");
-  const varios=new Set(D.lista.map(x=>x.tipo)).size>1;
-  D.lista.forEach((x,i)=>L.push((i+1)+". "+x.eq+" ("+x.g+(varios?" · "+x.tipo:"")+") — "+mnHM(x.exc)+" acima ("+mnPct(x.p)+")"+(x.ant===undefined?"":x.ant===null?" · antes: sem dados":" · antes "+mnHM(x.ant)+" "+mnVar(x.exc,x.ant))));
+  L.push("Motor ocioso: "+mnHM(T.oc)+" h ("+mnP(T.oc,T.lig)+")","Frotas com excesso de RPM: "+D.nExc+" de "+D.nTodos+" · com motor ocioso alto: "+D.nOc);
+  if(!D.F.length)L.push("","Sem motor ligado com esses filtros.");
+  const tp=x=>D.varios?" ("+x.tipo+")":"";
+  D.F.forEach(f=>{L.push("","*"+f.nome+"*","Motor ligado "+mnHM(f.tot.lig)+" h · ocioso "+mnHM(f.tot.oc)+" h ("+mnP(f.tot.oc,f.tot.lig)+")",
+      "Acima do limite "+mnHM(f.tot.exc)+" h ("+mnP(f.tot.exc,f.tot.lig)+")"+(f.ant===undefined?"":" · antes "+mnHM(f.ant)+" "+mnVar(f.tot.exc,f.ant)));
+    L.push("_Excesso de RPM, acima de "+mnPL(D.excL)+" do tempo:_");
+    if(!f.rpm.length)L.push("Nenhuma frota.");
+    f.rpm.forEach(x=>L.push("• "+x.eq+tp(x)+" — "+mnHM(x.exc)+" acima ("+mnPct(x.p)+")"+(x.ant===undefined?"":x.ant===null?" · antes: sem dados":" · antes "+mnHM(x.ant)+" "+mnVar(x.exc,x.ant))));
+    L.push("_Motor ocioso, acima de "+mnPL(D.ocl)+":_");
+    if(!f.oc.length)L.push("Nenhuma frota.");
+    f.oc.forEach(x=>L.push("• "+x.eq+tp(x)+" — "+mnHM(x.oc)+" ocioso ("+mnPct(x.po)+") de "+mnHM(x.lig)+" ligado"));});
   return L.join("\n");}
 async function mnRelImagem(){
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
   const D=mnRelDados(),T=D.R.tot,now=new Date(),dataHora=pad(now.getDate())+"/"+pad(now.getMonth()+1)+"/"+now.getFullYear()+" "+fmtHM(now);
-  const NAVY=[22,38,61],INK=[20,32,48],MUTED=[90,106,128],LINE=[214,222,232],RED=[194,58,58],GREEN=[31,138,76],SOFTR=[248,221,221];
+  const NAVY=[22,38,61],BAR=[34,55,140],INK=[20,32,48],MUTED=[90,106,128],LINE=[214,222,232],RED=[194,58,58],GREEN=[31,138,76],ORANGE=[196,110,20];
   const txt=s=>String(s).replace(/▲/g,"+").replace(/▼/g,"-").replace(/—/g,"-");
-  const desenhar=PH=>{const doc=novoDoc(210,PH),PW=doc.internal.pageSize.getWidth(),M=10;let y=0;
-    doc.setFillColor(...NAVY);doc.rect(0,0,PW,20,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Central COA · Monit: RPM e motor ocioso",M,9.5);
+  const desenhar=PH=>{const doc=novoDoc(210,PH),PW=doc.internal.pageSize.getWidth(),M=10,LW=PW-2*M;let y=0;
+    doc.setFillColor(...NAVY);doc.rect(0,0,PW,20,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Central COA · Monit: RPM e motor ocioso por frente",M,9.5);
     doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(txt(D.periodo+" · "+D.horario+" · "+D.filtro),M,15.5);
     doc.setFontSize(7.5);doc.text("Gerado em "+dataHora,PW-M,9.5,{align:"right"});
-    y=26;doc.setTextColor(...MUTED);doc.setFontSize(8);doc.text("Limite de RPM: "+D.tipos+" · motor ocioso: limite "+mnPct(D.ocl),M,y);
-    // cartões
-    y+=4;const cards=[["Motor ligado",mnHM(T.lig)+" h",""],["Acima do limite",mnHM(T.exc)+" h",mnPct(T.lig?T.exc/T.lig:0)+" do tempo"],
-      D.PV?["Antes ("+D.PV.txt+")",mnHM(D.PV.tot.exc)+" h",txt(mnVar(T.exc,D.PV.tot.exc))+" agora"]:["Frotas "+(D.R.tipos.length>1&&$("#mnTol").value===""?"acima da média":D.regraTxt),String(D.lista.length),"de "+D.total+" frotas"],["Motor ocioso",mnHM(T.oc)+" h",mnPct(T.lig?T.oc/T.lig:0)]];
-    const cw=(PW-2*M-3*4)/4;cards.forEach((c,i)=>{const x=M+i*(cw+4);doc.setDrawColor(...LINE);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cw,20,2,2,"FD");
-      doc.setTextColor(...MUTED);doc.setFontSize(7);doc.text(c[0].toUpperCase(),x+3,y+5);doc.setTextColor(...(i===1?RED:INK));doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(c[1],x+3,y+12.5);
-      doc.setFont("helvetica","normal");doc.setFontSize(7.5);const v=c[2];doc.setTextColor(...(i===2&&D.PV&&v.startsWith("+")?RED:i===2&&D.PV&&v.startsWith("-")?GREEN:MUTED));doc.text(v,x+3,y+17.5);});
-    y+=28;doc.setTextColor(...INK);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(txt("Frotas "+D.regraTxt+" ("+D.lista.length+" de "+D.total+")"),M,y);
-    y+=4;const comp=!!D.PV;const cols=comp?[["Frota",22],["Frente",14],["Tipo",22],["Motor ligado",22],["Acima do limite",24],["% do tempo",18],["RPM máx.",16],["Antes",16],["Variação",16]]:
-      [["Frota",24],["Frente",16],["Tipo",26],["Motor ligado",26],["Acima do limite",28],["% do tempo",22],["RPM máx.",20],["% ocioso",18]];
-    const tot=cols.reduce((a,c)=>a+c[1],0),k=(PW-2*M)/tot;let x=M;
-    doc.setFillColor(219,233,250);doc.rect(M,y,PW-2*M,7,"F");doc.setFontSize(7);doc.setTextColor(...MUTED);doc.setFont("helvetica","bold");
-    cols.forEach(([h,w])=>{doc.text(h.toUpperCase(),x+1.5,y+4.6);x+=w*k;});y+=7;doc.setFont("helvetica","normal");
-    if(!D.lista.length){doc.setFontSize(9);doc.setTextColor(...MUTED);doc.text("Nenhuma frota acima com esses filtros.",M+2,y+6);y+=10;}
-    D.lista.forEach((r,i)=>{if(i%2){doc.setFillColor(246,248,251);doc.rect(M,y,PW-2*M,7,"F");}x=M;doc.setFontSize(8.5);
-      const vals=comp?[r.eq,r.g,r.tipo,mnHM(r.lig),mnHM(r.exc),mnPct(r.p),mnNum(r.max),r.ant===null?"—":mnHM(r.ant),r.ant===null?"sem dados":txt(mnVar(r.exc,r.ant))]:[r.eq,r.g,r.tipo,mnHM(r.lig),mnHM(r.exc),mnPct(r.p),mnNum(r.max),mnPct(r.po)];
-      vals.forEach((v,j)=>{const lbl=cols[j][0];doc.setFont("helvetica",j===0||lbl==="% do tempo"||lbl==="Variação"?"bold":"normal");
-        doc.setTextColor(...(lbl==="% do tempo"?RED:lbl==="Variação"?(String(v).startsWith("+")?RED:String(v).startsWith("-")?GREEN:MUTED):lbl==="% ocioso"&&r.po>D.ocl?RED:INK));
-        doc.text(String(v),x+1.5,y+4.8);x+=cols[j][1]*k;});
-      doc.setDrawColor(...LINE);doc.line(M,y+7,PW-M,y+7);y+=7;});
-    y+=6;const fim=y+8;doc.setFontSize(7);doc.setTextColor(120);doc.text("Desenvolvido por João Vitor - CRV",M,PH-5);doc.text("Central COA · "+dataHora,PW-M,PH-5,{align:"right"});
+    y=26;doc.setTextColor(...MUTED);doc.setFontSize(8);doc.text("Limite de RPM: "+D.tipos+" · excesso de RPM: acima de "+mnPL(D.excL)+" do tempo · motor ocioso: acima de "+mnPL(D.ocl),M,y);
+    // cartões gerais
+    y+=4;const cards=[["Motor ligado",mnHM(T.lig)+" h","",INK],["Acima do limite",mnHM(T.exc)+" h",mnP(T.exc,T.lig)+" do tempo",RED]];
+    if(D.PV)cards.push(["Antes ("+D.PV.txt+")",mnHM(D.PV.tot.exc)+" h",txt(mnVar(T.exc,D.PV.tot.exc))+" agora",INK]);
+    cards.push(["Motor ocioso",mnHM(T.oc)+" h",mnP(T.oc,T.lig),INK],["Frotas > "+mnPL(D.excL)+" RPM",String(D.nExc),"de "+D.nTodos+" frotas",RED],["Frotas > "+mnPL(D.ocl)+" ocioso",String(D.nOc),"de "+D.nTodos+" frotas",ORANGE]);
+    const G=3,cw=(LW-G*(cards.length-1))/cards.length;cards.forEach((c,i)=>{const x=M+i*(cw+G);doc.setDrawColor(...LINE);doc.setFillColor(255,255,255);doc.roundedRect(x,y,cw,19,2,2,"FD");
+      doc.setTextColor(...MUTED);doc.setFont("helvetica","normal");doc.setFontSize(6.3);doc.text(c[0].toUpperCase(),x+2.5,y+5);doc.setTextColor(...c[3]);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(c[1],x+2.5,y+12);
+      doc.setFont("helvetica","normal");doc.setFontSize(7);const v=c[2],ehVar=c[0].startsWith("Antes");doc.setTextColor(...(ehVar&&v.startsWith("+")?RED:ehVar&&v.startsWith("-")?GREEN:MUTED));doc.text(v,x+2.5,y+16.5);});
+    y+=25;
+    const tabela=(cols,linhas,vazio)=>{const tot=cols.reduce((a,c)=>a+c[1],0),k=LW/tot;let x=M;
+      if(!linhas.length){doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...MUTED);doc.text(vazio,M+1.5,y+3.5);y+=7;return;}
+      doc.setFillColor(236,241,249);doc.rect(M,y,LW,5.5,"F");doc.setFontSize(6.3);doc.setTextColor(...MUTED);doc.setFont("helvetica","bold");
+      cols.forEach(c=>{doc.text(c[0].toUpperCase(),x+1.5,y+3.8);x+=c[1]*k;});y+=5.5;
+      linhas.forEach((r,i)=>{if(i%2){doc.setFillColor(247,249,252);doc.rect(M,y,LW,6,"F");}x=M;
+        cols.forEach(c=>{const [v,cor,neg]=c[2](r);doc.setFont("helvetica",neg?"bold":"normal");doc.setFontSize(8);doc.setTextColor(...(cor||INK));doc.text(txt(v),x+1.5,y+4.2);x+=c[1]*k;});
+        doc.setDrawColor(...LINE);doc.line(M,y+6,PW-M,y+6);y+=6;});
+      y+=3;};
+    const cTipo=D.varios?[["Tipo",20,r=>[r.tipo]]]:[];
+    const colsRpm=[["Frota",18,r=>[r.eq,INK,true]],...cTipo,["Motor ligado",20,r=>[mnHM(r.lig)]],["Acima do limite",22,r=>[mnHM(r.exc)]],["% do tempo",18,r=>[mnPct(r.p),RED,true]],["RPM máx.",16,r=>[mnNum(r.max)]],
+      ...(D.PV?[["Antes",16,r=>[r.ant===null?"—":mnHM(r.ant),MUTED]],["Variação",18,r=>{if(r.ant===null)return ["sem dados",MUTED];const v=txt(mnVar(r.exc,r.ant));return [v,v.startsWith("+")?RED:v.startsWith("-")?GREEN:MUTED,true];}]]:[])];
+    const colsOc=[["Frota",18,r=>[r.eq,INK,true]],...cTipo,["Motor ligado",20,r=>[mnHM(r.lig)]],["Motor ocioso",22,r=>[mnHM(r.oc)]],["% ocioso",18,r=>[mnPct(r.po),ORANGE,true]],["Paradas",16,r=>[String(r.par||0)]],...(D.PV?[["",34,r=>[""]]]:[])];
+    if(!D.F.length){doc.setFontSize(9);doc.setTextColor(...MUTED);doc.text("Sem motor ligado com esses filtros.",M,y+4);y+=10;}
+    D.F.forEach(f=>{doc.setFillColor(...BAR);doc.roundedRect(M,y,LW,9,1.5,1.5,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(f.nome,M+3,y+6.1);
+      doc.setFont("helvetica","normal");doc.setFontSize(7.3);
+      doc.text(txt("Motor ligado "+mnHM(f.tot.lig)+" h · acima do limite "+mnHM(f.tot.exc)+" h ("+mnP(f.tot.exc,f.tot.lig)+")"+(f.ant===undefined?"":" · antes "+mnHM(f.ant)+" "+mnVar(f.tot.exc,f.ant))+" · ocioso "+mnHM(f.tot.oc)+" h ("+mnP(f.tot.oc,f.tot.lig)+")"),PW-M-3,y+6,{align:"right"});
+      y+=13;
+      doc.setFont("helvetica","bold");doc.setFontSize(8.3);doc.setTextColor(...RED);doc.text("EXCESSO DE RPM · acima de "+mnPL(D.excL)+" do tempo ("+f.rpm.length+" de "+f.n+")",M,y);y+=2;
+      tabela(colsRpm,f.rpm,"Nenhuma frota acima de "+mnPL(D.excL)+".");
+      doc.setFont("helvetica","bold");doc.setFontSize(8.3);doc.setTextColor(...ORANGE);doc.text("MOTOR OCIOSO · acima de "+mnPL(D.ocl)+" ("+f.oc.length+" de "+f.n+")",M,y+1);y+=3;
+      tabela(colsOc,f.oc,"Nenhuma frota acima de "+mnPL(D.ocl)+".");
+      y+=3;});
+    const fim=y+8;doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(120);doc.text("Desenvolvido por João Vitor - CRV",M,PH-5);doc.text("Central COA · "+dataHora,PW-M,PH-5,{align:"right"});
     return {doc,fim};};
   const {doc}=desenhar(Math.max(120,Math.ceil(desenhar(5000).fim)+4));
-  return {blob:await pdfParaPng(doc,1600),nome:"monit-rpm_"+carimbo(now)+".png"};}
+  return {blob:await pdfParaPng(doc,1600),nome:"monit-rpm-frentes_"+carimbo(now)+".png"};}
 let mnRelImgArq=null;
-$("#mnBtnImg").addEventListener("click",async()=>{$("#mnRelOv").hidden=false;setMsg("#mnRelMsg","Gerando imagem…");$("#mnRelImg").hidden=true;["#mnRelBaixar","#mnRelShare"].forEach(id=>$(id).disabled=true);
+const mnRelHint=()=>{$("#mnRelHint").textContent="Por frente: frotas com excesso de RPM acima de "+mnPL(mnRelExc())+" do tempo e com motor ocioso acima de "+mnPL((+$("#mnOc").value||10)/100)+", com os filtros da tela. Envie no grupo do WhatsApp.";};
+$("#mnBtnImg").addEventListener("click",async()=>{mnRelHint();$("#mnRelOv").hidden=false;setMsg("#mnRelMsg","Gerando imagem…");$("#mnRelImg").hidden=true;["#mnRelBaixar","#mnRelShare"].forEach(id=>$(id).disabled=true);
   try{mnRelImgArq=await mnRelImagem();if($("#mnRelImg").src)URL.revokeObjectURL($("#mnRelImg").src);$("#mnRelImg").src=URL.createObjectURL(mnRelImgArq.blob);$("#mnRelImg").hidden=false;setMsg("#mnRelMsg","");
     $("#mnRelBaixar").disabled=false;const arq=new File([mnRelImgArq.blob],mnRelImgArq.nome,{type:"image/png"});const pode=!!(navigator.canShare&&navigator.canShare({files:[arq]}));$("#mnRelShare").hidden=!pode;$("#mnRelShare").disabled=!pode;}
   catch(e){setMsg("#mnRelMsg","Não foi possível gerar a imagem. "+msgErr(e),true);}});
