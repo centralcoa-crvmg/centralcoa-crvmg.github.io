@@ -12,3 +12,4 @@
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
 - 02/12/2026: `03_monit_relatorio_whatsapp.py` (relatório do Monit em imagem e texto para o WhatsApp, por frente).
+- 03/12/2026: `04_monit_corta_tempo_na_borda.py` (tempo de cada leitura cortado na borda do intervalo escolhido). Foi direto para o oficial, a pedido do usuário.
