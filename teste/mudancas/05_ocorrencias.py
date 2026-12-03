@@ -1,5 +1,5 @@
 """Mudança (03/12/2026): aba "Ocorrências" — ocorrências vistas nos vídeos do cartão de memória, fora do sistema de fadiga.
-Registro (frota, data e hora, frente, turno, operador sugerido pelo monit, tipo, descrição), etapas com prazos
+Registro (frota, data e hora, frente, operador sugerido pelo monit, tipo — "Outro" deixa digitar —, descrição), etapas com prazos
 (identificada → em análise → tratativa → RH → medida aplicada → encerrada, ou descartada), reincidência do operador,
 resumo para o RH e vídeo no Google Drive pela ponte (Apps Script): quem tem o link assiste e baixa.
 Banco: molh_ocorrencias / molh_ocorrencias_hist, funções molh_oc_*. A coluna "ambiente" separa teste de oficial.
@@ -34,16 +34,13 @@ R('''  <section id="v-usuarios" class="sec" hidden>''','''  <section id="v-ocorr
       <label>Frota<input id="ocFrota" maxlength="20" placeholder="Ex.: 62525" autocomplete="off"></label>
       <label>Data e hora do fato (no vídeo)<input id="ocQuando" type="datetime-local"></label>
       <label>Frente<select id="ocFrente"></select></label>
-      <label>Turno<select id="ocTurno"><option value="">—</option><option value="A">A (07h às 15h)</option><option value="B">B (15h às 23h)</option><option value="C">C (23h às 07h)</option></select></label>
+      <label>Tipo de infração<select id="ocTipo"></select></label>
+      <label class="full" id="ocTipoOutroL" style="display:none">Qual infração?<input id="ocTipoOutro" maxlength="80" placeholder="Digite o tipo de infração"></label>
       <label class="full">Operador<input id="ocOperador" maxlength="120" list="ocOps" placeholder="Nome do operador ou motorista" autocomplete="off"><datalist id="ocOps"></datalist></label>
       <p class="hint full" id="ocOpHint"></p>
-      <label>Tipo de infração<select id="ocTipo"></select></label>
       <label>Data da leitura do cartão<input id="ocCartao" type="date"></label>
-      <label class="full">O que aparece no vídeo<textarea id="ocDesc" maxlength="2000" placeholder="Descreva o que foi visto e em que minuto do vídeo"></textarea></label>
-      <label>Nº no sistema de fadiga (se houver)<input id="ocFadiga" maxlength="40"></label>
-      <label>Por que ficou fora do sistema de fadiga<select id="ocFora"></select></label>
       <label>Vídeo do trecho<input id="ocVideo" type="file" accept="video/*"></label>
-      <label>Onde o vídeo está guardado<input id="ocLocal" maxlength="300" placeholder="Pasta e nome do arquivo (opcional)"></label>
+      <label class="full">O que aparece no vídeo<textarea id="ocDesc" maxlength="2000" placeholder="Descreva o que foi visto e em que minuto do vídeo"></textarea></label>
       <p class="hint full" id="ocVidHint"></p>
     </form>
     <div class="actions"><button class="btn" type="button" id="ocSalvar">Salvar</button><button class="btn ghost" type="button" id="ocCancelar">Cancelar</button><span class="msg" id="ocFormMsg"></span></div>
@@ -75,6 +72,7 @@ R('''.hint{margin:0;font-size:13px;color:var(--muted)} .hint.err{color:var(--lat
 R('''const ERROS={''','''const ERROS={
   OC_SEM_FROTA:"Informe a frota.",
   OC_SEM_TIPO:"Escolha o tipo de infração.",
+  OC_SEM_TIPO_OUTRO:"Digite qual é a infração.",
   OC_SEM_DATA:"Informe a data e a hora do fato.",
   OC_SEM_MOTIVO_DESCARTE:"Informe o motivo do descarte.",
   SO_TESTE:"Só dá para excluir ocorrências na base de teste. No sistema oficial, use a etapa Descartada.",
@@ -100,15 +98,13 @@ const OC_VIDEO_MAX=30*1024*1024;
 const OC_ETAPAS=[["identificada","Identificada",2],["analise","Em análise",2],["tratativa","Tratativa definida",3],["rh","Enviada ao RH",5],["aplicada","Medida aplicada",3],["encerrada","Encerrada",null],["descartada","Descartada",null]];
 const OC_ET=Object.fromEntries(OC_ETAPAS.map(([k,l,p])=>[k,{l,p}]));
 const OC_PROX={identificada:"analise",analise:"tratativa",tratativa:"rh",rh:"aplicada",aplicada:"encerrada",encerrada:"encerrada",descartada:"identificada"};
-const OC_TIPOS=["Uso de celular","Fumar (risco de incêndio)","Tampar a câmera","Desativar o sistema","Sem cinto de segurança","Pé na coluna de direção ou na cabine","Sem camiseta ou uniforme","Alimentar-se operando","Outro"];
+const OC_TIPOS=["Uso de celular","Fumar","Tampar a câmera","Desativar o sistema","Sem cinto de segurança","Pé na coluna de direção ou na cabine","Sem camiseta ou uniforme","Alimentar-se operando","Outro"];
 const OC_MEDIDAS=["Orientação / feedback","Advertência verbal","Advertência escrita","Suspensão","Demissão por justa causa"];
-const OC_FORA=["O sistema não detecta esse tipo","Câmera obstruída ou desligada","O sistema não gerou alerta","Frota sem o sistema de fadiga","Outro"];
 const OC={lista:[],frentes:[],atual:null,editando:null};
 const ocAberta=o=>o.etapa!=="encerrada"&&o.etapa!=="descartada";
 const ocD=s=>{if(!s)return "—";const [y,m,d]=String(s).slice(0,10).split("-");return d+"/"+m+"/"+y;};
 const ocDH=s=>{if(!s)return "—";const d=new Date(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+fmtHM(d);};
 const ocHoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
-const ocTurnoDe=d=>{const h=d.getHours();return h>=7&&h<15?"A":h>=15&&h<23?"B":"C";};
 const ocDias=d=>d<1?"menos de 1 dia":Math.floor(d)+(Math.floor(d)===1?" dia":" dias");
 const ocUrlOk=u=>/^https:\/\//i.test(String(u||""));
 const ocUrlBaixar=id=>"https://drive.google.com/uc?export=download&id="+encodeURIComponent(id);
@@ -134,11 +130,12 @@ async function ocCarregar(){if(!canAdmin())return;setMsg("#ocMsg","Carregando…
   catch(e){setMsg("#ocMsg",msgErr(e),true);}}
 function ocFiltrosOpcoes(){const se=(id,html)=>{const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v;};
   if(!$("#ocfEtapa").options.length)$("#ocfEtapa").innerHTML=ocOpts([["abertas","Em aberto"],["atrasadas","Atrasadas"],["","Todas"],...OC_ETAPAS.map(([k,l])=>[k,l])],"abertas");
-  se("#ocfTipo",ocOpts(OC_TIPOS,"","Todos"));se("#ocfFrente",ocOpts(OC.frentes,"","Todas"));}
+  const outros=[...new Set(OC.lista.map(o=>o.tipo).filter(t=>t&&!OC_TIPOS.includes(t)))].sort((a,b)=>a.localeCompare(b,"pt"));
+  se("#ocfTipo",ocOpts([...OC_TIPOS.filter(t=>t!=="Outro"),...outros],"","Todos"));se("#ocfFrente",ocOpts(OC.frentes,"","Todas"));}
 function ocRender(){const L=OC.lista,ab=L.filter(ocAberta),agora=new Date();
   const atr=ab.filter(o=>(ocAtraso(o)||{}).atraso).length,rh=L.filter(o=>o.etapa==="rh").length,
     enc=L.filter(o=>{const d=new Date(o.etapa_desde);return o.etapa==="encerrada"&&d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear();}).length,
-    semv=ab.filter(o=>!o.video_url&&!String(o.video_local||"").trim()).length;
+    semv=ab.filter(o=>!o.video_url).length;
   $("#ocKpis").innerHTML=[["Em aberto",ab.length,""],["Atrasadas",atr,atr?"late":""],["Aguardando o RH",rh,rh?"warn":""],["Encerradas no mês",enc,""],["Abertas sem vídeo",semv,semv?"warn":""]]
     .map(([l,v,c])=>`<div class="kpi ${c}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join("");
   if(!L.length){$("#ocLista").innerHTML=`<div class="empty">Nenhuma ocorrência registrada ainda. Clique em <b>Nova ocorrência</b> para registrar a primeira.</div>`;return;}
@@ -146,22 +143,23 @@ function ocRender(){const L=OC.lista,ab=L.filter(ocAberta),agora=new Date();
   const F=L.filter(o=>(fe==="abertas"?ocAberta(o):fe==="atrasadas"?(ocAtraso(o)||{}).atraso:!fe||o.etapa===fe)&&(!ft||o.tipo===ft)&&(!ff||o.frente===ff)
     &&(!b||[o.numero,o.frota,o.operador].some(v=>String(v||"").toLowerCase().includes(b))));
   if(!F.length){$("#ocLista").innerHTML=`<div class="empty">Nenhuma ocorrência com esses filtros.</div>`;return;}
-  $("#ocLista").innerHTML=`<div class="tablebox"><table class="ocl"><thead><tr><th>Nº</th><th>Data e hora</th><th>Frota</th><th>Frente · turno</th><th>Operador</th><th>Infração</th><th>Etapa</th><th>Vídeo</th></tr></thead><tbody>${F.map(o=>{
+  $("#ocLista").innerHTML=`<div class="tablebox"><table class="ocl"><thead><tr><th>Nº</th><th>Data e hora</th><th>Frota</th><th>Frente</th><th>Operador</th><th>Infração</th><th>Etapa</th><th>Vídeo</th></tr></thead><tbody>${F.map(o=>{
       const n=ocReinc(o.operador,o.ocorrido_em,o.id).length;
-      return `<tr class="cl" data-oc="${o.id}"><td class="mono">${esc(o.numero)}</td><td>${ocDH(o.ocorrido_em)}</td><td><b>${esc(o.frota)}</b></td><td>${esc([o.frente,o.turno?"Turno "+o.turno:""].filter(Boolean).join(" · ")||"—")}</td>
+      return `<tr class="cl" data-oc="${o.id}"><td class="mono">${esc(o.numero)}</td><td>${ocDH(o.ocorrido_em)}</td><td><b>${esc(o.frota)}</b></td><td>${esc(o.frente||"—")}</td>
         <td class="wr">${esc(o.operador||"—")}${n?` <span class="tag" title="Ocorrências anteriores do operador nos 12 meses antes">+${n}</span>`:""}</td><td class="wr">${esc(o.tipo)}</td><td>${ocPill(o)}</td>
-        <td>${o.video_url&&ocUrlOk(o.video_url)?`<a href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver</a>${o.video_id?` · <a href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar</a>`:""}`:String(o.video_local||"").trim()?"Local informado":'<span class="ocatr">sem vídeo</span>'}</td></tr>`;}).join("")}</tbody></table></div>`;}
+        <td>${o.video_url&&ocUrlOk(o.video_url)?`<a href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver</a>${o.video_id?` · <a href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar</a>`:""}`:'<span class="ocatr">sem vídeo</span>'}</td></tr>`;}).join("")}</tbody></table></div>`;}
 
 /* ---------- formulário ---------- */
 function ocForm(o){OC.editando=o?o.id:null;$("#ocFormTit").textContent=o?"Editar "+o.numero:"Nova ocorrência";
   const fr=OC.frentes.slice();if(o&&o.frente&&!fr.includes(o.frente))fr.push(o.frente);
-  $("#ocFrente").innerHTML=ocOpts(fr,o?o.frente:"","—");$("#ocTipo").innerHTML=ocOpts(OC_TIPOS,o?o.tipo:"","Escolha…");$("#ocFora").innerHTML=ocOpts(OC_FORA,o?o.motivo_fora:"","—");
+  $("#ocFrente").innerHTML=ocOpts(fr,o?o.frente:"","—");const tipoSel=o&&o.tipo&&!OC_TIPOS.includes(o.tipo)?"Outro":(o?o.tipo:"");$("#ocTipo").innerHTML=ocOpts(OC_TIPOS,tipoSel,"Escolha…");
+  $("#ocTipoOutro").value=tipoSel==="Outro"&&o&&o.tipo!=="Outro"?o.tipo:"";ocTipoOutroVis();
   $("#ocOps").innerHTML=[...new Set(OC.lista.map(x=>x.operador).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join("");
-  $("#ocFrota").value=o?o.frota:"";$("#ocQuando").value=o?toLocalInput(new Date(o.ocorrido_em)):"";$("#ocTurno").value=o?o.turno:"";$("#ocTurno").dataset.auto=o?"":"1";
-  $("#ocOperador").value=o?o.operador:"";$("#ocCartao").value=o?(o.cartao_lido_em||""):ocHoje();$("#ocDesc").value=o?o.descricao:"";$("#ocFadiga").value=o?o.fadiga_numero:"";$("#ocLocal").value=o?o.video_local:"";
+  $("#ocFrota").value=o?o.frota:"";$("#ocQuando").value=o?toLocalInput(new Date(o.ocorrido_em)):"";
+  $("#ocOperador").value=o?o.operador:"";$("#ocCartao").value=o?(o.cartao_lido_em||""):ocHoje();$("#ocDesc").value=o?o.descricao:"";
   $("#ocVideo").value="";$("#ocVideo").disabled=!OC_PONTE_URL;
   $("#ocVidHint").textContent=OC_PONTE_URL?(o&&o.video_url?"Já tem vídeo no Google Drive. Escolha outro arquivo só se quiser trocar. ":"")+"O vídeo vai para o Google Drive do COA: quem tem o link pode assistir e baixar. Máximo 30 MB: envie só o trecho da ocorrência."
-    :"A ponte do Google Drive ainda não está configurada: informe onde o vídeo está guardado (pasta e nome do arquivo).";
+    :"A ponte do Google Drive ainda não está configurada: o vídeo não pode ser enviado por enquanto.";
   ocOpHint();setMsg("#ocFormMsg","");$("#ocFormOv").hidden=false;setTimeout(()=>$("#ocFrota").focus(),30);}
 function ocOpHint(){const f=$("#ocFrota").value.trim(),q=$("#ocQuando").value,op=$("#ocOperador").value.trim();const partes=[];
   if(f&&q){const r=ocMonit(f,new Date(q).getTime());
@@ -171,8 +169,9 @@ function ocOpHint(){const f=$("#ocFrota").value.trim(),q=$("#ocQuando").value,op
   if(op&&q){const n=ocReinc(op,new Date(q).toISOString(),OC.editando).length;if(n)partes.push(`<span class="ocatr">Reincidência: ${n} ocorrência${n>1?"s":""} deste operador nos 12 meses anteriores.</span>`);}
   $("#ocOpHint").innerHTML=partes.join(" ");}
 ["#ocFrota","#ocOperador"].forEach(id=>$(id).addEventListener("input",ocOpHint));
-$("#ocQuando").addEventListener("change",()=>{const q=$("#ocQuando").value;if(q&&($("#ocTurno").dataset.auto==="1"||!$("#ocTurno").value)){$("#ocTurno").value=ocTurnoDe(new Date(q));$("#ocTurno").dataset.auto="1";}ocOpHint();});
-$("#ocTurno").addEventListener("change",()=>{$("#ocTurno").dataset.auto="";});
+$("#ocQuando").addEventListener("change",ocOpHint);
+function ocTipoOutroVis(){$("#ocTipoOutroL").style.display=$("#ocTipo").value==="Outro"?"":"none";}
+$("#ocTipo").addEventListener("change",()=>{ocTipoOutroVis();if($("#ocTipo").value==="Outro")$("#ocTipoOutro").focus();});
 $("#ocOpHint").addEventListener("click",e=>{const b=e.target.closest("#ocUsarMonit");if(!b)return;if(b.dataset.op)$("#ocOperador").value=b.dataset.op;if(b.dataset.fr)$("#ocFrente").value=b.dataset.fr;ocOpHint();});
 $("#ocNova").addEventListener("click",()=>ocForm(null));
 $("#ocAtualizar").addEventListener("click",ocCarregar);
@@ -197,8 +196,10 @@ async function ocEnviarVideo(o,arq){if(arq.size>OC_VIDEO_MAX)throw new Error("VI
 const ocMB=n=>(n/1048576).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB";
 
 $("#ocSalvar").addEventListener("click",async()=>{const q=$("#ocQuando").value,arq=$("#ocVideo").files[0];
-  const dados={frota:$("#ocFrota").value.trim(),ocorrido_em:q?new Date(q).toISOString():"",frente:$("#ocFrente").value,turno:$("#ocTurno").value,operador:$("#ocOperador").value.trim(),
-    tipo:$("#ocTipo").value,descricao:$("#ocDesc").value.trim(),origem:"Cartão de memória",cartao_lido_em:$("#ocCartao").value,fadiga_numero:$("#ocFadiga").value.trim(),motivo_fora:$("#ocFora").value,video_local:$("#ocLocal").value.trim()};
+  const outro=$("#ocTipo").value==="Outro";
+  const dados={frota:$("#ocFrota").value.trim(),ocorrido_em:q?new Date(q).toISOString():"",frente:$("#ocFrente").value,operador:$("#ocOperador").value.trim(),
+    tipo:outro?$("#ocTipoOutro").value.trim():$("#ocTipo").value,descricao:$("#ocDesc").value.trim(),origem:"Cartão de memória",cartao_lido_em:$("#ocCartao").value};
+  if(outro&&!dados.tipo)return setMsg("#ocFormMsg",ERROS.OC_SEM_TIPO_OUTRO,true);
   if(!dados.frota)return setMsg("#ocFormMsg",ERROS.OC_SEM_FROTA,true);if(!dados.ocorrido_em)return setMsg("#ocFormMsg",ERROS.OC_SEM_DATA,true);if(!dados.tipo)return setMsg("#ocFormMsg",ERROS.OC_SEM_TIPO,true);
   if(arq&&arq.size>OC_VIDEO_MAX)return setMsg("#ocFormMsg",ERROS.VIDEO_GRANDE,true);
   const btn=$("#ocSalvar");btn.disabled=true;setMsg("#ocFormMsg","Salvando…");const ant=OC.editando?OC.lista.find(x=>x.id===OC.editando):null;
@@ -220,20 +221,19 @@ function ocCamposEtapa(o,et){const L=[];
   if(et==="aplicada")L.push(`<label class="full">Retorno do RH<input data-oce="rh_retorno" maxlength="300" value="${esc(o.rh_retorno)}" placeholder="Medida aplicada e observações do RH"></label>`,`<label>Ciência do colaborador em<input type="date" data-oce="ciencia_em" value="${esc(o.ciencia_em||"")}"></label>`);
   if(et==="descartada")L.push(`<label class="full">Motivo do descarte<input data-oce="motivo_descarte" maxlength="300" value="${esc(o.motivo_descarte)}" placeholder="Ex.: o vídeo não confirma a infração"></label>`);
   return L.join("");}
-function ocResumo(o){const L=["*OCORRÊNCIA "+o.numero+"*","Frota: "+o.frota+(o.frente?" · "+o.frente:"")+(o.turno?" · Turno "+o.turno:""),"Data e hora: "+ocDH(o.ocorrido_em),
+function ocResumo(o){const L=["*OCORRÊNCIA "+o.numero+"*","Frota: "+o.frota+(o.frente?" · "+o.frente:""),"Data e hora: "+ocDH(o.ocorrido_em),
     "Operador: "+(o.operador||"não identificado"),"Infração: "+o.tipo];
   if(o.descricao)L.push("O que aparece no vídeo: "+o.descricao);
   L.push("Identificada em: vídeo do cartão de memória"+(o.cartao_lido_em?" (lido em "+ocD(o.cartao_lido_em)+")":""));
-  if(o.fadiga_numero)L.push("Sistema de fadiga: nº "+o.fadiga_numero);
   const R=ocReinc(o.operador,o.ocorrido_em,o.id);L.push("Reincidência nos 12 meses anteriores: "+(R.length?R.length+" ("+R.map(x=>x.numero+" "+x.tipo+(x.medida?", "+x.medida:"")).join("; ")+")":"nenhuma"));
   if(o.medida)L.push("Medida proposta: "+o.medida);
-  if(o.video_url)L.push("Vídeo: "+o.video_url);else if(o.video_local)L.push("Vídeo guardado em: "+o.video_local);
+  if(o.video_url)L.push("Vídeo: "+o.video_url);
   L.push("Registrada por: "+(o.criado_por||"—"));return L.join("\n");}
 function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=id;const a=ocAtraso(o);
   $("#ocOvTit").innerHTML=`${esc(o.numero)} <small>Frota ${esc(o.frota)} · ${esc(o.tipo)}</small>`;
   const etapaTxt=a?"Nesta etapa há "+ocDias(a.dias)+(a.prazo?" · prazo "+ocD(o.prazo):OC_ET[o.etapa].p!=null?" · prazo da etapa: "+OC_ET[o.etapa].p+" dias":""):"Desde "+ocDH(o.etapa_desde);
-  const dados=[["Data e hora do fato",ocDH(o.ocorrido_em)],["Frente",o.frente||"—"],["Turno",o.turno?"Turno "+o.turno:"—"],["Operador",o.operador||"—"],
-    ["Origem",o.origem+(o.cartao_lido_em?" (lido em "+ocD(o.cartao_lido_em)+")":"")],["Sistema de fadiga",o.fadiga_numero?"Nº "+o.fadiga_numero:"Não consta"],["Por que ficou fora",o.motivo_fora||"—"],
+  const dados=[["Data e hora do fato",ocDH(o.ocorrido_em)],["Frente",o.frente||"—"],["Operador",o.operador||"—"],
+    ["Origem",o.origem+(o.cartao_lido_em?" (lido em "+ocD(o.cartao_lido_em)+")":"")],
     ["Registrada por",(o.criado_por||"—")+" em "+ocDH(o.criado_em)]];
   if(o.responsavel)dados.push(["Responsável",o.responsavel]);if(o.medida)dados.push(["Medida",o.medida]);if(o.prazo)dados.push(["Prazo da tratativa",ocD(o.prazo)]);
   if(o.rh_enviado_em)dados.push(["Enviada ao RH",ocD(o.rh_enviado_em)+(o.rh_protocolo?" · nº "+o.rh_protocolo:"")]);if(o.rh_retorno)dados.push(["Retorno do RH",o.rh_retorno]);
@@ -246,10 +246,9 @@ function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=i
     <div id="ocResumoBox" hidden class="ocbloco"><h3>Resumo para o RH</h3><textarea id="ocResumoTxt" readonly rows="9">${esc(ocResumo(o))}</textarea><div class="actions"><button class="btn" type="button" id="ocResumoCopiar">Copiar texto</button><span class="msg" id="ocResumoMsg"></span></div></div>
     <div class="ocbloco"><h3>Vídeo</h3>
       ${temUrl?`<div class="actions"><a class="btn" href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver vídeo</a>${o.video_id?`<a class="btn ghost" href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar vídeo</a>`:""}<span class="hint">${esc(o.video_nome||"")} · Google Drive</span></div>`:""}
-      ${String(o.video_local||"").trim()?`<p style="margin:0">${temUrl?"Também guardado em":"Guardado em"}: <b>${esc(o.video_local)}</b></p>`:""}
-      ${!temUrl&&!String(o.video_local||"").trim()?`<p class="hint err">Sem vídeo enviado e sem local informado.</p>`:""}
+      ${!temUrl?`<p class="hint err">Sem vídeo enviado.</p>`:""}
       ${OC_PONTE_URL?`<div class="actions"><input type="file" id="ocVidNovo" accept="video/*" style="max-width:340px"><button class="btn ghost" type="button" id="ocVidEnviar">${temUrl?"Trocar vídeo":"Enviar vídeo"}</button></div>`
-        :`<p class="hint">A ponte do Google Drive ainda não está configurada. Por enquanto, informe o local do vídeo em <b>Editar dados</b>.</p>`}
+        :`<p class="hint">A ponte do Google Drive ainda não está configurada.</p>`}
     </div>
     <div class="ocbloco"><h3>Reincidência do operador (12 meses anteriores)</h3>${!o.operador?`<p class="hint">Sem operador informado.</p>`:!R.length?`<p class="hint">Nenhuma outra ocorrência deste operador nos 12 meses anteriores.</p>`
       :`<div class="tablebox"><table class="ocl"><thead><tr><th>Nº</th><th>Data</th><th>Frota</th><th>Infração</th><th>Etapa</th><th>Medida</th></tr></thead><tbody>${R.map(x=>`<tr class="cl" data-ocab="${x.id}"><td class="mono">${esc(x.numero)}</td><td>${ocDH(x.ocorrido_em)}</td><td>${esc(x.frota)}</td><td>${esc(x.tipo)}</td><td>${esc(OC_ET[x.etapa].l)}</td><td>${esc(x.medida||"—")}</td></tr>`).join("")}</tbody></table></div>`}</div>
