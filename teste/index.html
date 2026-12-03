@@ -1969,10 +1969,8 @@ async function ocFichaPdf(o){
     T([["Medida",26],["Prazo",16],["Enviada ao RH",22],["Nº / protocolo RH",20],["Ciência do colaborador",22]],
       [[o.medida||"—",o.prazo?ocD(o.prazo):"—",o.rh_enviado_em?ocD(o.rh_enviado_em):(rh?ocDH(rh.quando):"—"),o.rh_protocolo||"—",o.ciencia_em?ocD(o.ciencia_em):"—"]]),
     ...(o.rh_retorno||o.motivo_descarte?[T([[o.motivo_descarte?"Motivo do descarte":"Retorno do RH",100]],[[o.motivo_descarte||o.rh_retorno]])]:[])]);
-  const R=ocReinc(o.operador,o.ocorrido_em,o.id);
   secao("Operador",[
-    T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+o.medida:""),o.descricao||"Sem observações"]]),
-    T([["Reincidência nos 12 meses anteriores",100]],[[R.length?R.map(x=>x.numero+" · "+ocD(String(x.ocorrido_em).slice(0,10))+" · "+x.tipo+(x.medida?" · "+x.medida:"")).join("\n"):"Nenhuma ocorrência anterior."]])]);
+    T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+o.medida:""),o.descricao||"Sem observações"]])]);
   // assinaturas
   if(y+30>282)novaPagina();
   doc.setDrawColor(...LINHA);doc.setLineWidth(.3);doc.roundedRect(M,y,LW,28,2,2,"S");
