@@ -1,11 +1,11 @@
 /**
  * Central COA – Vídeos
  * Ponte entre a Central COA e o Google Drive: recebe o vídeo de uma ocorrência, confere o login
- * na Central COA, salva no Drive (somente leitura, sem download para quem só assiste) e devolve o link.
+ * na Central COA, salva no Drive (somente leitura; quem tem o link pode assistir e baixar) e devolve o link.
  *
  * Como publicar: Implantar > Nova implantação > App da Web
  *   Executar como: Eu  |  Quem pode acessar: Qualquer pessoa
- * Em "Serviços" (+), adicione "Drive API" (usado para bloquear o download).
+ * Em "Serviços" (+), adicione "Drive API" (usado para liberar ou bloquear o download).
  */
 
 // Endereço e chave pública da Central COA (as mesmas que já estão na página do sistema).
@@ -15,8 +15,9 @@ const SUPABASE_KEY = 'sb_publishable_PQhSXGWpCE77hQ32vwUIDg_ThiBaZPw';
 // Pasta principal no Drive desta conta. A base de teste usa a subpasta "Teste".
 const PASTA_RAIZ = 'Ocorrências COA';
 
+// false: quem tem o link pode baixar o vídeo (escolha do usuário em 03/12/2026).
 // true: quem só visualiza não vê os botões de baixar, imprimir e copiar.
-const BLOQUEAR_DOWNLOAD = true;
+const BLOQUEAR_DOWNLOAD = false;
 
 // Google Workspace: coloque o domínio da empresa (ex.: 'empresa.com.br') para só e-mails da empresa assistirem.
 // Conta Gmail comum: deixe vazio ('') e o vídeo abre para quem tem o link (o link só aparece dentro da Central COA).
@@ -67,7 +68,7 @@ function enviar_(req, ambiente, quem) {
   arquivo.setDescription(MARCA + ' · Ocorrência ' + (req.numero || '') + ' · enviado por ' + (quem.nome || ''));
   if (SO_EMPRESA) arquivo.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
   else arquivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  if (BLOQUEAR_DOWNLOAD) bloquearDownload_(arquivo.getId());
+  ajustarDownload_(arquivo.getId());
   return { ok: true, id: arquivo.getId(), url: 'https://drive.google.com/file/d/' + arquivo.getId() + '/view', nome: nome };
 }
 
@@ -79,9 +80,29 @@ function apagar_(req) {
   return { ok: true };
 }
 
-function bloquearDownload_(id) {
-  try { Drive.Files.update({ copyRequiresWriterPermission: true }, id); }        // Drive API v3
-  catch (e) { Drive.Files.patch({ copyRequiresWriterPermission: true }, id); }   // Drive API v2
+function ajustarDownload_(id) {
+  const pedido = { copyRequiresWriterPermission: BLOQUEAR_DOWNLOAD };
+  try { Drive.Files.update(pedido, id); }        // Drive API v3
+  catch (e) { Drive.Files.patch(pedido, id); }   // Drive API v2
+}
+
+// Rode uma vez pelo editor (Executar) depois de mudar BLOQUEAR_DOWNLOAD: ajusta os vídeos já enviados.
+function ajustarDownloadDeTodos() {
+  const raiz = DriveApp.getRootFolder().getFoldersByName(PASTA_RAIZ);
+  if (!raiz.hasNext()) return 0;
+  let n = 0;
+  const percorrer = pasta => {
+    const arquivos = pasta.getFiles();
+    while (arquivos.hasNext()) {
+      const a = arquivos.next();
+      if ((a.getDescription() || '').indexOf(MARCA + ' · Ocorrência') === 0) { ajustarDownload_(a.getId()); n++; }
+    }
+    const subpastas = pasta.getFolders();
+    while (subpastas.hasNext()) percorrer(subpastas.next());
+  };
+  percorrer(raiz.next());
+  console.log(n + ' vídeo(s) ajustado(s). Download ' + (BLOQUEAR_DOWNLOAD ? 'bloqueado' : 'liberado') + '.');
+  return n;
 }
 
 function pastaDoMes_(ambiente, quando) {

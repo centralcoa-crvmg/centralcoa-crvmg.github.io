@@ -1,7 +1,7 @@
 """Mudança (03/12/2026): aba "Ocorrências" — ocorrências vistas nos vídeos do cartão de memória, fora do sistema de fadiga.
 Registro (frota, data e hora, frente, turno, operador sugerido pelo monit, tipo, descrição), etapas com prazos
 (identificada → em análise → tratativa → RH → medida aplicada → encerrada, ou descartada), reincidência do operador,
-resumo para o RH e vídeo no Google Drive pela ponte (Apps Script), só para visualização.
+resumo para o RH e vídeo no Google Drive pela ponte (Apps Script): quem tem o link assiste e baixa.
 Banco: molh_ocorrencias / molh_ocorrencias_hist, funções molh_oc_*. A coluna "ambiente" separa teste de oficial.
 Por enquanto só o perfil admin vê a aba."""
 import sys
@@ -111,6 +111,7 @@ const ocHoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()
 const ocTurnoDe=d=>{const h=d.getHours();return h>=7&&h<15?"A":h>=15&&h<23?"B":"C";};
 const ocDias=d=>d<1?"menos de 1 dia":Math.floor(d)+(Math.floor(d)===1?" dia":" dias");
 const ocUrlOk=u=>/^https:\/\//i.test(String(u||""));
+const ocUrlBaixar=id=>"https://drive.google.com/uc?export=download&id="+encodeURIComponent(id);
 const ocOpts=(L,sel,vazio)=>(vazio!=null?`<option value="">${esc(vazio)}</option>`:"")+L.map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${val===sel?" selected":""}>${esc(lab)}</option>`;}).join("");
 function ocAtraso(o){if(!ocAberta(o))return null;const dias=(Date.now()-new Date(o.etapa_desde).getTime())/864e5;
   if(o.etapa==="tratativa"&&o.prazo){const lim=new Date(o.prazo+"T23:59:59").getTime();return {dias,prazo:true,atraso:Date.now()>lim?Math.ceil((Date.now()-lim)/864e5):0};}
@@ -149,7 +150,7 @@ function ocRender(){const L=OC.lista,ab=L.filter(ocAberta),agora=new Date();
       const n=ocReinc(o.operador,o.ocorrido_em,o.id).length;
       return `<tr class="cl" data-oc="${o.id}"><td class="mono">${esc(o.numero)}</td><td>${ocDH(o.ocorrido_em)}</td><td><b>${esc(o.frota)}</b></td><td>${esc([o.frente,o.turno?"Turno "+o.turno:""].filter(Boolean).join(" · ")||"—")}</td>
         <td class="wr">${esc(o.operador||"—")}${n?` <span class="tag" title="Ocorrências anteriores do operador nos 12 meses antes">+${n}</span>`:""}</td><td class="wr">${esc(o.tipo)}</td><td>${ocPill(o)}</td>
-        <td>${o.video_url&&ocUrlOk(o.video_url)?`<a href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver</a>`:String(o.video_local||"").trim()?"Local informado":'<span class="ocatr">sem vídeo</span>'}</td></tr>`;}).join("")}</tbody></table></div>`;}
+        <td>${o.video_url&&ocUrlOk(o.video_url)?`<a href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver</a>${o.video_id?` · <a href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar</a>`:""}`:String(o.video_local||"").trim()?"Local informado":'<span class="ocatr">sem vídeo</span>'}</td></tr>`;}).join("")}</tbody></table></div>`;}
 
 /* ---------- formulário ---------- */
 function ocForm(o){OC.editando=o?o.id:null;$("#ocFormTit").textContent=o?"Editar "+o.numero:"Nova ocorrência";
@@ -159,7 +160,7 @@ function ocForm(o){OC.editando=o?o.id:null;$("#ocFormTit").textContent=o?"Editar
   $("#ocFrota").value=o?o.frota:"";$("#ocQuando").value=o?toLocalInput(new Date(o.ocorrido_em)):"";$("#ocTurno").value=o?o.turno:"";$("#ocTurno").dataset.auto=o?"":"1";
   $("#ocOperador").value=o?o.operador:"";$("#ocCartao").value=o?(o.cartao_lido_em||""):ocHoje();$("#ocDesc").value=o?o.descricao:"";$("#ocFadiga").value=o?o.fadiga_numero:"";$("#ocLocal").value=o?o.video_local:"";
   $("#ocVideo").value="";$("#ocVideo").disabled=!OC_PONTE_URL;
-  $("#ocVidHint").textContent=OC_PONTE_URL?(o&&o.video_url?"Já tem vídeo no Google Drive. Escolha outro arquivo só se quiser trocar. ":"")+"O vídeo vai para o Google Drive do COA, só para visualização. Máximo 30 MB: envie só o trecho da ocorrência."
+  $("#ocVidHint").textContent=OC_PONTE_URL?(o&&o.video_url?"Já tem vídeo no Google Drive. Escolha outro arquivo só se quiser trocar. ":"")+"O vídeo vai para o Google Drive do COA: quem tem o link pode assistir e baixar. Máximo 30 MB: envie só o trecho da ocorrência."
     :"A ponte do Google Drive ainda não está configurada: informe onde o vídeo está guardado (pasta e nome do arquivo).";
   ocOpHint();setMsg("#ocFormMsg","");$("#ocFormOv").hidden=false;setTimeout(()=>$("#ocFrota").focus(),30);}
 function ocOpHint(){const f=$("#ocFrota").value.trim(),q=$("#ocQuando").value,op=$("#ocOperador").value.trim();const partes=[];
@@ -244,7 +245,7 @@ function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=i
     <div class="actions"><button class="btn ghost" type="button" id="ocEditar">Editar dados</button><button class="btn ghost" type="button" id="ocResumoBtn">Resumo para o RH</button>${OC_AMBIENTE==="teste"?`<button class="btn danger" type="button" id="ocExcluir">Excluir (teste)</button>`:""}<span class="msg" id="ocOvMsg"></span></div>
     <div id="ocResumoBox" hidden class="ocbloco"><h3>Resumo para o RH</h3><textarea id="ocResumoTxt" readonly rows="9">${esc(ocResumo(o))}</textarea><div class="actions"><button class="btn" type="button" id="ocResumoCopiar">Copiar texto</button><span class="msg" id="ocResumoMsg"></span></div></div>
     <div class="ocbloco"><h3>Vídeo</h3>
-      ${temUrl?`<div class="actions"><a class="btn" href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver vídeo</a><span class="hint">${esc(o.video_nome||"")} · Google Drive, só visualização</span></div>`:""}
+      ${temUrl?`<div class="actions"><a class="btn" href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver vídeo</a>${o.video_id?`<a class="btn ghost" href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar vídeo</a>`:""}<span class="hint">${esc(o.video_nome||"")} · Google Drive</span></div>`:""}
       ${String(o.video_local||"").trim()?`<p style="margin:0">${temUrl?"Também guardado em":"Guardado em"}: <b>${esc(o.video_local)}</b></p>`:""}
       ${!temUrl&&!String(o.video_local||"").trim()?`<p class="hint err">Sem vídeo enviado e sem local informado.</p>`:""}
       ${OC_PONTE_URL?`<div class="actions"><input type="file" id="ocVidNovo" accept="video/*" style="max-width:340px"><button class="btn ghost" type="button" id="ocVidEnviar">${temUrl?"Trocar vídeo":"Enviar vídeo"}</button></div>`

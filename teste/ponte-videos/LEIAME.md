@@ -4,12 +4,12 @@ Programa do Google (Apps Script) que recebe o vídeo de uma ocorrência da aba *
 
 - Pasta: `Ocorrências COA/AAAA/MM/` (a base de teste usa `Ocorrências COA/Teste/AAAA/MM/`).
 - Nome: `FROTA_AAAAMMDD_HHMM_tipo_OC-AAAA-NNNN.mp4`.
-- Compartilhamento: somente leitura para quem tem o link; download, impressão e cópia bloqueados para quem só assiste (`BLOQUEAR_DOWNLOAD`). Com Google Workspace, `SO_EMPRESA` limita aos e-mails da empresa.
+- Compartilhamento: somente leitura para quem tem o link. Download liberado para quem tem o link (`BLOQUEAR_DOWNLOAD = false`, escolha do usuário em 03/12/2026); com `true`, quem só assiste não consegue baixar, imprimir nem copiar. Depois de mudar, rode `ajustarDownloadDeTodos` no editor para os vídeos já enviados. Com Google Workspace, `SO_EMPRESA` limita aos e-mails da empresa.
 - Só apaga (lixeira) vídeos que ela mesma criou (descrição começa com "Central COA · Ocorrência").
 - Limite: 30 MB por vídeo (o Apps Script lida com no máximo 50 MB por arquivo). Envie só o trecho da ocorrência.
 
 ## Publicada (03/12/2026)
-- Conta: crv.centralcoa@gmail.com · projeto "Central COA – Vídeos" · versão 1.
+- Conta: crv.centralcoa@gmail.com · projeto "Central COA – Vídeos" · versão 2 (03/12/2026 14:56, download liberado).
 - Endereço: https://script.google.com/macros/s/AKfycbz-vdm6Kl_FcZEIJWD1iKyY7J1Q5a1DLnehfCC6VmHf_6nYaJNeZ6M0Z1gmibG9ujv1/exec
 - A Drive API foi ligada pelo manifesto (`appsscript.json`, mostrado em Configurações do projeto), que também fixa o fuso e o acesso do app da web.
 
