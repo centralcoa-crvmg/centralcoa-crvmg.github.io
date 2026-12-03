@@ -8,6 +8,11 @@ Programa do Google (Apps Script) que recebe o vídeo de uma ocorrência da aba *
 - Só apaga (lixeira) vídeos que ela mesma criou (descrição começa com "Central COA · Ocorrência").
 - Limite: 30 MB por vídeo (o Apps Script lida com no máximo 50 MB por arquivo). Envie só o trecho da ocorrência.
 
+## Publicada (03/12/2026)
+- Conta: crv.centralcoa@gmail.com · projeto "Central COA – Vídeos" · versão 1.
+- Endereço: https://script.google.com/macros/s/AKfycbz-vdm6Kl_FcZEIJWD1iKyY7J1Q5a1DLnehfCC6VmHf_6nYaJNeZ6M0Z1gmibG9ujv1/exec
+- A Drive API foi ligada pelo manifesto (`appsscript.json`, mostrado em Configurações do projeto), que também fixa o fuso e o acesso do app da web.
+
 ## Como publicar (uma vez)
 1. Entre em https://script.google.com com a conta Google do COA → **Novo projeto** → nome "Central COA – Vídeos".
 2. Apague o que estiver no editor e cole o conteúdo de `Codigo.gs`. Salve.

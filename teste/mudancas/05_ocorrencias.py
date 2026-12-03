@@ -95,7 +95,7 @@ R('''$("#tabUsr").hidden=!canAdmin();''','''$("#tabUsr").hidden=!canAdmin();$("#
 JS=r'''
 /* ===== Ocorrências de vídeo (fora do sistema de fadiga) ===== */
 const OC_AMBIENTE="oficial";
-const OC_PONTE_URL=""; // endereço do app da web "Central COA – Vídeos" (Apps Script). Vazio: o vídeo fica só com o local informado.
+const OC_PONTE_URL="https://script.google.com/macros/s/AKfycbz-vdm6Kl_FcZEIJWD1iKyY7J1Q5a1DLnehfCC6VmHf_6nYaJNeZ6M0Z1gmibG9ujv1/exec"; // app da web "Central COA – Vídeos" (Apps Script) na conta crv.centralcoa@gmail.com
 const OC_VIDEO_MAX=30*1024*1024;
 const OC_ETAPAS=[["identificada","Identificada",2],["analise","Em análise",2],["tratativa","Tratativa definida",3],["rh","Enviada ao RH",5],["aplicada","Medida aplicada",3],["encerrada","Encerrada",null],["descartada","Descartada",null]];
 const OC_ET=Object.fromEntries(OC_ETAPAS.map(([k,l,p])=>[k,{l,p}]));
