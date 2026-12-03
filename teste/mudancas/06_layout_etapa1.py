@@ -7,6 +7,7 @@
 - Cabeçalho de página (área + título) no topo de cada tela; o título repetido da seção some, a explicação fica.
 - Títulos sem caixa alta (IBM Plex Sans), cartões com sombra leve, botões com estado ao passar o mouse.
 - Tela de login com a marca. Ícone da aba do navegador com o símbolo.
+- Tema escuro por padrão (pedido do usuário em 03/12/2026); "Tema claro"/"Tema escuro" no menu do usuário, lembrado no navegador (molh_tema).
 Os botões do menu continuam sendo #tabs button[data-v] (mesmos ids), então aba(), allowed() e as permissões não mudam."""
 import sys
 p=sys.argv[1];s=open(p).read()
@@ -26,6 +27,8 @@ IC={
  "usuarios":'<circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 4.2a3.5 3.5 0 0 1 0 6.6M21 20v-1a5 5 0 0 0-3-4.6"/>',
  "menu":'<path d="M4 7h16M4 12h16M4 17h16"/>',
  "seta":'<path d="M6 9l6 6 6-6"/>',
+ "sol":'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ "lua":'<path d="M12 3a7.5 7.5 0 1 0 9 9 7 7 0 0 1-9-9z"/>',
  "senha":'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 19 4M16 7l3 3"/>',
  "sair":'<path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12M18 9l3 3-3 3"/>',
 }
@@ -36,7 +39,10 @@ def MARCA(w):
 FAV=MARCA(32).replace(' aria-hidden="true"','').replace(' width="32" height="32"',' xmlns="http://www.w3.org/2000/svg"').replace('#','%23').replace('"',"'")
 
 # ---------- ícone da aba do navegador ----------
-R('<link rel="preconnect" href="https://fonts.googleapis.com">',f'<link rel="icon" href="data:image/svg+xml,{FAV}">\n<link rel="preconnect" href="https://fonts.googleapis.com">')
+R('<link rel="preconnect" href="https://fonts.googleapis.com">',f'''<link rel="icon" href="data:image/svg+xml,{FAV}">
+<meta name="theme-color" content="#061a2e">
+<script>/* tema escuro por padrão; o claro fica no menu do usuário */try{{document.documentElement.dataset.theme=localStorage.getItem("molh_tema")||"dark";}}catch(e){{document.documentElement.dataset.theme="dark";}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">''')
 
 # ---------- barra superior + menu lateral ----------
 i=s.index('<header>\n'); j=s.index('</header>\n')+len('</header>\n')
@@ -48,6 +54,7 @@ s=s[:i]+f'''<header class="topbar">
     <span class="who" id="who" hidden>
       <button class="ubtn" id="uMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="uMenu"><span class="av" id="whoAv"></span><span class="uinfo"><span id="whoName"></span><span class="role acc" id="whoRole"></span></span>{ic(IC["seta"],16)}</button>
       <div class="umenu" id="uMenu" hidden><div class="uhead" id="whoHead"></div>
+        <button class="mi" id="bTema" type="button"><span class="ic-sol">{ic(IC["sol"])}</span><span class="ic-lua">{ic(IC["lua"])}</span><span id="bTemaTx">Tema claro</span></button>
         <button class="mi" id="bSenha" type="button">{ic(IC["senha"])}Trocar senha</button><button class="mi" id="bSair" type="button">{ic(IC["sair"])}Sair</button></div>
     </span>
   </div>
@@ -118,7 +125,8 @@ header.topbar{background:var(--navy);color:var(--navy-fg);position:sticky;top:en
 .uhead{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--muted);line-height:1.35}
 .uhead b{display:block;color:var(--fg);font-size:14px}
 .mi{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--fg);font:500 14px var(--body);padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
-.mi:hover{background:var(--surface-2)}.mi svg{color:var(--muted)}
+.mi:hover{background:var(--surface-2)}.mi svg{color:var(--muted)}.mi>span[class^="ic-"]{display:inline-flex}
+:root[data-theme="dark"] .ic-lua,:root:not([data-theme="dark"]) .ic-sol{display:none!important}
 /* menu lateral */
 .side{display:none}
 body.app .side{display:block;position:fixed;left:0;top:calc(var(--toph) + env(safe-area-inset-top,0px));bottom:0;width:var(--sidew);background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:14;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -181,6 +189,9 @@ function lyGrupos(){document.querySelectorAll("#tabs .navgrp").forEach(g=>{g.hid
 function lyIniciais(n){const p=String(n||"").trim().split(/\s+/).filter(Boolean);return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();}
 function lyQuem(){if(!perfil)return;$("#whoAv").textContent=lyIniciais(perfil.nome);$("#whoHead").innerHTML="<b>"+esc(perfil.nome)+"</b>"+esc(PAPEL[perfil.papel]||perfil.papel);}
 function lyMenu(abrir){$("#uMenu").hidden=!abrir;$("#uMenuBtn").setAttribute("aria-expanded",abrir?"true":"false");}
+function lyTemaTx(){$("#bTemaTx").textContent=document.documentElement.dataset.theme==="dark"?"Tema claro":"Tema escuro";}
+$("#bTema").addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;store.set("molh_tema",t);lyTemaTx();});
+lyTemaTx();
 function lyNavFechar(){document.body.classList.remove("navaberta");$("#navBtn").setAttribute("aria-expanded","false");}
 $("#uMenuBtn").addEventListener("click",e=>{e.stopPropagation();lyMenu($("#uMenu").hidden);});
 $("#uMenu").addEventListener("click",e=>{if(e.target.closest(".mi"))lyMenu(false);});

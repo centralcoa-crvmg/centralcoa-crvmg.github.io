@@ -7,6 +7,8 @@
 <title>[TESTE] Central COA</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect xmlns='http://www.w3.org/2000/svg' rx='8' fill='%231f6fd1'/><circle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-dasharray='40 13.4' transform='rotate(35 16 16)'/><circle cx='16' cy='16' r='3' fill='%239fd0ff'/></svg>">
+<meta name="theme-color" content="#061a2e">
+<script>/* tema escuro por padrão; o claro fica no menu do usuário */try{document.documentElement.dataset.theme=localStorage.getItem("molh_tema")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script>
@@ -315,7 +317,8 @@ header.topbar{background:var(--navy);color:var(--navy-fg);position:sticky;top:en
 .uhead{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--muted);line-height:1.35}
 .uhead b{display:block;color:var(--fg);font-size:14px}
 .mi{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--fg);font:500 14px var(--body);padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
-.mi:hover{background:var(--surface-2)}.mi svg{color:var(--muted)}
+.mi:hover{background:var(--surface-2)}.mi svg{color:var(--muted)}.mi>span[class^="ic-"]{display:inline-flex}
+:root[data-theme="dark"] .ic-lua,:root:not([data-theme="dark"]) .ic-sol{display:none!important}
 /* menu lateral */
 .side{display:none}
 body.app .side{display:block;position:fixed;left:0;top:calc(var(--toph) + env(safe-area-inset-top,0px));bottom:0;width:var(--sidew);background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;z-index:14;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -367,6 +370,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <span class="who" id="who" hidden>
       <button class="ubtn" id="uMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="uMenu"><span class="av" id="whoAv"></span><span class="uinfo"><span id="whoName"></span><span class="role acc" id="whoRole"></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="umenu" id="uMenu" hidden><div class="uhead" id="whoHead"></div>
+        <button class="mi" id="bTema" type="button"><span class="ic-sol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="ic-lua"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7.5 7.5 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span><span id="bTemaTx">Tema claro</span></button>
         <button class="mi" id="bSenha" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 19 4M16 7l3 3"/></svg>Trocar senha</button><button class="mi" id="bSair" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12M18 9l3 3-3 3"/></svg>Sair</button></div>
     </span>
   </div>
@@ -2100,6 +2104,9 @@ function lyGrupos(){document.querySelectorAll("#tabs .navgrp").forEach(g=>{g.hid
 function lyIniciais(n){const p=String(n||"").trim().split(/\s+/).filter(Boolean);return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();}
 function lyQuem(){if(!perfil)return;$("#whoAv").textContent=lyIniciais(perfil.nome);$("#whoHead").innerHTML="<b>"+esc(perfil.nome)+"</b>"+esc(PAPEL[perfil.papel]||perfil.papel);}
 function lyMenu(abrir){$("#uMenu").hidden=!abrir;$("#uMenuBtn").setAttribute("aria-expanded",abrir?"true":"false");}
+function lyTemaTx(){$("#bTemaTx").textContent=document.documentElement.dataset.theme==="dark"?"Tema claro":"Tema escuro";}
+$("#bTema").addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;store.set("molh_tema",t);lyTemaTx();});
+lyTemaTx();
 function lyNavFechar(){document.body.classList.remove("navaberta");$("#navBtn").setAttribute("aria-expanded","false");}
 $("#uMenuBtn").addEventListener("click",e=>{e.stopPropagation();lyMenu($("#uMenu").hidden);});
 $("#uMenu").addEventListener("click",e=>{if(e.target.closest(".mi"))lyMenu(false);});
