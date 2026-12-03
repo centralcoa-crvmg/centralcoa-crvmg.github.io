@@ -5,8 +5,9 @@ resumo para o RH, ficha em PDF e vídeo no Google Drive pela ponte (Apps Script)
 A tratativa é só a medida (orientação, advertência escrita, suspensão com os dias, demissão por justa causa):
 ao salvar, a ocorrência fica tratada (finalizada). As etapas antigas (análise, RH...) só aparecem em registros antigos. Banco: supabase/ocorrencias_suspensao.sql (suspensao_dias).
 Banco: molh_ocorrencias / molh_ocorrencias_hist, funções molh_oc_*. A coluna "ambiente" separa teste de oficial.
-Quem vê a aba: administrador e quem tiver "Ocorrências" liberado na aba Usuários (molh_usuarios.ocorrencias,
-supabase/ocorrencias_acesso.sql): essa pessoa registra e trata as ocorrências sem virar administrador."""
+Quem vê a aba: só quem tiver "Ocorrências" liberado na aba Usuários (molh_usuarios.ocorrencias, supabase/ocorrencias_acesso.sql),
+nem o administrador tem acesso automático; o administrador libera ou tira, inclusive de si mesmo. Quem é liberado registra
+e trata as ocorrências sem virar administrador."""
 import sys
 p=sys.argv[1];s=open(p).read()
 def R(a,b):
@@ -92,7 +93,7 @@ R('''const ERROS={''','''const ERROS={
 
 # ---------- aba Usuários: liberar a aba Ocorrências para quem não é administrador ----------
 R('''<th>Horário de acesso</th>''','''<th>Horário de acesso</th><th>Ocorrências</th>''')
-R('''      <td><input data-f="senha"''','''      <td>${u.papel==="admin"?'<span style="color:var(--muted)">Sempre</span>':`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
+R('''      <td><input data-f="senha"''','''      <td>${`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
       <td><input data-f="senha"''')
 
 # ---------- permissão e troca de aba ----------
@@ -114,8 +115,8 @@ const OC_MEDIDAS=["Orientação / feedback","Advertência escrita","Suspensão",
 /* medida com os dias, quando for suspensão: "Suspensão de 3 dias" */
 const ocMedida=o=>!o||!o.medida?"":o.medida==="Suspensão"&&o.suspensao_dias?"Suspensão de "+o.suspensao_dias+(+o.suspensao_dias===1?" dia":" dias"):o.medida;
 const OC={lista:[],frentes:[],atual:null,editando:null};
-/* aba liberada: administrador ou usuário com "Ocorrências" marcado na aba Usuários */
-function ocPode(){return !!perfil&&(perfil.papel==="admin"||!!perfil.ocorrencias);}
+/* aba liberada só para quem tem "Ocorrências" marcado na aba Usuários (nem o administrador tem acesso automático) */
+function ocPode(){return !!perfil&&!!perfil.ocorrencias;}
 const ocAberta=o=>o.etapa!=="encerrada"&&o.etapa!=="descartada";
 const ocD=s=>{if(!s)return "—";const [y,m,d]=String(s).slice(0,10).split("-");return d+"/"+m+"/"+y;};
 const ocDH=s=>{if(!s)return "—";const d=new Date(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+fmtHM(d);};
@@ -350,7 +351,9 @@ async function ocFichaPdf(o){
   baixarArquivo(doc.output("blob"),"Ocorrencia_"+o.numero+".pdf");}
 $("#uTable").addEventListener("change",async e=>{const c=e.target.closest("[data-ocac]");if(!c)return;const id=c.dataset.ocac,lib=c.checked,u=usuarios.find(x=>String(x.id)===id);c.disabled=true;
   try{await rpc("molh_oc_acesso",{p_token:token,p_ambiente:OC_AMBIENTE,p_usuario_id:+id,p_liberar:lib});if(u)u.ocorrencias=lib;
-    setMsg("#uMsg",(lib?"Aba Ocorrências liberada para ":"Aba Ocorrências retirada de ")+(u?u.nome:"usuário")+(lib?". Ela aparece no próximo acesso.":"."));}
+    if(u&&String(u.id)===String(perfil.id)){perfil.ocorrencias=lib;$("#tabOc").hidden=!lib;}
+    const eu=u&&String(u.id)===String(perfil.id);
+    setMsg("#uMsg",(lib?"Aba Ocorrências liberada para ":"Aba Ocorrências retirada de ")+(u?u.nome:"usuário")+(lib?(eu?". A aba já aparece para você.":". Ela aparece no próximo acesso."):"."));}
   catch(err){c.checked=!lib;setMsg("#uMsg",msgErr(err),true);}finally{c.disabled=false;}});
 $("#ocOvFechar").addEventListener("click",()=>{$("#ocOv").hidden=true;OC.atual=null;});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFormOv").hidden)$("#ocFormOv").hidden=true;else if(!$("#ocOv").hidden){$("#ocOv").hidden=true;OC.atual=null;}});

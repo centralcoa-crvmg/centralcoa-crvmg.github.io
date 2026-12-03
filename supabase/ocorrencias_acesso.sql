@@ -1,13 +1,13 @@
 -- Ocorrências de vídeo: acesso à aba para quem não é administrador (03/12/2026)
--- Aplicada como migração "molh_ocorrencias_acesso".
--- O administrador marca "Ocorrências" na aba Usuários; a pessoa passa a ver e tratar as ocorrências
--- (registrar, tratativa, vídeo, ficha), sem virar administrador do resto do sistema.
+-- Aplicada como migrações "molh_ocorrencias_acesso" e "molh_ocorrencias_acesso_so_liberados".
+-- Só vê e trata as ocorrências quem tiver a aba liberada na tela Usuários (pedido do usuário em 03/12/2026:
+-- ninguém tem acesso automático, nem administrador). O administrador libera ou tira, inclusive de si mesmo.
 alter table public.molh_usuarios add column if not exists ocorrencias boolean not null default false;
 
 create or replace function public.molh__perfil(u molh_usuarios)
 returns jsonb language sql immutable as $$
   select jsonb_build_object('id',u.id,'usuario',u.usuario,'nome',u.nome,'papel',u.papel,'troca_senha',u.troca_senha,
-    'ocorrencias',(u.papel = 'admin' or coalesce(u.ocorrencias,false)))
+    'ocorrencias',coalesce(u.ocorrencias,false))
 $$;
 
 create or replace function public.molh_usuarios_lista(p_token text)
@@ -28,7 +28,7 @@ returns molh_usuarios language plpgsql security definer set search_path to 'publ
 declare u molh_usuarios;
 begin
   u := molh__sessao(p_token);
-  if u.papel <> 'admin' and not coalesce(u.ocorrencias,false) then raise exception 'SEM_PERMISSAO'; end if;
+  if not coalesce(u.ocorrencias,false) then raise exception 'SEM_PERMISSAO'; end if;
   if p_ambiente not in ('oficial','teste') then raise exception 'AMBIENTE_INVALIDO'; end if;
   return u;
 end $$;
