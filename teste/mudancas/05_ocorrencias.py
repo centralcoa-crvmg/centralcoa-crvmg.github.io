@@ -5,7 +5,8 @@ resumo para o RH, ficha em PDF e vídeo no Google Drive pela ponte (Apps Script)
 A tratativa é só a medida (orientação, advertência escrita, suspensão com os dias, demissão por justa causa):
 ao salvar, a ocorrência fica tratada (finalizada). As etapas antigas (análise, RH...) só aparecem em registros antigos. Banco: supabase/ocorrencias_suspensao.sql (suspensao_dias).
 Banco: molh_ocorrencias / molh_ocorrencias_hist, funções molh_oc_*. A coluna "ambiente" separa teste de oficial.
-Por enquanto só o perfil admin vê a aba."""
+Quem vê a aba: administrador e quem tiver "Ocorrências" liberado na aba Usuários (molh_usuarios.ocorrencias,
+supabase/ocorrencias_acesso.sql): essa pessoa registra e trata as ocorrências sem virar administrador."""
 import sys
 p=sys.argv[1];s=open(p).read()
 def R(a,b):
@@ -89,11 +90,16 @@ R('''const ERROS={''','''const ERROS={
   VIDEO_GRANDE:"Vídeo grande demais (máximo 30 MB). Envie só o trecho da ocorrência.",
   VIDEO_LEITURA:"Não foi possível ler o arquivo de vídeo.",''')
 
+# ---------- aba Usuários: liberar a aba Ocorrências para quem não é administrador ----------
+R('''<th>Horário de acesso</th>''','''<th>Horário de acesso</th><th>Ocorrências</th>''')
+R('''      <td><input data-f="senha"''','''      <td>${u.papel==="admin"?'<span style="color:var(--muted)">Sempre</span>':`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
+      <td><input data-f="senha"''')
+
 # ---------- permissão e troca de aba ----------
-R('''if(canAdmin())v.push("usuarios");return v;}''','''if(canAdmin())v.push("usuarios");if(canAdmin())v.push("ocorrencias");return v;}''')
+R('''if(canAdmin())v.push("usuarios");return v;}''','''if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}''')
 R('''["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit"].forEach''','''["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias"].forEach''')
 R('''  if(v==="usuarios")carregarUsuarios();}''','''  if(v==="usuarios")carregarUsuarios();if(v==="ocorrencias")ocCarregar();}''')
-R('''$("#tabUsr").hidden=!canAdmin();''','''$("#tabUsr").hidden=!canAdmin();$("#tabOc").hidden=!canAdmin();''')
+R('''$("#tabUsr").hidden=!canAdmin();''','''$("#tabUsr").hidden=!canAdmin();$("#tabOc").hidden=!ocPode();''')
 
 JS=r'''
 /* ===== Ocorrências de vídeo (fora do sistema de fadiga) ===== */
@@ -108,6 +114,8 @@ const OC_MEDIDAS=["Orientação / feedback","Advertência escrita","Suspensão",
 /* medida com os dias, quando for suspensão: "Suspensão de 3 dias" */
 const ocMedida=o=>!o||!o.medida?"":o.medida==="Suspensão"&&o.suspensao_dias?"Suspensão de "+o.suspensao_dias+(+o.suspensao_dias===1?" dia":" dias"):o.medida;
 const OC={lista:[],frentes:[],atual:null,editando:null};
+/* aba liberada: administrador ou usuário com "Ocorrências" marcado na aba Usuários */
+function ocPode(){return !!perfil&&(perfil.papel==="admin"||!!perfil.ocorrencias);}
 const ocAberta=o=>o.etapa!=="encerrada"&&o.etapa!=="descartada";
 const ocD=s=>{if(!s)return "—";const [y,m,d]=String(s).slice(0,10).split("-");return d+"/"+m+"/"+y;};
 const ocDH=s=>{if(!s)return "—";const d=new Date(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+fmtHM(d);};
@@ -131,7 +139,7 @@ function ocMonit(frota,ts){let rows=null;try{rows=MN&&MN.rows;}catch(e){}if(!row
   return best&&bd<=15*60000?best:null;}
 function ocFrenteDe(g){const n=(String(g||"").match(/\d+/)||[])[0];if(!n)return "";return OC.frentes.find(f=>(String(f).match(/\d+/)||[])[0]===n)||"";}
 
-async function ocCarregar(){if(!canAdmin())return;setMsg("#ocMsg","Carregando…");
+async function ocCarregar(){if(!ocPode())return;setMsg("#ocMsg","Carregando…");
   try{const r=await rpc("molh_oc_lista",{p_token:token,p_ambiente:OC_AMBIENTE});OC.lista=(r&&r.ocorrencias)||[];OC.frentes=(r&&r.frentes)||[];setMsg("#ocMsg","");
     ocFiltrosOpcoes();ocRender();if(OC.atual&&!$("#ocOv").hidden)ocAbrir(OC.atual);}
   catch(e){setMsg("#ocMsg",msgErr(e),true);}}
@@ -340,6 +348,10 @@ async function ocFichaPdf(o){
   if(ocAtraso(o)&&ocAtraso(o).atraso){doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...VERM);doc.text("Etapa atrasada há "+ocAtraso(o).atraso+" dia(s) na data da exportação.",M,y);}
   rodape();
   baixarArquivo(doc.output("blob"),"Ocorrencia_"+o.numero+".pdf");}
+$("#uTable").addEventListener("change",async e=>{const c=e.target.closest("[data-ocac]");if(!c)return;const id=c.dataset.ocac,lib=c.checked,u=usuarios.find(x=>String(x.id)===id);c.disabled=true;
+  try{await rpc("molh_oc_acesso",{p_token:token,p_ambiente:OC_AMBIENTE,p_usuario_id:+id,p_liberar:lib});if(u)u.ocorrencias=lib;
+    setMsg("#uMsg",(lib?"Aba Ocorrências liberada para ":"Aba Ocorrências retirada de ")+(u?u.nome:"usuário")+(lib?". Ela aparece no próximo acesso.":"."));}
+  catch(err){c.checked=!lib;setMsg("#uMsg",msgErr(err),true);}finally{c.disabled=false;}});
 $("#ocOvFechar").addEventListener("click",()=>{$("#ocOv").hidden=true;OC.atual=null;});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFormOv").hidden)$("#ocFormOv").hidden=true;else if(!$("#ocOv").hidden){$("#ocOv").hidden=true;OC.atual=null;}});
 '''
