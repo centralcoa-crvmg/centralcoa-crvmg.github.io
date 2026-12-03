@@ -1,5 +1,6 @@
 -- Ocorrências de vídeo: dias de suspensão e medida obrigatória na tratativa (03/12/2026)
--- Aplicada como migração "molh_ocorrencias_suspensao_dias".
+-- Aplicada como migrações "molh_ocorrencias_suspensao_dias" e "molh_ocorrencias_tratada_exige_medida"
+-- (a tela salva a tratativa direto como 'encerrada' = tratada).
 alter table public.molh_ocorrencias add column if not exists suspensao_dias int
   check (suspensao_dias between 1 and 365);
 
@@ -14,7 +15,7 @@ begin
   if p_etapa = 'descartada' and coalesce(trim(d->>'motivo_descarte'),'') = '' then raise exception 'OC_SEM_MOTIVO_DESCARTE'; end if;
   v_medida := case when d ? 'medida' then coalesce(d->>'medida','') else o.medida end;
   v_dias := case when d ? 'suspensao_dias' then nullif(trim(d->>'suspensao_dias'),'')::int else o.suspensao_dias end;
-  if p_etapa = 'tratativa' and v_medida = '' then raise exception 'OC_SEM_MEDIDA'; end if;
+  if p_etapa in ('tratativa','encerrada') and v_medida = '' then raise exception 'OC_SEM_MEDIDA'; end if;
   if v_medida <> 'Suspensão' then v_dias := null; end if;
   if v_medida = 'Suspensão' and v_dias is null then raise exception 'OC_SEM_DIAS_SUSPENSAO'; end if;
   if v_dias is not null and (v_dias < 1 or v_dias > 365) then raise exception 'OC_DIAS_SUSPENSAO_INVALIDO'; end if;
