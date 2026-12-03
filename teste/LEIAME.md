@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- (nada no momento)
+- `05_ocorrencias.py` (03/12/2026): aba **Ocorrências** (só admin), para ocorrências vistas nos vídeos do cartão de memória, fora do sistema de fadiga. Registro com operador e frente sugeridos pelo monit carregado na aba Monit, etapas com prazos (identificada 2 dias, análise 2, tratativa até o prazo ou 3, RH 5, medida aplicada 3), atrasadas em vermelho, reincidência do operador nos 12 meses anteriores, resumo para o RH e vídeo no Google Drive pela ponte (`ponte-videos/`). Banco: `molh_ocorrencias`, `molh_ocorrencias_hist` e funções `molh_oc_*` (já criadas); a coluna `ambiente` separa a base de teste (`teste`) do oficial. A base de teste grava só em `ambiente = 'teste'`.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
