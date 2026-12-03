@@ -242,7 +242,7 @@ function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=i
   $("#ocOvCorpo").innerHTML=`
     <div class="actions">${ocPill(o)}<span class="hint">${etapaTxt}</span></div>
     <dl class="ocdl">${dados.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}${o.descricao?`<div class="full"><dt>O que aparece no vídeo</dt><dd>${esc(o.descricao)}</dd></div>`:""}</dl>
-    <div class="actions"><button class="btn ghost" type="button" id="ocEditar">Editar dados</button><button class="btn ghost" type="button" id="ocResumoBtn">Resumo para o RH</button>${OC_AMBIENTE==="teste"?`<button class="btn danger" type="button" id="ocExcluir">Excluir (teste)</button>`:""}<span class="msg" id="ocOvMsg"></span></div>
+    <div class="actions"><button class="btn ghost" type="button" id="ocEditar">Editar dados</button><button class="btn ghost" type="button" id="ocFicha">Ficha da ocorrência (PDF)</button><button class="btn ghost" type="button" id="ocResumoBtn">Resumo para o RH</button>${OC_AMBIENTE==="teste"?`<button class="btn danger" type="button" id="ocExcluir">Excluir (teste)</button>`:""}<span class="msg" id="ocOvMsg"></span></div>
     <div id="ocResumoBox" hidden class="ocbloco"><h3>Resumo para o RH</h3><textarea id="ocResumoTxt" readonly rows="9">${esc(ocResumo(o))}</textarea><div class="actions"><button class="btn" type="button" id="ocResumoCopiar">Copiar texto</button><span class="msg" id="ocResumoMsg"></span></div></div>
     <div class="ocbloco"><h3>Vídeo</h3>
       ${temUrl?`<div class="actions"><a class="btn" href="${esc(o.video_url)}" target="_blank" rel="noopener">Ver vídeo</a>${o.video_id?`<a class="btn ghost" href="${esc(ocUrlBaixar(o.video_id))}" target="_blank" rel="noopener">Baixar vídeo</a>`:""}<span class="hint">${esc(o.video_nome||"")} · Google Drive</span></div>`:""}
@@ -262,6 +262,7 @@ $("#ocOvCorpo").addEventListener("click",async e=>{const o=OC.lista.find(x=>x.id
   const ab=t.closest("tr[data-ocab]");if(ab){ocAbrir(+ab.dataset.ocab);return;}
   if(t.id==="ocEditar"){$("#ocOv").hidden=true;ocForm(o);return;}
   if(t.id==="ocResumoBtn"){$("#ocResumoBox").hidden=!$("#ocResumoBox").hidden;return;}
+  if(t.id==="ocFicha"){t.disabled=true;setMsg("#ocOvMsg","Gerando a ficha…");try{await ocFichaPdf(o);setMsg("#ocOvMsg","Ficha baixada.");}catch(err){setMsg("#ocOvMsg","Não foi possível gerar a ficha. "+msgErr(err),true);}finally{t.disabled=false;}return;}
   if(t.id==="ocResumoCopiar"){try{await navigator.clipboard.writeText($("#ocResumoTxt").value);setMsg("#ocResumoMsg","Texto copiado.");}catch(err){$("#ocResumoTxt").select();setMsg("#ocResumoMsg","Selecione o texto e copie (Ctrl+C).");}return;}
   if(t.id==="ocExcluir"){if(!t.classList.contains("armed")){t.classList.add("armed");t.textContent="Clique de novo para excluir";setTimeout(()=>{if(t.isConnected){t.classList.remove("armed");t.textContent="Excluir (teste)";}},4000);return;}
     t.disabled=true;try{const vid=await rpc("molh_oc_excluir",{p_token:token,p_ambiente:OC_AMBIENTE,p_id:o.id});if(vid&&OC_PONTE_URL){try{await ocPonte({acao:"apagar",id:vid});}catch(err){}}
@@ -273,6 +274,72 @@ $("#ocOvCorpo").addEventListener("click",async e=>{const o=OC.lista.find(x=>x.id
     if(et==="descartada"&&!d.motivo_descarte)return setMsg("#ocEtMsg",ERROS.OC_SEM_MOTIVO_DESCARTE,true);
     t.disabled=true;try{await rpc("molh_oc_etapa",{p_token:token,p_ambiente:OC_AMBIENTE,p_id:o.id,p_etapa:et,p_dados:d,p_obs:$("#ocEtObs").value.trim()});
       await ocCarregar();setMsg("#ocOvMsg","Etapa atualizada: "+OC_ET[et].l+".");}catch(err){t.disabled=false;setMsg("#ocEtMsg",msgErr(err),true);}return;}});
+
+/* ---------- ficha da ocorrência em PDF (mesma organização da ficha do rastreador, com as cores da Central COA) ---------- */
+async function ocFichaPdf(o){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const doc=novoDoc(210,297),W=210,M=14,LW=W-2*M,agora=new Date();
+  const NAVY=[11,42,74],AZUL=[31,111,209],FUNDO=[227,237,247],LINHA=[201,216,232],TXT=[13,34,56],MUT=[77,102,128],VERM=[194,58,58];
+  const dataHora=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+fmtHM(d)+":"+pad(d.getSeconds());
+  const ult=et=>{const h=(o.hist||[]).filter(x=>x.etapa===et);return h.length?h[h.length-1]:null;};
+  let y=0,pagina=1;
+  const rodape=()=>{doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Central COA · Ocorrência "+o.numero,M,290);doc.text("Página "+pagina,W-M,290,{align:"right"});};
+  const novaPagina=()=>{rodape();doc.addPage([210,297],"portrait");pagina++;y=14;};
+  // tabela: cabeçalho com fundo azul-claro; cada célula quebra a linha sozinha
+  // quebra o texto na largura da célula; palavra longa demais (link, nome de arquivo) é cortada em pedaços
+  const quebra=(t,lw)=>{const out=[];doc.splitTextToSize(String(t??"—"),lw).forEach(l=>{if(doc.getTextWidth(l)<=lw){out.push(l);return;}let cur="";for(const ch of l){if(doc.getTextWidth(cur+ch)>lw&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);});return out.length?out:[""];};
+  const tabela=(cols,linhas,x,yy,w,desenhar)=>{const tot=cols.reduce((a,c)=>a+c[1],0),k=w/tot,lh=4.3;let h=0;
+    const linhaAlt=(cel,neg)=>{doc.setFont("helvetica",neg?"bold":"normal");doc.setFontSize(9);return Math.max(...cel.map((v,i)=>quebra(v,cols[i][1]*k-5).length));};
+    const desenhaLinha=(cel,neg,fundo)=>{const n=linhaAlt(cel,neg),alt=n*lh+5;
+      if(desenhar){if(fundo){doc.setFillColor(...fundo);doc.rect(x,yy+h,w,alt,"F");}let cx=x;
+        cel.forEach((v,i)=>{doc.setFont("helvetica",neg?"bold":"normal");doc.setFontSize(9);doc.setTextColor(...(neg?NAVY:TXT));
+          const ls=quebra(v,cols[i][1]*k-5);doc.text(ls,cx+2.5,yy+h+5.2);
+          if(!neg&&cols[i][2]&&ocUrlOk(v)){doc.link(cx+2.5,yy+h+1.5,cols[i][1]*k-5,ls.length*lh+2,{url:String(v)});}cx+=cols[i][1]*k;});
+        if(!fundo){doc.setDrawColor(...LINHA);doc.setLineWidth(.2);doc.line(x,yy+h+alt,x+w,yy+h+alt);}}
+      h+=alt;};
+    desenhaLinha(cols.map(c=>c[0]),true,FUNDO);linhas.forEach(l=>desenhaLinha(l,false,null));return h;};
+  // seção: cartão com borda e título; se não couber na página, vai para a próxima
+  const secao=(titulo,partes)=>{const mede=()=>{let h=12;partes.forEach((pt,i)=>h+=pt(false,0)+(i<partes.length-1?3:0));return h+4;};const alt=mede();
+    if(y+alt>282)novaPagina();const y0=y;doc.setDrawColor(...LINHA);doc.setLineWidth(.3);doc.roundedRect(M,y0,LW,alt,2,2,"S");
+    doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(...NAVY);doc.text(titulo,M+4,y0+8);
+    let yy=y0+12;partes.forEach(pt=>{yy+=pt(true,yy)+3;});y=y0+alt+4;};
+  const T=(cols,linhas)=>(desenhar,yy)=>tabela(cols,linhas,M+4,yy,LW-8,desenhar);
+
+  // cabeçalho
+  doc.setFillColor(...NAVY);doc.rect(0,0,W,30,"F");doc.setFillColor(...AZUL);doc.rect(0,30,W,1.2,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("CENTRAL COA",M,15);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(214,229,249);doc.text("Ocorrência de vídeo · cartão de memória",M,22);
+  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(255,255,255);doc.text("Data de exportação: "+dataHora(agora),W-M,13,{align:"right"});
+  doc.setFontSize(14);doc.text("Nº da ocorrência: "+o.numero,W-M,21.5,{align:"right"});
+  y=40;
+
+  const trat=ult("tratativa"),rh=ult("rh");
+  secao("Detalhes da ocorrência",[
+    T([["Situação",22],["Frente",18],["Identificador",18],["Origem",22],["Tipo",30]],[[OC_ET[o.etapa].l,o.frente||"—","Frota "+o.frota,o.origem||"Cartão de memória",o.tipo]]),
+    T([["Responsável tratativa",28],["Data da tratativa",22],["Data e hora do fato",22],["Leitura do cartão",20],["Registrada por",28]],
+      [[o.responsavel||"—",trat?dataHora(new Date(trat.quando)):"—",dataHora(new Date(o.ocorrido_em)),o.cartao_lido_em?ocD(o.cartao_lido_em):"—",(o.criado_por||"—")+"\n"+ocDH(o.criado_em)]])]);
+  secao("Tratativa",[
+    T([["Medida",26],["Prazo",16],["Enviada ao RH",22],["Nº / protocolo RH",20],["Ciência do colaborador",22]],
+      [[o.medida||"—",o.prazo?ocD(o.prazo):"—",o.rh_enviado_em?ocD(o.rh_enviado_em):(rh?ocDH(rh.quando):"—"),o.rh_protocolo||"—",o.ciencia_em?ocD(o.ciencia_em):"—"]]),
+    ...(o.rh_retorno||o.motivo_descarte?[T([[o.motivo_descarte?"Motivo do descarte":"Retorno do RH",100]],[[o.motivo_descarte||o.rh_retorno]])]:[])]);
+  const R=ocReinc(o.operador,o.ocorrido_em,o.id);
+  secao("Operador",[
+    T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+o.medida:""),o.descricao||"Sem observações"]]),
+    T([["Reincidência nos 12 meses anteriores",100]],[[R.length?R.map(x=>x.numero+" · "+ocD(String(x.ocorrido_em).slice(0,10))+" · "+x.tipo+(x.medida?" · "+x.medida:"")).join("\n"):"Nenhuma ocorrência anterior."]])]);
+  secao("Vídeo",o.video_url?[T([["Arquivo",100]],[[o.video_nome||"—"]]),T([["Link (clique para abrir)",100,true]],[[o.video_url]])]:[T([["Arquivo",100]],[["Sem vídeo enviado."]])]);
+  const H=[...(o.hist||[])];
+  secao("Histórico",[T([["Data e hora",22],["Etapa",22],["Observação",46],["Por",20]],H.map(h=>[ocDH(h.quando),(OC_ET[h.etapa]||{}).l||h.etapa,h.obs||"—",h.por||"—"]))]);
+  // assinaturas
+  if(y+30>282)novaPagina();
+  doc.setDrawColor(...LINHA);doc.setLineWidth(.3);doc.roundedRect(M,y,LW,28,2,2,"S");
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...NAVY);doc.text("Responsável da tratativa:",M+6,y+9);doc.text("Operador apontado:",M+LW/2+3,y+9);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...TXT);
+  doc.text(o.responsavel||"",M+6,y+15);doc.text(o.operador||"",M+LW/2+3,y+15);
+  doc.text("Assinatura ______________________________",M+6,y+23);doc.text("Assinatura ______________________________",M+LW/2+3,y+23);
+  y+=32;
+  if(ocAtraso(o)&&ocAtraso(o).atraso){doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...VERM);doc.text("Etapa atrasada há "+ocAtraso(o).atraso+" dia(s) na data da exportação.",M,y);}
+  rodape();
+  baixarArquivo(doc.output("blob"),"Ocorrencia_"+o.numero+".pdf");}
 $("#ocOvFechar").addEventListener("click",()=>{$("#ocOv").hidden=true;OC.atual=null;});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFormOv").hidden)$("#ocFormOv").hidden=true;else if(!$("#ocOv").hidden){$("#ocOv").hidden=true;OC.atual=null;}});
 '''
