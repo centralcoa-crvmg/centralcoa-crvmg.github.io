@@ -1,7 +1,9 @@
 """Mudança (03/12/2026): aba "Ocorrências" — ocorrências vistas nos vídeos do cartão de memória, fora do sistema de fadiga.
 Registro (frota, data e hora, frente, operador sugerido pelo monit, tipo — "Outro" deixa digitar —, descrição), etapas com prazos
-(identificada → em análise → tratativa → RH → medida aplicada → encerrada, ou descartada), reincidência do operador,
-resumo para o RH e vídeo no Google Drive pela ponte (Apps Script): quem tem o link assiste e baixa.
+(identificada → tratativa → RH → medida aplicada → encerrada, ou descartada), reincidência do operador,
+resumo para o RH, ficha em PDF e vídeo no Google Drive pela ponte (Apps Script): quem tem o link assiste e baixa.
+A tratativa guarda só a medida (orientação, advertência escrita, suspensão com os dias, demissão por justa causa);
+"Em análise" saiu do fluxo e só aparece em registros antigos. Banco: supabase/ocorrencias_suspensao.sql (suspensao_dias).
 Banco: molh_ocorrencias / molh_ocorrencias_hist, funções molh_oc_*. A coluna "ambiente" separa teste de oficial.
 Por enquanto só o perfil admin vê a aba."""
 import sys
@@ -75,6 +77,9 @@ R('''const ERROS={''','''const ERROS={
   OC_SEM_TIPO_OUTRO:"Digite qual é a infração.",
   OC_SEM_DATA:"Informe a data e a hora do fato.",
   OC_SEM_MOTIVO_DESCARTE:"Informe o motivo do descarte.",
+  OC_SEM_MEDIDA:"Escolha a medida.",
+  OC_SEM_DIAS_SUSPENSAO:"Informe quantos dias de suspensão.",
+  OC_DIAS_SUSPENSAO_INVALIDO:"Dias de suspensão: use um número de 1 a 365.",
   SO_TESTE:"Só dá para excluir ocorrências na base de teste. No sistema oficial, use a etapa Descartada.",
   AMBIENTE_INVALIDO:"Ambiente inválido.",
   ETAPA_INVALIDA:"Etapa inválida.",
@@ -97,9 +102,11 @@ const OC_PONTE_URL="https://script.google.com/macros/s/AKfycbz-vdm6Kl_FcZEIJWD1i
 const OC_VIDEO_MAX=30*1024*1024;
 const OC_ETAPAS=[["identificada","Identificada",2],["analise","Em análise",2],["tratativa","Tratativa definida",3],["rh","Enviada ao RH",5],["aplicada","Medida aplicada",3],["encerrada","Encerrada",null],["descartada","Descartada",null]];
 const OC_ET=Object.fromEntries(OC_ETAPAS.map(([k,l,p])=>[k,{l,p}]));
-const OC_PROX={identificada:"analise",analise:"tratativa",tratativa:"rh",rh:"aplicada",aplicada:"encerrada",encerrada:"encerrada",descartada:"identificada"};
+const OC_PROX={identificada:"tratativa",analise:"tratativa",tratativa:"rh",rh:"aplicada",aplicada:"encerrada",encerrada:"encerrada",descartada:"identificada"};
 const OC_TIPOS=["Uso de celular","Fumar","Tampar a câmera","Desativar o sistema","Sem cinto de segurança","Pé na coluna de direção ou na cabine","Sem camiseta ou uniforme","Alimentar-se operando","Outro"];
-const OC_MEDIDAS=["Orientação / feedback","Advertência verbal","Advertência escrita","Suspensão","Demissão por justa causa"];
+const OC_MEDIDAS=["Orientação / feedback","Advertência escrita","Suspensão","Demissão por justa causa"];
+/* medida com os dias, quando for suspensão: "Suspensão de 3 dias" */
+const ocMedida=o=>!o||!o.medida?"":o.medida==="Suspensão"&&o.suspensao_dias?"Suspensão de "+o.suspensao_dias+(+o.suspensao_dias===1?" dia":" dias"):o.medida;
 const OC={lista:[],frentes:[],atual:null,editando:null};
 const ocAberta=o=>o.etapa!=="encerrada"&&o.etapa!=="descartada";
 const ocD=s=>{if(!s)return "—";const [y,m,d]=String(s).slice(0,10).split("-");return d+"/"+m+"/"+y;};
@@ -129,7 +136,7 @@ async function ocCarregar(){if(!canAdmin())return;setMsg("#ocMsg","Carregando…
     ocFiltrosOpcoes();ocRender();if(OC.atual&&!$("#ocOv").hidden)ocAbrir(OC.atual);}
   catch(e){setMsg("#ocMsg",msgErr(e),true);}}
 function ocFiltrosOpcoes(){const se=(id,html)=>{const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v;};
-  if(!$("#ocfEtapa").options.length)$("#ocfEtapa").innerHTML=ocOpts([["abertas","Em aberto"],["atrasadas","Atrasadas"],["","Todas"],...OC_ETAPAS.map(([k,l])=>[k,l])],"abertas");
+  if(!$("#ocfEtapa").options.length)$("#ocfEtapa").innerHTML=ocOpts([["abertas","Em aberto"],["atrasadas","Atrasadas"],["","Todas"],...OC_ETAPAS.filter(([k])=>k!=="analise").map(([k,l])=>[k,l])],"abertas");
   const outros=[...new Set(OC.lista.map(o=>o.tipo).filter(t=>t&&!OC_TIPOS.includes(t)))].sort((a,b)=>a.localeCompare(b,"pt"));
   se("#ocfTipo",ocOpts([...OC_TIPOS.filter(t=>t!=="Outro"),...outros],"","Todos"));se("#ocfFrente",ocOpts(OC.frentes,"","Todas"));}
 function ocRender(){const L=OC.lista,ab=L.filter(ocAberta),agora=new Date();
@@ -214,9 +221,8 @@ $("#ocSalvar").addEventListener("click",async()=>{const q=$("#ocQuando").value,a
 
 /* ---------- detalhe ---------- */
 function ocCamposEtapa(o,et){const L=[];
-  if(et==="analise")L.push(`<label>Responsável pela análise<input data-oce="responsavel" maxlength="120" value="${esc(o.responsavel)}"></label>`);
-  if(et==="tratativa")L.push(`<label>Medida<select data-oce="medida">${ocOpts(OC_MEDIDAS,o.medida||"","Escolha…")}</select></label>`,
-    `<label>Responsável pela tratativa<input data-oce="responsavel" maxlength="120" value="${esc(o.responsavel)}"></label>`,`<label>Prazo<input type="date" data-oce="prazo" value="${esc(o.prazo||"")}"></label>`);
+  if(et==="tratativa")L.push(`<label>Medida<select data-oce="medida">${ocOpts(OC_MEDIDAS,OC_MEDIDAS.includes(o.medida)?o.medida:"","Escolha…")}</select></label>`,
+    `<label id="ocSuspDiasL"${o.medida==="Suspensão"?"":" hidden"}>Dias de suspensão<input type="number" data-oce="suspensao_dias" min="1" max="365" step="1" inputmode="numeric" value="${esc(o.suspensao_dias||"")}"></label>`);
   if(et==="rh")L.push(`<label>Enviada ao RH em<input type="date" data-oce="rh_enviado_em" value="${esc(o.rh_enviado_em||ocHoje())}"></label>`,`<label>Nº ou protocolo no RH<input data-oce="rh_protocolo" maxlength="60" value="${esc(o.rh_protocolo)}"></label>`);
   if(et==="aplicada")L.push(`<label class="full">Retorno do RH<input data-oce="rh_retorno" maxlength="300" value="${esc(o.rh_retorno)}" placeholder="Medida aplicada e observações do RH"></label>`,`<label>Ciência do colaborador em<input type="date" data-oce="ciencia_em" value="${esc(o.ciencia_em||"")}"></label>`);
   if(et==="descartada")L.push(`<label class="full">Motivo do descarte<input data-oce="motivo_descarte" maxlength="300" value="${esc(o.motivo_descarte)}" placeholder="Ex.: o vídeo não confirma a infração"></label>`);
@@ -226,7 +232,7 @@ function ocResumo(o){const L=["*OCORRÊNCIA "+o.numero+"*","Frota: "+o.frota+(o.
   if(o.descricao)L.push("O que aparece no vídeo: "+o.descricao);
   L.push("Identificada em: vídeo do cartão de memória"+(o.cartao_lido_em?" (lido em "+ocD(o.cartao_lido_em)+")":""));
   const R=ocReinc(o.operador,o.ocorrido_em,o.id);L.push("Reincidência nos 12 meses anteriores: "+(R.length?R.length+" ("+R.map(x=>x.numero+" "+x.tipo+(x.medida?", "+x.medida:"")).join("; ")+")":"nenhuma"));
-  if(o.medida)L.push("Medida proposta: "+o.medida);
+  if(o.medida)L.push("Medida: "+ocMedida(o));
   if(o.video_url)L.push("Vídeo: "+o.video_url);
   L.push("Registrada por: "+(o.criado_por||"—"));return L.join("\n");}
 function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=id;const a=ocAtraso(o);
@@ -235,7 +241,7 @@ function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=i
   const dados=[["Data e hora do fato",ocDH(o.ocorrido_em)],["Frente",o.frente||"—"],["Operador",o.operador||"—"],
     ["Origem",o.origem+(o.cartao_lido_em?" (lido em "+ocD(o.cartao_lido_em)+")":"")],
     ["Registrada por",(o.criado_por||"—")+" em "+ocDH(o.criado_em)]];
-  if(o.responsavel)dados.push(["Responsável",o.responsavel]);if(o.medida)dados.push(["Medida",o.medida]);if(o.prazo)dados.push(["Prazo da tratativa",ocD(o.prazo)]);
+  if(o.responsavel)dados.push(["Responsável",o.responsavel]);if(o.medida)dados.push(["Medida",ocMedida(o)]);if(o.prazo)dados.push(["Prazo da tratativa",ocD(o.prazo)]);
   if(o.rh_enviado_em)dados.push(["Enviada ao RH",ocD(o.rh_enviado_em)+(o.rh_protocolo?" · nº "+o.rh_protocolo:"")]);if(o.rh_retorno)dados.push(["Retorno do RH",o.rh_retorno]);
   if(o.ciencia_em)dados.push(["Ciência do colaborador",ocD(o.ciencia_em)]);if(o.motivo_descarte)dados.push(["Motivo do descarte",o.motivo_descarte]);
   const R=ocReinc(o.operador,o.ocorrido_em,o.id),temUrl=o.video_url&&ocUrlOk(o.video_url);
@@ -251,13 +257,16 @@ function ocAbrir(id){const o=OC.lista.find(x=>x.id===id);if(!o)return;OC.atual=i
         :`<p class="hint">A ponte do Google Drive ainda não está configurada.</p>`}
     </div>
     <div class="ocbloco"><h3>Reincidência do operador (12 meses anteriores)</h3>${!o.operador?`<p class="hint">Sem operador informado.</p>`:!R.length?`<p class="hint">Nenhuma outra ocorrência deste operador nos 12 meses anteriores.</p>`
-      :`<div class="tablebox"><table class="ocl"><thead><tr><th>Nº</th><th>Data</th><th>Frota</th><th>Infração</th><th>Etapa</th><th>Medida</th></tr></thead><tbody>${R.map(x=>`<tr class="cl" data-ocab="${x.id}"><td class="mono">${esc(x.numero)}</td><td>${ocDH(x.ocorrido_em)}</td><td>${esc(x.frota)}</td><td>${esc(x.tipo)}</td><td>${esc(OC_ET[x.etapa].l)}</td><td>${esc(x.medida||"—")}</td></tr>`).join("")}</tbody></table></div>`}</div>
-    <div class="ocbloco"><h3>Mudar etapa</h3><div class="ocform"><label>Nova etapa<select id="ocEtNova">${OC_ETAPAS.map(([k,l])=>`<option value="${k}"${k===OC_PROX[o.etapa]?" selected":""}>${esc(l)}${k===o.etapa?" (atual)":""}</option>`).join("")}</select></label>
+      :`<div class="tablebox"><table class="ocl"><thead><tr><th>Nº</th><th>Data</th><th>Frota</th><th>Infração</th><th>Etapa</th><th>Medida</th></tr></thead><tbody>${R.map(x=>`<tr class="cl" data-ocab="${x.id}"><td class="mono">${esc(x.numero)}</td><td>${ocDH(x.ocorrido_em)}</td><td>${esc(x.frota)}</td><td>${esc(x.tipo)}</td><td>${esc(OC_ET[x.etapa].l)}</td><td>${esc(ocMedida(x)||"—")}</td></tr>`).join("")}</tbody></table></div>`}</div>
+    <div class="ocbloco"><h3>Mudar etapa</h3><div class="ocform"><label>Nova etapa<select id="ocEtNova">${OC_ETAPAS.filter(([k])=>k!=="analise"||k===o.etapa).map(([k,l])=>`<option value="${k}"${k===OC_PROX[o.etapa]?" selected":""}>${esc(l)}${k===o.etapa?" (atual)":""}</option>`).join("")}</select></label>
       <div id="ocEtCampos" style="display:contents">${ocCamposEtapa(o,OC_PROX[o.etapa])}</div><label class="full">Observação<textarea id="ocEtObs" maxlength="1000" placeholder="Opcional"></textarea></label></div>
       <div class="actions"><button class="btn" type="button" id="ocEtSalvar">Salvar etapa</button><span class="msg" id="ocEtMsg"></span></div></div>
     <div class="ocbloco"><h3>Histórico</h3><ul class="ochist">${[...(o.hist||[])].reverse().map(h=>`<li><time>${ocDH(h.quando)}</time><b>${esc((OC_ET[h.etapa]||{}).l||h.etapa)}</b><span>${esc(h.obs||"")}</span><span class="hint">${esc(h.por||"")}</span></li>`).join("")}</ul></div>`;
   $("#ocOv").hidden=false;}
-$("#ocOvCorpo").addEventListener("change",e=>{if(e.target.id!=="ocEtNova")return;const o=OC.lista.find(x=>x.id===OC.atual);if(o)$("#ocEtCampos").innerHTML=ocCamposEtapa(o,e.target.value);});
+$("#ocOvCorpo").addEventListener("change",e=>{
+  if(e.target.dataset.oce||e.target.id==="ocEtNova"){const m=$("#ocEtMsg");if(m)m.textContent="";}
+  if(e.target.dataset.oce==="medida"){const l=$("#ocSuspDiasL");if(l){l.hidden=e.target.value!=="Suspensão";if(!l.hidden)l.querySelector("input").focus();}return;}
+  if(e.target.id!=="ocEtNova")return;const o=OC.lista.find(x=>x.id===OC.atual);if(o)$("#ocEtCampos").innerHTML=ocCamposEtapa(o,e.target.value);});
 $("#ocOvCorpo").addEventListener("click",async e=>{const o=OC.lista.find(x=>x.id===OC.atual);if(!o)return;const t=e.target;
   const ab=t.closest("tr[data-ocab]");if(ab){ocAbrir(+ab.dataset.ocab);return;}
   if(t.id==="ocEditar"){$("#ocOv").hidden=true;ocForm(o);return;}
@@ -272,6 +281,9 @@ $("#ocOvCorpo").addEventListener("click",async e=>{const o=OC.lista.find(x=>x.id
     try{await ocEnviarVideo(o,arq);await ocCarregar();setMsg("#ocOvMsg","Vídeo enviado.");}catch(err){t.disabled=false;setMsg("#ocOvMsg",msgErr(err),true);}return;}
   if(t.id==="ocEtSalvar"){const et=$("#ocEtNova").value,d={};document.querySelectorAll("#ocEtCampos [data-oce]").forEach(i=>d[i.dataset.oce]=i.value.trim());
     if(et==="descartada"&&!d.motivo_descarte)return setMsg("#ocEtMsg",ERROS.OC_SEM_MOTIVO_DESCARTE,true);
+    if(et==="tratativa"&&!d.medida)return setMsg("#ocEtMsg",ERROS.OC_SEM_MEDIDA,true);
+    if("medida" in d&&d.medida!=="Suspensão")d.suspensao_dias="";
+    if(d.medida==="Suspensão"){if(!d.suspensao_dias)return setMsg("#ocEtMsg",ERROS.OC_SEM_DIAS_SUSPENSAO,true);const n=+d.suspensao_dias;if(!Number.isInteger(n)||n<1||n>365)return setMsg("#ocEtMsg",ERROS.OC_DIAS_SUSPENSAO_INVALIDO,true);}
     t.disabled=true;try{await rpc("molh_oc_etapa",{p_token:token,p_ambiente:OC_AMBIENTE,p_id:o.id,p_etapa:et,p_dados:d,p_obs:$("#ocEtObs").value.trim()});
       await ocCarregar();setMsg("#ocOvMsg","Etapa atualizada: "+OC_ET[et].l+".");}catch(err){t.disabled=false;setMsg("#ocEtMsg",msgErr(err),true);}return;}});
 
@@ -281,7 +293,6 @@ async function ocFichaPdf(o){
   const doc=novoDoc(210,297),W=210,M=14,LW=W-2*M,agora=new Date();
   const NAVY=[11,42,74],AZUL=[31,111,209],FUNDO=[227,237,247],LINHA=[201,216,232],TXT=[13,34,56],MUT=[77,102,128],VERM=[194,58,58];
   const dataHora=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+fmtHM(d)+":"+pad(d.getSeconds());
-  const ult=et=>{const h=(o.hist||[]).filter(x=>x.etapa===et);return h.length?h[h.length-1]:null;};
   let y=0,pagina=1;
   const rodape=()=>{doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Central COA · Ocorrência "+o.numero,M,290);doc.text("Página "+pagina,W-M,290,{align:"right"});};
   const novaPagina=()=>{rodape();doc.addPage([210,297],"portrait");pagina++;y=14;};
@@ -313,15 +324,12 @@ async function ocFichaPdf(o){
   doc.setFontSize(14);doc.text("Nº da ocorrência: "+o.numero,W-M,21.5,{align:"right"});
   y=40;
 
-  const rh=ult("rh");
   secao("Detalhes da ocorrência",[
     T([["Situação",22],["Frente",18],["Identificador",18],["Origem",22],["Tipo",30]],[[OC_ET[o.etapa].l,o.frente||"—","Frota "+o.frota,o.origem||"Cartão de memória",o.tipo]])]);
-  secao("Tratativa",[
-    T([["Medida",26],["Prazo",16],["Enviada ao RH",22],["Nº / protocolo RH",20],["Ciência do colaborador",22]],
-      [[o.medida||"—",o.prazo?ocD(o.prazo):"—",o.rh_enviado_em?ocD(o.rh_enviado_em):(rh?ocDH(rh.quando):"—"),o.rh_protocolo||"—",o.ciencia_em?ocD(o.ciencia_em):"—"]]),
-    ...(o.rh_retorno||o.motivo_descarte?[T([[o.motivo_descarte?"Motivo do descarte":"Retorno do RH",100]],[[o.motivo_descarte||o.rh_retorno]])]:[])]);
+  secao("Tratativa",[T([["Medida",100]],[[ocMedida(o)||"Medida ainda não definida."]]),
+    ...(o.etapa==="descartada"&&o.motivo_descarte?[T([["Motivo do descarte",100]],[[o.motivo_descarte]])]:[])]);
   secao("Operador",[
-    T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+o.medida:""),o.descricao||"Sem observações"]])]);
+    T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+ocMedida(o):""),o.descricao||"Sem observações"]])]);
   // assinaturas
   if(y+30>282)novaPagina();
   doc.setDrawColor(...LINHA);doc.setLineWidth(.3);doc.roundedRect(M,y,LW,28,2,2,"S");
