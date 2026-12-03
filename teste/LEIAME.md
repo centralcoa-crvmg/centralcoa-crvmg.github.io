@@ -7,7 +7,8 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `06_layout_etapa1.py` (03/12/2026): layout mais profissional, etapa 1 (sem mexer na lógica). Barra superior azul-marinho com a marca (símbolo novo + "Central COA"), relógio e menu do usuário (iniciais, nome, perfil, Trocar senha e Sair). Menu lateral com ícones, agrupado por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Segurança (Ocorrências), Configuração (Cadastros, Usuários); grupo sem tela liberada some; abaixo de 1024 px abre pelo botão ☰. Cabeçalho de página (área + título; o título repetido da seção some). Títulos sem caixa alta, cartões com sombra leve, botões com estado ao passar o mouse, tela de login com a marca, ícone da aba do navegador, tabela de usuários ajustada à área mais estreita. A faixa da base de teste ficou menor (`gerar_teste.py`).
+- Próximas etapas sugeridas: 2) visão geral com "Precisa de atenção"; 3) tabelas, painel lateral no lugar das janelas e avisos; 4) modo telão e ícone de aplicativo.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
