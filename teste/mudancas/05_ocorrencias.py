@@ -313,11 +313,9 @@ async function ocFichaPdf(o){
   doc.setFontSize(14);doc.text("Nº da ocorrência: "+o.numero,W-M,21.5,{align:"right"});
   y=40;
 
-  const trat=ult("tratativa"),rh=ult("rh");
+  const rh=ult("rh");
   secao("Detalhes da ocorrência",[
-    T([["Situação",22],["Frente",18],["Identificador",18],["Origem",22],["Tipo",30]],[[OC_ET[o.etapa].l,o.frente||"—","Frota "+o.frota,o.origem||"Cartão de memória",o.tipo]]),
-    T([["Responsável tratativa",28],["Data da tratativa",22],["Data e hora do fato",22],["Leitura do cartão",20],["Registrada por",28]],
-      [[o.responsavel||"—",trat?dataHora(new Date(trat.quando)):"—",dataHora(new Date(o.ocorrido_em)),o.cartao_lido_em?ocD(o.cartao_lido_em):"—",(o.criado_por||"—")+"\n"+ocDH(o.criado_em)]])]);
+    T([["Situação",22],["Frente",18],["Identificador",18],["Origem",22],["Tipo",30]],[[OC_ET[o.etapa].l,o.frente||"—","Frota "+o.frota,o.origem||"Cartão de memória",o.tipo]])]);
   secao("Tratativa",[
     T([["Medida",26],["Prazo",16],["Enviada ao RH",22],["Nº / protocolo RH",20],["Ciência do colaborador",22]],
       [[o.medida||"—",o.prazo?ocD(o.prazo):"—",o.rh_enviado_em?ocD(o.rh_enviado_em):(rh?ocDH(rh.quando):"—"),o.rh_protocolo||"—",o.ciencia_em?ocD(o.ciencia_em):"—"]]),
@@ -326,9 +324,6 @@ async function ocFichaPdf(o){
   secao("Operador",[
     T([["Operador",34],["Situação",22],["Observações",56]],[[o.operador||"Não identificado",OC_ET[o.etapa].l+(o.medida?" · "+o.medida:""),o.descricao||"Sem observações"]]),
     T([["Reincidência nos 12 meses anteriores",100]],[[R.length?R.map(x=>x.numero+" · "+ocD(String(x.ocorrido_em).slice(0,10))+" · "+x.tipo+(x.medida?" · "+x.medida:"")).join("\n"):"Nenhuma ocorrência anterior."]])]);
-  secao("Vídeo",o.video_url?[T([["Arquivo",100]],[[o.video_nome||"—"]]),T([["Link (clique para abrir)",100,true]],[[o.video_url]])]:[T([["Arquivo",100]],[["Sem vídeo enviado."]])]);
-  const H=[...(o.hist||[])];
-  secao("Histórico",[T([["Data e hora",22],["Etapa",22],["Observação",46],["Por",20]],H.map(h=>[ocDH(h.quando),(OC_ET[h.etapa]||{}).l||h.etapa,h.obs||"—",h.por||"—"]))]);
   // assinaturas
   if(y+30>282)novaPagina();
   doc.setDrawColor(...LINHA);doc.setLineWidth(.3);doc.roundedRect(M,y,LW,28,2,2,"S");
