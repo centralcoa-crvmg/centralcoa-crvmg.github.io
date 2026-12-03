@@ -288,6 +288,12 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
 .mnevo-g{padding:8px 6px;color:var(--fg)}.mnevo-g svg{display:block;width:100%;height:auto}
 .mnevo-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.mnevo-leg:empty{display:none}
 .mnevo-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mnevo-g:has(.mnevo-t){padding:0;overflow-x:auto}
+.mnevo-t th,.mnevo-t td{text-align:center;padding:5px 6px;line-height:1.15;white-space:nowrap}
+.mnevo-t th:first-child,.mnevo-t td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+.mnevo-t td b{display:block;font-size:12.5px}.mnevo-t td span{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+.mnevo-t td.vz{color:var(--muted)}.mnevo-t td.dia{border-left:1px solid var(--line)}
+.mnevo-t tr.mnevo-fr td{background:var(--surface-2);font-weight:600}.mnevo-t tr.mnevo-fr td:first-child{background:var(--surface-2)}
 </style>
 </head>
 <body>
@@ -556,7 +562,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
         <div class="mnevo-in">
           <div class="filters mnf">
             <label>Dia<select id="mnEvoDia"></select></label>
-            <label>Ver<select id="mnEvoVer"><option value="geral">Geral</option><option value="frentes">Por frente</option><option value="frota">Uma frota</option></select></label>
+            <label>Ver<select id="mnEvoVer"><option value="tabela" selected>Por equipamento, hora a hora</option><option value="geral">Geral</option><option value="frentes">Por frente</option><option value="frota">Uma frota</option></select></label>
             <label id="mnEvoFrotaL" hidden>Frota<select id="mnEvoFrota"></select></label>
             <label id="mnEvoIntL">Intervalo<select id="mnEvoInt"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hora</option></select></label>
             <label id="mnEvoMedL">Medida<select id="mnEvoMed"><option value="exc">% do tempo acima do limite</option><option value="rpm">RPM médio (motor ligado)</option></select></label>
@@ -1593,15 +1599,16 @@ function mnEvoCalc(diaKey,S){const y=Math.floor(diaKey/10000),mo=Math.floor(diaK
   for(const [eq,L0] of porEq){const L=[...L0].sort((a,b)=>a.t-b.t),lim=LIMS[L[0].tipo]||2000;
     for(let i=0;i<L.length;i++){const x=L[i],dur=Math.max(0,Math.min(((i+1<L.length?L[i+1].t:x.t+60000)-x.t)/1000,600));
       if(!x.lig||!dur)continue;const e=Math.min(x.t+dur*1000,d1);let s=Math.max(x.t,d0);if(s>=e)continue;
-      let F=FR.get(x.g);if(!F){F=nb();FR.set(x.g,F);}let Q=EQ.get(eq);if(!Q){Q={lim,tipo:x.tipo,g:x.g,lig:0,exc:0,max:0,tmax:0,ops:new Map()};EQ.set(eq,Q);}
+      let F=FR.get(x.g);if(!F){F=nb();FR.set(x.g,F);}let Q=EQ.get(eq);if(!Q){Q={lim,tipo:x.tipo,g:x.g,lig:0,exc:0,max:0,tmax:0,ops:new Map(),B:nb()};EQ.set(eq,Q);}
       const sd=(e-s)/1000;Q.lig+=sd;if(x.rpm>lim)Q.exc+=sd;if(x.rpm>Q.max){Q.max=x.rpm;Q.tmax=x.t;}Q.ops.set(x.oper,(Q.ops.get(x.oper)||0)+sd);
       while(s<e){const b=Math.floor((s-d0)/Sms),nx=Math.min(e,d0+(b+1)*Sms),sec=(nx-s)/1000;
-        for(const B of [G[b],F[b]]){B.lig+=sec;if(x.rpm>lim)B.exc+=sec;B.rs+=x.rpm*sec;if(x.rpm>B.max)B.max=x.rpm;B.eqs.add(eq);}s=nx;}}}
+        for(const B of [G[b],F[b],Q.B[b]]){B.lig+=sec;if(x.rpm>lim)B.exc+=sec;B.rs+=x.rpm*sec;if(x.rpm>B.max)B.max=x.rpm;B.eqs.add(eq);}s=nx;}}}
   return {d0,d1,S,NB,G,FR,EQ,porEq,lims:[...new Set([...EQ.values()].map(q=>q.lim))].sort((a,b)=>a-b)};}
 const mnEvoHM=(C,ms)=>{const m=Math.round((ms-C.d0)/6e4);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
 function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia").value){g.innerHTML='<p class="hint" style="padding:12px">Sem leituras nesse período.</p>';$("#mnEvoLeg").innerHTML="";$("#mnEvoResumo").textContent="";return;}
-  const ver=$("#mnEvoVer").value,med=ver==="frota"?"rpm":$("#mnEvoMed").value,S=+$("#mnEvoInt").value||30,C=mnEvoCalc(+$("#mnEvoDia").value,S);
-  $("#mnEvoFrotaL").hidden=ver!=="frota";$("#mnEvoMedL").hidden=ver==="frota";$("#mnEvoIntL").hidden=ver==="frota";
+  const ver=$("#mnEvoVer").value,med=ver==="frota"?"rpm":$("#mnEvoMed").value,S=ver==="tabela"?60:(+$("#mnEvoInt").value||30),C=mnEvoCalc(+$("#mnEvoDia").value,S);
+  $("#mnEvoFrotaL").hidden=ver!=="frota";$("#mnEvoMedL").hidden=ver==="frota"||ver==="tabela";$("#mnEvoIntL").hidden=ver==="frota"||ver==="tabela";
+  if(ver==="tabela"){mnEvoTabela(C);return;}
   const W=960,H=290,pl=52,pr=62,pt=14,pb=30,PW=W-pl-pr,PH=H-pt-pb;
   /* eixo das horas: só as horas do dia que têm leitura (de 2 em 2 h, no mínimo 4 h) */
   let h0=0,h1=24;const faixaH=(a,b)=>{if(!(b>a))return;h0=Math.max(0,Math.floor((a-C.d0)/36e5/2)*2);h1=Math.min(24,Math.ceil((b-C.d0)/36e5/2)*2);if(h1-h0<4){h1=Math.min(24,h0+4);h0=Math.max(0,h1-4);}};
@@ -1612,7 +1619,7 @@ function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia
   const rpmEixo=mx=>{ymax=Math.max(500,Math.ceil(mx/500)*500);Y=v=>pt+PH-v/ymax*PH;const vs=[];for(let v=0;v<=ymax;v+=ymax>3000?1000:500)vs.push(v);return grade(vs,v=>mnNum(v));};
   const pctEixo=()=>{ymax=1;Y=v=>pt+PH-v*PH;return grade([0,.25,.5,.75,1],v=>Math.round(v*100)+"%");};
   const val=B=>med==="exc"?B.exc/B.lig:B.rs/B.lig,minLig=Math.min(120,C.S*60*.05);
-  if(ver==="frota"){const sel=$("#mnEvoFrota"),v=sel.value,eqs=[...C.EQ.entries()].filter(([,q])=>q.lig>0).sort((a,b)=>b[1].exc/b[1].lig-a[1].exc/a[1].lig);
+  if(ver==="frota"){const sel=$("#mnEvoFrota"),v=MN.evoEq||sel.value,eqs=[...C.EQ.entries()].filter(([,q])=>q.lig>0).sort((a,b)=>b[1].exc/b[1].lig-a[1].exc/a[1].lig);
     sel.innerHTML=eqs.map(([k,q])=>`<option value="${esc(k)}">${esc(k)} · ${esc(String(q.g).replace(/^frente\s*/i,"F"))} · ${mnPct(q.exc/q.lig)} acima</option>`).join("");
     if(eqs.some(([k])=>k===v))sel.value=v;const k=sel.value,Q=C.EQ.get(k);
     if(!Q){g.innerHTML='<p class="hint" style="padding:12px">Nenhuma frota com motor ligado nesse dia.</p>';$("#mnEvoLeg").innerHTML="";$("#mnEvoResumo").textContent="";return;}
@@ -1644,6 +1651,23 @@ function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia
   $("#mnEvoLeg").innerHTML=leg;$("#mnEvoResumo").innerHTML=resumo;}
 ["#mnEvoDia","#mnEvoVer","#mnEvoInt","#mnEvoMed","#mnEvoFrota"].forEach(id=>$(id).addEventListener("change",mnEvoRender));
 $("#mnEvo").addEventListener("toggle",()=>{if($("#mnEvo").open)mnEvoRender();});
+/* tabela hora a hora: minutos acima do limite e RPM máximo de cada hora, por equipamento e frente */
+function mnEvoTabela(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.forEach((B,h)=>{if(B.lig>0)hrs.push(h);});
+  if(!hrs.length){g.innerHTML='<p class="hint" style="padding:12px">Sem motor ligado nesse dia com esses filtros.</p>';$("#mnEvoLeg").innerHTML="";$("#mnEvoResumo").textContent="";return;}
+  const h0=hrs[0],h1=hrs[hrs.length-1],HS=[];for(let h=h0;h<=h1;h++)HS.push(h);const hh=h=>String(h).padStart(2,"0");
+  const fundo=m=>m<=0?"":`background:color-mix(in srgb,var(--late) ${Math.round(12+Math.min(60,m)/60*58)}%,transparent)`;
+  const cel=(B,lim,rot)=>{if(!B||!B.lig)return `<td class="vz">—</td>`;const m=Math.round(B.exc/60);
+    return `<td style="${fundo(m)}" title="${rot} · ${hh(B.__h)}h · ligado ${Math.round(B.lig/60)} min · acima${lim?" de "+mnNum(lim)+" RPM":" do limite"} ${m} min · máx. ${mnNum(B.max)} RPM"><b>${m} min</b><span>máx ${mnNum(B.max)}</span></td>`;};
+  const frs=[...new Set([...C.EQ.values()].filter(q=>q.lig>0).map(q=>q.g))].sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));let corpo="";
+  for(const f of frs){const eqs=[...C.EQ.entries()].filter(([,q])=>q.g===f&&q.lig>0).sort((a,b)=>b[1].exc-a[1].exc),F=C.FR.get(f)||[];
+    const tf=eqs.reduce((a,[,q])=>({lig:a.lig+q.lig,exc:a.exc+q.exc,max:Math.max(a.max,q.max)}),{lig:0,exc:0,max:0});
+    corpo+=`<tr class="mnevo-fr"><td>${esc(f)} <span>${eqs.length} equip. · ${mnHM(tf.exc)} h acima (${mnPct(tf.lig?tf.exc/tf.lig:0)})</span></td>${HS.map(h=>{const B=F[h];if(B)B.__h=h;return cel(B,null,esc(f));}).join("")}<td class="dia"><b>${mnHM(tf.exc)} h</b><span>máx ${mnNum(tf.max)}</span></td></tr>`;
+    for(const [k,q] of eqs){corpo+=`<tr><td><button type="button" class="lk" data-mnevoeq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${mnNum(q.lim)}</span></td>${HS.map(h=>{const B=q.B[h];if(B)B.__h=h;return cel(B,q.lim,esc(k));}).join("")}<td class="dia"><b>${mnHM(q.exc)} h</b><span>máx ${mnNum(q.max)}</span></td></tr>`;}}
+  g.innerHTML=`<table class="mnt mnevo-t"><thead><tr><th>Frota</th>${HS.map(h=>`<th>${hh(h)}h</th>`).join("")}<th>No dia</th></tr></thead><tbody>${corpo}</tbody></table>`;
+  $("#mnEvoLeg").innerHTML=`<span>Minutos acima do limite em cada hora e o RPM máximo da hora (só motor ligado)</span><span><i style="background:color-mix(in srgb,var(--late) 20%,transparent)"></i>poucos minutos</span><span><i style="background:color-mix(in srgb,var(--late) 70%,transparent)"></i>a hora quase toda</span><span>— motor desligado</span>`;
+  const T=[...C.EQ.values()].reduce((a,q)=>({lig:a.lig+q.lig,exc:a.exc+q.exc}),{lig:0,exc:0});
+  $("#mnEvoResumo").innerHTML=`No dia: motor ligado <b>${mnHM(T.lig)} h</b> · acima do limite <b>${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)})</b> · ordem: mais tempo acima do limite primeiro · clique na frota para ver as leituras dela.`;}
+$("#mnEvoGraf").addEventListener("click",e=>{const b=e.target.closest("[data-mnevoeq]");if(!b)return;MN.evoEq=b.dataset.mnevoeq;$("#mnEvoVer").value="frota";mnEvoRender();});
 function mnHoras(k){const e=MN.res.EQ.get(k),tol=mnTol(e.tipo),ocl=(+$("#mnOc").value||10)/100;
   const H=Array.from({length:24},(_,h)=>MN.res.HR.get(k+"|"+h)||{h,lig:0,exc:0,oc:0,max:0});const usadas=H.filter(x=>x.lig>0);
   if(!usadas.length)return "";
