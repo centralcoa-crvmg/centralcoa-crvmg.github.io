@@ -59,5 +59,9 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Menu lateral por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Fadiga (Ocorrências), Configuração (Cadastros, Usuários); só aparece o que o perfil libera. Em tela estreita, abre pelo botão ☰.
 - Tema escuro por padrão; cada pessoa pode trocar para o claro no menu do usuário (fica guardado no navegador). A "Imagem do painel (PNG)" não muda com o tema.
 
+## Relatórios (04/12/2026)
+- Menu **Relatórios**: Consumo (Colhedoras, Transbordos, Caminhões) e Excessos (Velocidade). Cada um abre dentro da Central COA o relatório gerado no repositório dele, copiado para `consumo/<tipo>/` com `python3 consumo/sincronizar.py [colhedoras|transbordos|caminhoes|excessos]`.
+- Acesso por liberação de usuário, separado para Consumo e Excessos (tela Usuários, coluna Relatórios; `molh_usuarios.rel_consumo`/`rel_excessos`, `supabase/relatorios_acesso.sql`). Ninguém tem acesso automático.
+
 ## Base de teste
 - https://centralcoa-crvmg.github.io/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).

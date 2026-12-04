@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- `11_consumo.py` (04/12/2026): área **Relatórios** no menu: Consumo (Colhedoras, Transbordos, Caminhões) e Excessos (Velocidade, com a página de evolução), abrindo dentro da Central COA os relatórios que já existem, copiados para `consumo/<tipo>/` por `consumo/sincronizar.py`. Acesso por liberação de usuário, separado para Consumo e Excessos (coluna "Relatórios" na tela Usuários; `molh_usuarios.rel_consumo`/`rel_excessos`, `supabase/relatorios_acesso.sql`); ninguém tem acesso automático. A liberação feita na base de teste vale também para o oficial.
+- Nenhuma no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -19,3 +19,4 @@
 - 03/12/2026: `09_monit_hora_a_hora_ligado.py` (na tabela hora a hora, minutos operando em cada hora, além de acima do limite e máximo). Direto para o oficial.
 - 04/12/2026: `10_monit_grafico_por_frente.py` (gráfico hora a hora por frente, com as frotas principais de cada frente). Direto para o oficial.
 - 04/12/2026: `06_layout_etapa1.py` (layout novo: barra superior com a marca e menu do usuário, menu lateral por área, cabeçalho de página, login com a marca, tema escuro por padrão com opção de tema claro).
+- 04/12/2026: `11_relatorios.py` (área Relatórios: Consumo de colhedoras, transbordos e caminhões e Excessos de velocidade, dentro da Central COA, com liberação por usuário).
