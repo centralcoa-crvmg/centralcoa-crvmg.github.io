@@ -59,6 +59,12 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Menu lateral por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Fadiga (Ocorrências), Configuração (Cadastros, Usuários); só aparece o que o perfil libera. Em tela estreita, abre pelo botão ☰.
 - Tema escuro por padrão; cada pessoa pode trocar para o claro no menu do usuário (fica guardado no navegador). A "Imagem do painel (PNG)" não muda com o tema.
 
+## Parâmetros operacionais (04/12/2026)
+- Frota › **Parâmetros** substitui a planilha Parâmetros_Operacionais.xlsm. No topo: data, turno, monitor(a) e responsável; uma linha por frente (1 a 5) já com o último registro dela (o que mudar fica amarelo; Enter desce para a próxima frente; "Incluir" tira a frente parada). Data e turno já salvos abrem para corrigir.
+- "Salvar e gerar imagens": grava uma linha por frente e gera a imagem de cada frente (igual ao quadro da planilha) e uma imagem única com todas as frentes do turno; baixar, copiar ou compartilhar.
+- Histórico: os 1.525 registros da aba Base da planilha (08/04 a 03/12/2026) foram importados; filtro, "Abrir turno", excluir e exportar CSV.
+- Banco `molh_parametros` (`supabase/parametros.sql`), coluna `ambiente` (oficial/teste). Acesso por liberação de usuário: caixa "Parâmetros" na coluna Relatórios da tela Usuários (`rel_parametros`).
+
 ## Relatórios (04/12/2026)
 - Menu **Relatórios**: Consumo (Colhedoras, Transbordos, Caminhões) e Excessos (Velocidade). Cada um abre dentro da Central COA o relatório gerado no repositório dele, copiado para `consumo/<tipo>/` com `python3 consumo/sincronizar.py [colhedoras|transbordos|caminhoes|excessos]`.
 - Frota › **Abastecimento** (04/12/2026): abre dentro da Central COA o projeto "Abastecimento da Frota" (https://juliagusmao-crv.github.io/abastecimento/, GitHub e Firebase de juliagusmao-crv, login próprio). Liberação na coluna Relatórios, caixa Abastecimento (`rel_abastecimento`).

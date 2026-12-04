@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- `13_parametros.py` (04/12/2026): Frota › Parâmetros — todas as frentes de uma vez: data, turno, monitor(a) e responsável no topo; uma linha por frente (1 a 5) já preenchida com o último registro dela (o que mudar fica amarelo; Enter desce para a próxima frente; "Incluir" tira a frente parada). Se a data e o turno já foram salvos, abre o que foi salvo para corrigir. "Salvar e gerar imagens" grava uma linha por frente e gera a imagem de cada frente (igual à planilha) e uma imagem única com todas; baixar, copiar ou compartilhar. Histórico com "Abrir turno", excluir e exportar CSV. Banco `molh_parametros` (`supabase/parametros.sql`), com os 1.525 registros da planilha importados (oficial e teste). Liberação: caixa "Parâmetros" na coluna Relatórios. Na base de teste grava só em `ambiente=teste`.
+- Nenhuma no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -21,3 +21,4 @@
 - 04/12/2026: `06_layout_etapa1.py` (layout novo: barra superior com a marca e menu do usuário, menu lateral por área, cabeçalho de página, login com a marca, tema escuro por padrão com opção de tema claro).
 - 04/12/2026: `11_relatorios.py` (área Relatórios: Consumo de colhedoras, transbordos e caminhões e Excessos de velocidade, dentro da Central COA, com liberação por usuário).
 - 04/12/2026: `12_abastecimento.py` (Frota › Abastecimento: projeto de juliagusmao-crv aberto dentro da Central COA, com liberação por usuário).
+- 04/12/2026: `13_parametros.py` (Frota › Parâmetros: todas as frentes de uma vez, imagens por frente e imagem única do turno, histórico importado da planilha).
