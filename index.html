@@ -411,7 +411,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <div class="navgrp"><div class="navlbl">Frota</div>
       <button data-v="monit" id="tabMonit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1.2"/></svg><span>Monit RPM</span></button>
     </div>
-    <div class="navgrp"><div class="navlbl">Segurança</div>
+    <div class="navgrp"><div class="navlbl">Fadiga</div>
       <button data-v="ocorrencias" id="tabOc" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l5-3v10l-5-3z"/></svg><span>Ocorrências</span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Configuração</div>
@@ -2242,7 +2242,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFor
 
 /* ===== layout (etapa 1): menu lateral, cabeçalho da página e menu do usuário ===== */
 const LY_PAG={painel:["Poeira","Painel de molhagem"],registrar:["Poeira","Registrar saída de frota"],historico:["Poeira","Histórico de molhagens"],
-  monit:["Frota","Monit: RPM e motor ocioso"],ocorrencias:["Segurança","Ocorrências de vídeo"],cadastros:["Configuração","Cadastros"],usuarios:["Configuração","Usuários"]};
+  monit:["Frota","Monit: RPM e motor ocioso"],ocorrencias:["Fadiga","Ocorrências de vídeo"],cadastros:["Configuração","Cadastros"],usuarios:["Configuração","Usuários"]};
 const LY_TIT=document.title;
 function lyPagina(v){const p=LY_PAG[v]||["",""];$("#pgGrupo").textContent=p[0];$("#pgTit").textContent=p[1];document.title=p[1]?p[1]+" · "+LY_TIT:LY_TIT;}
 /* grupo do menu sem nenhuma tela liberada some */

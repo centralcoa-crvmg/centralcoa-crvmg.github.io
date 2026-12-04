@@ -56,7 +56,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 
 ## Layout (04/12/2026)
 - Barra superior com a marca da Central COA, relógio e menu do usuário (iniciais; Tema claro/escuro, Trocar senha e Sair ficam dentro dele).
-- Menu lateral por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Segurança (Ocorrências), Configuração (Cadastros, Usuários); só aparece o que o perfil libera. Em tela estreita, abre pelo botão ☰.
+- Menu lateral por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Fadiga (Ocorrências), Configuração (Cadastros, Usuários); só aparece o que o perfil libera. Em tela estreita, abre pelo botão ☰.
 - Tema escuro por padrão; cada pessoa pode trocar para o claro no menu do usuário (fica guardado no navegador). A "Imagem do painel (PNG)" não muda com o tema.
 
 ## Base de teste
