@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- `12_abastecimento.py` (04/12/2026): Frota › Abastecimento abre dentro da Central COA o projeto "Abastecimento da Frota" (https://juliagusmao-crv.github.io/abastecimento/, GitHub e Firebase de juliagusmao-crv, que continuam dela; login próprio). Liberação por usuário na coluna Relatórios (caixa Abastecimento; `molh_usuarios.rel_abastecimento`).
+- Nenhuma no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -20,3 +20,4 @@
 - 04/12/2026: `10_monit_grafico_por_frente.py` (gráfico hora a hora por frente, com as frotas principais de cada frente). Direto para o oficial.
 - 04/12/2026: `06_layout_etapa1.py` (layout novo: barra superior com a marca e menu do usuário, menu lateral por área, cabeçalho de página, login com a marca, tema escuro por padrão com opção de tema claro).
 - 04/12/2026: `11_relatorios.py` (área Relatórios: Consumo de colhedoras, transbordos e caminhões e Excessos de velocidade, dentro da Central COA, com liberação por usuário).
+- 04/12/2026: `12_abastecimento.py` (Frota › Abastecimento: projeto de juliagusmao-crv aberto dentro da Central COA, com liberação por usuário).

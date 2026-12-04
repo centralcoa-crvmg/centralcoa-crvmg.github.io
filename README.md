@@ -61,6 +61,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 
 ## Relatórios (04/12/2026)
 - Menu **Relatórios**: Consumo (Colhedoras, Transbordos, Caminhões) e Excessos (Velocidade). Cada um abre dentro da Central COA o relatório gerado no repositório dele, copiado para `consumo/<tipo>/` com `python3 consumo/sincronizar.py [colhedoras|transbordos|caminhoes|excessos]`.
+- Frota › **Abastecimento** (04/12/2026): abre dentro da Central COA o projeto "Abastecimento da Frota" (https://juliagusmao-crv.github.io/abastecimento/, GitHub e Firebase de juliagusmao-crv, login próprio). Liberação na coluna Relatórios, caixa Abastecimento (`rel_abastecimento`).
 - Acesso por liberação de usuário, separado para Consumo e Excessos (tela Usuários, coluna Relatórios; `molh_usuarios.rel_consumo`/`rel_excessos`, `supabase/relatorios_acesso.sql`). Ninguém tem acesso automático.
 
 ## Base de teste
