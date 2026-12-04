@@ -1806,7 +1806,7 @@ function mnOpcoes(){const R=MN.rows.filter(r=>mnEhFrente(r.g));const gs=[...new 
   if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();MN.limSujo=true;mnLimTab();mnParCarregar();}
 function mnCalc(o){o=o||{};mnAplicaLims();const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,tp=$("#mnTipo").value,de=+$("#mnDe").value,ate=+$("#mnAte").value,hm2=v=>{const [h,mm]=(v||"0:0").split(":").map(Number);return (h||0)*60+(mm||0);},hi=o.hi??hm2($("#mnHi").value||"00:00"),hf=o.hf??hm2($("#mnHf").value||"23:59"),viraDe=o.viraDe??null;
   const R=MN.rows.filter(r=>mnEhFrente(r.g)&&(o.frs&&!o.fr?o.frs.has(r.g):(!fr||r.g===fr))&&(!tp||r.tipo===tp));const porEq=new Map();for(const r of R){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
-  const nv=()=>({lig:0,exc:0,oc:0,max:0,par:0});const EQ=new Map(),OP=new Map(),EO=new Map(),DIA=new Map(),HR=new Map(),MINC=new Map();
+  const nv=()=>({lig:0,exc:0,oc:0,max:0,par:0});const EQ=new Map(),OP=new Map(),EO=new Map(),DIA=new Map(),HR=new Map(),HD=new Map(),MINC=new Map();
   const ac=(m,k,f)=>{let x=m.get(k);if(!x){x=Object.assign(nv(),f||{});m.set(k,x);}return x;};
   for(const [eq,L] of porEq){L.sort((a,b)=>a.t-b.t);
     for(let i=0;i<L.length;i++){L[i].d=Math.max(0,Math.min(((i+1<L.length?L[i+1].t:L[i].t+60000)-L[i].t)/1000,600));}
@@ -1823,11 +1823,11 @@ function mnCalc(o){o=o||{};mnAplicaLims();const LIMS=mnLims(),fr=o.fr??$("#mnFre
       const e=ac(EQ,eq,{g:x.g,tipo:x.tipo}),o=ac(OP,x.oper),eo=ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g});
       (e.ls||(e.ls=new Set())).add(x.lim);for(const a of [e,o,eo]){a.lig+=sd;if(x.rpm>x.lim)a.exc+=sd;if(x.rpm>a.max)a.max=x.rpm;}
       for(const pd of P){const dd=ac(DIA,eq+"|"+x.oper+"|"+pd.dia,{eq,oper:x.oper,dia:pd.dia}),hh=ac(HR,eq+"|"+pd.h,{eq,h:pd.h});
-        for(const a of [dd,hh]){a.lig+=pd.s;if(x.rpm>x.lim)a.exc+=pd.s;if(x.rpm>a.max)a.max=x.rpm;}}
+        for(const a of [dd,hh,ac(HD,mnTipoTxt(x.tipo)+"|"+(pd.dia*100+pd.h),{tipo:mnTipoTxt(x.tipo),dia:pd.dia,h:pd.h})]){a.lig+=pd.s;if(x.rpm>x.lim)a.exc+=pd.s;if(x.rpm>a.max)a.max=x.rpm;}}
       e.g=x.g;}
     let i=0;while(i<L.length){if(L[i].est==="PARADA"&&L[i].lig){let j=i,dur=0;while(j<L.length&&L[j].est==="PARADA"&&L[j].lig){dur+=L[j].d;j++;}
         if(dur>90){const k=(dur-90)/dur;let algum=false;for(let q=i;q<j;q++){const x=L[q];for(const pd of PL[q]){algum=true;const v=pd.s*k;
-          ac(EQ,eq,{g:x.g}).oc+=v;ac(OP,x.oper).oc+=v;ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g}).oc+=v;ac(DIA,eq+"|"+x.oper+"|"+pd.dia,{eq,oper:x.oper,dia:pd.dia}).oc+=v;ac(HR,eq+"|"+pd.h,{eq,h:pd.h}).oc+=v;}}
+          ac(EQ,eq,{g:x.g}).oc+=v;ac(OP,x.oper).oc+=v;ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g}).oc+=v;ac(DIA,eq+"|"+x.oper+"|"+pd.dia,{eq,oper:x.oper,dia:pd.dia}).oc+=v;ac(HR,eq+"|"+pd.h,{eq,h:pd.h}).oc+=v;ac(HD,mnTipoTxt(x.tipo)+"|"+(pd.dia*100+pd.h),{tipo:mnTipoTxt(x.tipo),dia:pd.dia,h:pd.h}).oc+=v;}}
           const x0=L[i];if(algum){ac(EQ,eq,{g:x0.g}).par++;ac(OP,x0.oper).par++;}}
         i=j;}else i++;}}
   for(const e of EQ.values()){const st=e.ls||new Set();e.lim=st.size===1?[...st][0]:null;e.limR=mnLimRot(st);}
@@ -1836,7 +1836,7 @@ function mnCalc(o){o=o||{};mnAplicaLims();const LIMS=mnLims(),fr=o.fr??$("#mnFre
   const tot=[...EQ.values()].reduce((a,e)=>({lig:a.lig+e.lig,exc:a.exc+e.exc,oc:a.oc+e.oc}),{lig:0,exc:0,oc:0});
   const tiposUsados=[...new Set([...EQ.values()].map(e=>e.tipo).filter(Boolean))],limsUsados=[...new Set([...EQ.values()].flatMap(e=>[...(e.ls||[])]))];
   const mediaTipo={};for(const t of tiposUsados){const xs=[...EQ.values()].filter(e=>e.tipo===t);const l=xs.reduce((a,e)=>a+e.lig,0),x=xs.reduce((a,e)=>a+e.exc,0);mediaTipo[t]=l?x/l:0;}
-  const res__={lim:limsUsados.length===1?limsUsados[0]:null,tipos:tiposUsados,mediaTipo,EQ,OP,EO,DIA,HR,tot,media:tot.lig?tot.exc/tot.lig:0};if(o.so)return res__;MN.res=res__;}
+  const res__={lim:limsUsados.length===1?limsUsados[0]:null,tipos:tiposUsados,mediaTipo,EQ,OP,EO,DIA,HR,HD,tot,media:tot.lig?tot.exc/tot.lig:0};if(o.so)return res__;MN.res=res__;}
 /* intervalo anterior, do mesmo tamanho, logo antes do escolhido (só quando não é o dia todo) */
 function mnJanelaAnterior(){const hm2=v=>{const [h,mm]=(v||"0:0").split(":").map(Number);return (h||0)*60+(mm||0);},hi=hm2($("#mnHi").value||"00:00"),hf=hm2($("#mnHf").value||"23:59");
   if(hi===0&&hf>=1439)return null;const incl=hf%60===59,fimEx=(incl?hf+1:hf)%1440;let len=(fimEx-hi+1440)%1440;if(!len)return null;
@@ -2131,7 +2131,7 @@ function mnRelDados(){mnCalc();
     const rpm=eqs.filter(([,e])=>e.exc/e.lig>excL).sort((x,y)=>y[1].exc/y[1].lig-x[1].exc/x[1].lig).map(it);
     const oc=eqs.filter(([,e])=>e.oc/e.lig>ocl).sort((x,y)=>y[1].oc/y[1].lig-x[1].oc/x[1].lig).map(it);
     rpm.forEach(x=>comExc.add(x.eq));oc.forEach(x=>comOc.add(x.eq));
-    return {fr,nome:fr.trim().toUpperCase(),tot:C.tot,rpm,oc,n:eqs.length};}).filter(f=>f.tot.lig>0);
+    return {fr,nome:fr.trim().toUpperCase(),tot:C.tot,HD:C.HD,rpm,oc,n:eqs.length};}).filter(f=>f.tot.lig>0);
   const de=$("#mnDe").selectedOptions[0]?.textContent,ate=$("#mnAte").selectedOptions[0]?.textContent,hi=$("#mnHi").value||"00:00",hf=$("#mnHf").value||"23:59";
   const diaTodo=hi==="00:00"&&hf==="23:59",umDia=de===ate,periodo=umDia?de:de+" a "+ate,horario=diaTodo?"dia todo":"das "+hi+" às "+hf;
   const nums=frentes.map(g=>mnFrNum(g)??g).join(", ").replace(/, ([^,]*)$/," e $1"),tipos=R.tipos.map(t=>mnTipoTxt(t)+" "+mnLimRot(new Set([...R.EQ.values()].filter(e=>e.tipo===t).flatMap(e=>[...(e.ls||[])])))).join(" · ")+(mnLimModo()==="par"?", pelos Parâmetros do turno":"");
@@ -2142,14 +2142,26 @@ function mnRelDados(){mnCalc();
     explica:"Este relatório mostra o que aconteceu "+quando+(frentes.length>1?", nas frentes ":", na frente ")+nums+": as frotas que passaram mais de "+mnPL(excL)+" do tempo com o RPM acima do limite ("+tipos+") e as que ficaram mais de "+mnPL(ocl)+" do tempo com o motor ocioso."};}
 const mnVar=(a,b)=>{const d=Math.round(a/60)-Math.round(b/60);return (d===0?"= ":d>0?"▲ ":"▼ ")+mnHM(Math.abs(d)*60);};
 const mnP=(a,b)=>mnPct(b?a/b:0);
+/* linhas "hora a hora" do texto, um bloco por tipo de frota (colhedora, trator): minutos acima do limite e de motor ocioso em cada hora */
+function mnRelHoras(HD,geral){const todas=[...(HD||new Map()).values()].filter(x=>x.lig>0);if(new Set(todas.map(x=>x.dia*100+x.h)).size<2)return [];
+  const varios=new Set(todas.map(x=>x.dia)).size>1,dd=k=>String(k%100).padStart(2,"0")+"/"+String(Math.floor(k/100)%100).padStart(2,"0");
+  const tm=sec=>{const m=Math.round(sec/60);return m<60?m+" min":mnHM(sec)+" h";},ordem=t=>t==="Colhedora"?0:t==="Trator"?1:2;
+  const tipos=[...new Set(todas.map(x=>x.tipo))].sort((a,b)=>ordem(a)-ordem(b)||a.localeCompare(b,"pt")),out=[];
+  tipos.forEach((t,i)=>{const hs=todas.filter(x=>x.tipo===t).sort((a,b)=>a.dia-b.dia||a.h-b.h);
+    if(i&&geral)out.push("");
+    out.push("_Hora a hora — "+t+(geral?" (acima do limite · motor ocioso)":"")+":_",
+      ...hs.map(x=>(varios?dd(x.dia)+" ":"")+String(x.h).padStart(2,"0")+"h — acima "+tm(x.exc)+" ("+mnP(x.exc,x.lig)+") · ocioso "+tm(x.oc)+" ("+mnP(x.oc,x.lig)+")"));});
+  return out;}
 function mnRelTexto(){const D=mnRelDados(),T=D.R.tot,L=[];
   L.push("*"+D.titulo.replace(/^Relatório/,"Relatório Monit").toUpperCase()+"*",D.filtro,"",D.explica,"");
   L.push("*GERAL*","Motor ligado: "+mnHM(T.lig)+" h","Acima do limite: "+mnHM(T.exc)+" h ("+mnP(T.exc,T.lig)+" do tempo)","Motor ocioso: "+mnHM(T.oc)+" h ("+mnP(T.oc,T.lig)+")",
     "Frotas acima de "+mnPL(D.excL)+" de RPM: "+D.nExc+" de "+D.nTodos,"Frotas acima de "+mnPL(D.ocl)+" de motor ocioso: "+D.nOc+" de "+D.nTodos);
+  {const hs=mnRelHoras(D.R.HD,true);if(hs.length)L.push("",...hs);}
   if(!D.F.length)L.push("","Sem motor ligado com esses filtros.");
   const tp=x=>D.varios?" ("+x.tipo+")":"";
   D.F.forEach(f=>{L.push("","*"+f.nome+"*","Motor ligado "+mnHM(f.tot.lig)+" h · ocioso "+mnHM(f.tot.oc)+" h ("+mnP(f.tot.oc,f.tot.lig)+")",
       "Acima do limite "+mnHM(f.tot.exc)+" h ("+mnP(f.tot.exc,f.tot.lig)+")");
+    {const hs=mnRelHoras(f.HD,false);if(hs.length)L.push(...hs);}
     if(!f.n){L.push("Sem frota com motor ligado suficiente "+(D.horario==="dia todo"?"nesse período.":"nesse horário."));return;}
     L.push("_RPM acima do limite em mais de "+mnPL(D.excL)+" do tempo:_");
     if(!f.rpm.length)L.push("Nenhuma frota.");
