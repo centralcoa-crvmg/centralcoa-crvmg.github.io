@@ -61,7 +61,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 
 ## Parâmetros operacionais (04/12/2026)
 - Frota › **Parâmetros** substitui a planilha Parâmetros_Operacionais.xlsm. No topo: data, turno, monitor(a) e responsável; uma linha por frente (1 a 5) já com o último registro dela (o que mudar fica amarelo; Enter desce para a próxima frente; "Incluir" tira a frente parada). Data e turno já salvos abrem para corrigir.
-- "Salvar e gerar imagens": grava uma linha por frente e gera a imagem de cada frente (igual ao quadro da planilha) e uma imagem única com todas as frentes do turno; baixar, copiar ou compartilhar.
+- "Salvar e gerar imagens": grava uma linha por frente e gera a imagem de cada frente (igual ao quadro da planilha) e uma imagem única com todas as frentes do turno; baixar, copiar ou compartilhar. Na imagem única, cada célula "Frente N" tem uma cor neutra fixa (1 azul-aço, 2 verde-petróleo, 3 índigo, 4 marrom-acinzentado, 5 cinza-grafite, 6 verde-oliva; sem vermelho nem laranja) e as linhas entre as frentes são mais grossas; na imagem de uma frente, a célula "Frente" usa a mesma cor (`PAR_COR_FRENTE`).
 - Histórico: os 1.525 registros da aba Base da planilha (08/04 a 03/12/2026) foram importados; filtro, "Abrir turno", excluir e exportar CSV.
 - Banco `molh_parametros` (`supabase/parametros.sql`), coluna `ambiente` (oficial/teste). Acesso por liberação de usuário: caixa "Parâmetros" na coluna Relatórios da tela Usuários (`rel_parametros`).
 
