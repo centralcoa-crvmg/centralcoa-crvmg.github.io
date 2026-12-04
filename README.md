@@ -54,5 +54,10 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Reincidência do operador nos 12 meses anteriores (na lista, no formulário e na ocorrência), resumo em texto para o RH e **ficha da ocorrência em PDF** (detalhes, tratativa, operador e assinaturas).
 - Banco: `molh_ocorrencias` e `molh_ocorrencias_hist` (`supabase/ocorrencias.sql`, `ocorrencias_suspensao.sql`, `ocorrencias_acesso.sql`); a coluna `ambiente` separa o oficial (`oficial`) da base de teste (`teste`).
 
+## Layout (04/12/2026)
+- Barra superior com a marca da Central COA, relógio e menu do usuário (iniciais; Tema claro/escuro, Trocar senha e Sair ficam dentro dele).
+- Menu lateral por área: Poeira (Painel, Registrar, Histórico), Frota (Monit RPM), Segurança (Ocorrências), Configuração (Cadastros, Usuários); só aparece o que o perfil libera. Em tela estreita, abre pelo botão ☰.
+- Tema escuro por padrão; cada pessoa pode trocar para o claro no menu do usuário (fica guardado no navegador). A "Imagem do painel (PNG)" não muda com o tema.
+
 ## Base de teste
 - https://joaovitor-crv.github.io/registro-de-molhagem/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).
