@@ -10,7 +10,7 @@ def R(a,b):
 R('<title>Central COA</title>','<title>[TESTE] Central COA</title>\n<meta name="robots" content="noindex">')
 R('<div class="banner" id="banner" hidden></div>','<div class="tstbar" style="display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;background:var(--late-soft);color:var(--fg);border:1px solid var(--late);padding:8px 12px;font:400 13px/1.4 var(--body);border-radius:10px"><b style="background:var(--late);color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;letter-spacing:.07em">BASE DE TESTE</b><span style="flex:1 1 320px">Mudanças em avaliação. Só a aba Ocorrências grava, numa área separada do oficial (a liberação dela em Usuários vale para os dois); o resto fica bloqueado.</span><a href="../" style="color:var(--late);font-weight:600;white-space:nowrap">Ir para o oficial</a></div>\n  <div class="banner" id="banner" hidden></div>')
 R('async function rpc(fn,args){','''const RPC_LEITURA=new Set(["molh_login","molh_dados","molh_cam_dados","molh_usuarios_lista","molh_sair","molh_par_limites"]);
-async function rpc(fn,args){if(!RPC_LEITURA.has(fn)&&fn!=="molh_rel_acesso"&&!((fn.startsWith("molh_oc_")||fn.startsWith("molh_par_"))&&args&&args.p_ambiente==="teste"))throw new Error("BASE_TESTE");return rpcOficial(fn,args);}
+async function rpc(fn,args){if(!RPC_LEITURA.has(fn)&&fn!=="molh_rel_acesso"&&!((fn.startsWith("molh_oc_")||fn.startsWith("molh_par_")||fn.startsWith("molh_monit_"))&&args&&args.p_ambiente==="teste"))throw new Error("BASE_TESTE");return rpcOficial(fn,args);}
 async function rpcOficial(fn,args){''')
 R('const ERROS={','const ERROS={\n  BASE_TESTE:"Base de teste: nada é gravado aqui. Use o sistema oficial para registrar.",')
 # ocorrências: a base de teste grava só na área "teste" do banco
