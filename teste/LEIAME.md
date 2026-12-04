@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `11_consumo.py` (04/12/2026): área **Consumo** no menu (Colhedoras, Transbordos, Caminhões) abrindo dentro da Central COA os relatórios semanais que já existem, copiados para `consumo/<tipo>/` por `consumo/sincronizar.py`. Todo usuário com login vê.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).

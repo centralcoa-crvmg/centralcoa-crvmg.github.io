@@ -386,6 +386,8 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
   #uTable tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;padding:12px;border-bottom:1px solid var(--line)}
   #uTable td{display:block;padding:0!important;border:0!important;white-space:normal}#uTable td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;margin-bottom:4px;min-height:13px}
   #uTable td:first-child input,#uTable input[data-f="senha"],#uTable select{width:100%}#uTable td[colspan]{grid-column:1/-1}}#uTable td{padding:9px 6px}#uTable th{padding:9px 6px}
+#consFrame{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sombra,none)}
+#v-consumo .sec-head{align-items:center}
 </style>
 </head>
 <body>
@@ -411,6 +413,11 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     </div>
     <div class="navgrp"><div class="navlbl">Frota</div>
       <button data-v="monit" id="tabMonit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1.2"/></svg><span>Monit RPM</span></button>
+    </div>
+    <div class="navgrp"><div class="navlbl">Consumo</div>
+      <button data-v="consumo-colhedoras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Colhedoras</span></button>
+      <button data-v="consumo-transbordos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Transbordos</span></button>
+      <button data-v="consumo-caminhoes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Caminhões</span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Fadiga</div>
       <button data-v="ocorrencias" id="tabOc" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l5-3v10l-5-3z"/></svg><span>Ocorrências</span></button>
@@ -742,6 +749,11 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <h2 id="ocOvTit"></h2><div id="ocOvCorpo" class="ocbody"></div>
     <div class="actions"><button class="btn" type="button" id="ocOvFechar">Fechar</button></div>
   </div></div>
+
+  <section id="v-consumo" class="sec" hidden>
+    <div class="sec-head"><span class="note" id="consNota">Relatório semanal de consumo de combustível. Escolha a semana no topo do relatório.</span><a class="btn ghost small" id="consAbrir" target="_blank" rel="noopener" style="margin-left:auto">Abrir em tela cheia</a></div>
+    <iframe id="consFrame" title="Relatório de consumo" loading="lazy"></iframe>
+  </section>
 
   <section id="v-usuarios" class="sec" hidden>
     <div class="sec-head"><h2>Usuários</h2><span class="note">Crie o acesso com uma senha provisória. A pessoa troca a senha no primeiro login.</span></div>
@@ -2246,7 +2258,7 @@ $("#ocOvFechar").addEventListener("click",()=>{$("#ocOv").hidden=true;OC.atual=n
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFormOv").hidden)$("#ocFormOv").hidden=true;else if(!$("#ocOv").hidden){$("#ocOv").hidden=true;OC.atual=null;}});
 
 /* ===== layout (etapa 1): menu lateral, cabeçalho da página e menu do usuário ===== */
-const LY_PAG={painel:["Poeira","Painel de molhagem"],registrar:["Poeira","Registrar saída de frota"],historico:["Poeira","Histórico de molhagens"],
+const LY_PAG={"consumo-colhedoras":["Consumo","Consumo das colhedoras"],"consumo-transbordos":["Consumo","Consumo dos transbordos"],"consumo-caminhoes":["Consumo","Consumo dos caminhões"],painel:["Poeira","Painel de molhagem"],registrar:["Poeira","Registrar saída de frota"],historico:["Poeira","Histórico de molhagens"],
   monit:["Frota","Monit: RPM e motor ocioso"],ocorrencias:["Fadiga","Ocorrências de vídeo"],cadastros:["Configuração","Cadastros"],usuarios:["Configuração","Usuários"]};
 const LY_TIT=document.title;
 function lyPagina(v){const p=LY_PAG[v]||["",""];$("#pgGrupo").textContent=p[0];$("#pgTit").textContent=p[1];document.title=p[1]?p[1]+" · "+LY_TIT:LY_TIT;}
@@ -2266,12 +2278,17 @@ $("#navBtn").addEventListener("click",()=>{const ab=!document.body.classList.con
 $("#sideBg").addEventListener("click",lyNavFechar);
 $("#tabs").addEventListener("click",e=>{if(e.target.closest("button[data-v]")){lyNavFechar();window.scrollTo(0,0);}});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#uMenu").hidden)lyMenu(false);if(document.body.classList.contains("navaberta"))lyNavFechar();});
-function allowed(){const v=["painel","historico","monit"];if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
+/* ===== Consumo: relatórios semanais (colhedoras, transbordos, caminhões) dentro da Central COA ===== */
+const CONS_BASE=(location.pathname.includes("/teste/")?"../":"")+"consumo/";
+function consAbrir(t){const url=CONS_BASE+t+"/",f=$("#consFrame");$("#consAbrir").href=url;
+  if(f.dataset.tipo!==t){f.dataset.tipo=t;f.src=url;}}
+function allowed(){const v=["painel","historico","monit","consumo-colhedoras","consumo-transbordos","consumo-caminhoes"];if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
 function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";
   ["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias"].forEach(x=>$("#v-"+x).hidden=x!==v);
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));lyPagina(v);
   if(v!=="cadastros"&&editando){editando=null;renderCadastros();}if(v!=="cadastros"&&camEdit){camEdit=null;renderCamCadastros();}if(v!=="trelas"&&(trRes||socEdit)){trRes=null;socEdit=null;renderTrelas();}if(v!=="historico"&&editMol){editMol=null;renderHistorico();}
-  if(v==="usuarios")carregarUsuarios();if(v==="ocorrencias")ocCarregar();}
+  if(v==="usuarios")carregarUsuarios();if(v==="ocorrencias")ocCarregar();
+  $("#v-consumo").hidden=!v.startsWith("consumo-");if(v.startsWith("consumo-"))consAbrir(v.slice(8));}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;history.replaceState(null,"","#"+b.dataset.v);aba(b.dataset.v);});
 addEventListener("hashchange",()=>{if(perfil)aba(location.hash.slice(1));});
 
