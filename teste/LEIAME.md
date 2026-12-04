@@ -18,3 +18,4 @@
 - 03/12/2026: `07_monit_evolucao_dia.py` (quadro "Evolução do RPM no dia" no Monit: geral por intervalo, por frente ou as leituras de uma frota; só na tela, fora do relatório). Foi direto para o oficial, a pedido do usuário.
 - 03/12/2026: `08_monit_evolucao_hora_a_hora.py` (tabela por equipamento e frente, hora a hora: minutos acima do limite e RPM máximo de cada hora). Direto para o oficial, a pedido do usuário.
 - 03/12/2026: `09_monit_hora_a_hora_ligado.py` (na tabela hora a hora, minutos operando em cada hora, além de acima do limite e máximo). Direto para o oficial.
+- 04/12/2026: `10_monit_grafico_por_frente.py` (gráfico hora a hora por frente, com as frotas principais de cada frente). Direto para o oficial.
