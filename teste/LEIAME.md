@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `19_monit_texto_hora_a_hora.py` (04/12/2026): Monit RPM — o **texto** do relatório (WhatsApp) ganha o "hora a hora", no GERAL e em cada frente: uma linha por hora com motor ligado, com os minutos acima do limite de RPM e os minutos de motor ocioso (e o % do motor ligado na hora). Respeita os filtros do relatório; com mais de um dia, a linha leva o dia; com uma hora só, não aparece. A conta (`mnCalc`) passa a somar por dia e hora (`HD`). A imagem não muda.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
