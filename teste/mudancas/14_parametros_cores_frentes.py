@@ -1,5 +1,5 @@
 """Mudança (04/12/2026): Parâmetros — na imagem única do turno, cada célula "Frente N" tem uma cor
-(sempre a mesma para a mesma frente) e as linhas verticais que separam as frentes ficam mais grossas.
+(sempre a mesma para a mesma frente; cores neutras, sem vermelho nem laranja, a pedido do usuário) e as linhas verticais que separam as frentes ficam mais grossas.
 Na imagem de uma frente só, a célula "Frente" usa a mesma cor."""
 import sys
 p=sys.argv[1];s=open(p).read()
@@ -9,7 +9,7 @@ def R(a,b):
 # cores fixas por número da frente
 R('/* imagem única: todas as frentes do turno lado a lado */',
   '/* cor fixa de cada frente (célula "Frente N" das imagens) */\n'
-  'const PAR_COR_FRENTE={1:"#2e75b6",2:"#3d8b40",3:"#d9730d",4:"#7b3fa0",5:"#b03a48",6:"#00838f"};\n'
+  'const PAR_COR_FRENTE={1:"#35618f",2:"#2f7a6d",3:"#5b5a8f",4:"#7a6650",5:"#5f6b78",6:"#6b7a3f"};\n'
   'function parCorFrente(f){return PAR_COR_FRENTE[f]||"#595959";}\n'
   '/* imagem única: todas as frentes do turno lado a lado */')
 # imagem única: pinta cada célula do cabeçalho "Frente N" com a cor da frente, texto branco

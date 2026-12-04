@@ -2415,7 +2415,7 @@ function parDesenhar(cv,d,k){const W=600,H=456;k=k||2;cv.width=W*k;cv.height=H*k
 function parCirc(c,img,cx,cy,r){c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle="#2f5b9a";c.fill();c.lineWidth=3;c.strokeStyle="#d7e3f4";c.stroke();c.clip();
   if(img.complete&&img.naturalWidth){const w=r*2*.98,h=w*img.naturalHeight/img.naturalWidth;c.drawImage(img,cx-w/2,cy-h/2+4,w,h);}c.restore();}
 /* cor fixa de cada frente (célula "Frente N" das imagens) */
-const PAR_COR_FRENTE={1:"#2e75b6",2:"#3d8b40",3:"#d9730d",4:"#7b3fa0",5:"#b03a48",6:"#00838f"};
+const PAR_COR_FRENTE={1:"#35618f",2:"#2f7a6d",3:"#5b5a8f",4:"#7a6650",5:"#5f6b78",6:"#6b7a3f"};
 function parCorFrente(f){return PAR_COR_FRENTE[f]||"#595959";}
 /* imagem única: todas as frentes do turno lado a lado */
 function parDesenharTodas(cv,recs,k){const n=recs.length,lw=190,cw=Math.max(92,Math.min(130,560/n)),x0=150,W=x0+lw+cw*n+12,rh=29.4,H=8+28+rh*12+10;k=k||2;cv.width=W*k;cv.height=H*k;
