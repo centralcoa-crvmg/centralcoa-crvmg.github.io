@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `13_parametros.py` (04/12/2026): Frota › Parâmetros — preenche e exporta os Parâmetros Operacionais (substitui a planilha Parâmetros_Operacionais.xlsm). Formulário com o último registro da frente já preenchido, prévia da imagem igual ao quadro da planilha, salvar e baixar/copiar/compartilhar, histórico com filtro, editar, excluir e exportar CSV. Banco `molh_parametros` (`supabase/parametros.sql`), com os 1.525 registros da aba Base importados (oficial e teste). Liberação por usuário: caixa "Parâmetros" na coluna Relatórios. Na base de teste grava só em `ambiente=teste`.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
