@@ -378,8 +378,13 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 @media (max-width:600px){.tb .clock{display:none}.tb{gap:8px}.who{margin-left:auto}.pghead h1{font-size:22px}}
 @media (prefers-reduced-motion:reduce){body.app .side{transition:none!important}}
 /* tabela de usuários: com o menu lateral a área ficou mais estreita; campos com largura mínima e rolagem lateral */
-#uTable td:first-child{white-space:nowrap}#uTable td:first-child input{width:150px;min-width:0;vertical-align:middle}#uTable td{padding:9px 8px}#uTable input[data-f="senha"]{min-width:0!important;width:150px}
-#uTable select{width:128px;min-width:0;padding-right:4px}#uTable td{padding:9px 6px}#uTable th{padding:9px 6px}
+#uTable td:first-child{white-space:nowrap}#uTable td:first-child input{width:150px;min-width:0;vertical-align:middle}#uTable td{padding:9px 8px}#uTable input[data-f="senha"]{min-width:0!important;width:130px}#uTable .ucell{flex-wrap:wrap}
+#uTable select{width:120px;min-width:0;padding-right:4px}#uTable td:first-child input{width:140px}
+/* tela mais estreita: cada usuário vira um cartão */
+@media (max-width:1300px){#uTable thead{display:none}#uTable,#uTable tbody{display:block}
+  #uTable tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;padding:12px;border-bottom:1px solid var(--line)}
+  #uTable td{display:block;padding:0!important;border:0!important;white-space:normal}#uTable td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;margin-bottom:4px;min-height:13px}
+  #uTable td:first-child input,#uTable input[data-f="senha"],#uTable select{width:100%}#uTable td[colspan]{grid-column:1/-1}}#uTable td{padding:9px 6px}#uTable th{padding:9px 6px}
 </style>
 </head>
 <body>
@@ -1531,15 +1536,15 @@ function horEditor(u){const ds=u.acesso_dias||[0,1,2,3,4,5,6];
   </td></tr>`;}
 function renderUsuarios(){
   if(!canAdmin())return;
-  $("#uTable").innerHTML=`<thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Horário de acesso</th><th>Ocorrências</th><th>Nova senha provisória</th><th></th></tr></thead><tbody>`+
+  $("#uTable").innerHTML=`<thead><tr><th>Nome e usuário</th><th>Perfil</th><th>Situação</th><th>Horário de acesso</th><th>Ocorrências</th><th>Nova senha provisória</th><th></th></tr></thead><tbody>`+
     usuarios.map(u=>{const me=String(u.id)===String(perfil.id);
-      return `<tr class="${u.ativo?"":"off"}" data-uid="${u.id}"><td><input data-f="nome" maxlength="80" value="${esc(u.nome)}" aria-label="Nome" style="min-width:150px">${me?' <span class="tag">você</span>':""}</td><td class="mono">${esc(u.usuario)}</td>
-      <td><select data-f="papel" aria-label="Perfil" ${me?"disabled":""}>${Object.keys(PAPEL).map(k=>`<option value="${k}"${u.papel===k?" selected":""}>${PAPEL[k]}</option>`).join("")}</select></td>
-      <td><select data-f="ativo" aria-label="Situação" ${me?"disabled":""}><option value="1"${u.ativo?" selected":""}>Ativo</option><option value="0"${u.ativo?"":" selected"}>Desativado</option></select>${u.troca_senha&&u.ativo?'<span class="meta" style="display:block;font-size:12px;color:var(--muted)">aguardando 1º acesso</span>':""}</td>
-      <td>${u.papel==="admin"?'<span style="color:var(--muted)">Livre (administrador)</span>':`<span class="ucell"><span>${u.horario?esc(u.horario):'<span style="color:var(--muted)">Livre</span>'}</span><button class="btn ghost small" data-hor="${u.id}">${horEdit===u.id?"Fechar":"Definir"}</button></span>`}</td>
-      <td>${`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
-      <td><input data-f="senha" type="text" autocomplete="off" placeholder="deixe vazio para manter" style="min-width:170px"></td>
-      <td><span class="ucell"><button class="btn small" data-usave="${u.id}">Salvar</button>${me?"":`<button class="btn danger small" data-del="usu:${u.id}">Excluir</button>`}</span></td></tr>`+(horEdit===u.id&&u.papel!=="admin"?horEditor(u):"");}).join("")+"</tbody>";
+      return `<tr class="${u.ativo?"":"off"}" data-uid="${u.id}"><td data-l="Nome e usuário"><input data-f="nome" maxlength="80" value="${esc(u.nome)}" aria-label="Nome">${me?' <span class="tag">você</span>':""}<span class="mono" style="display:block;font-size:12px;color:var(--muted);margin-top:3px">${esc(u.usuario)}</span></td>
+      <td data-l="Perfil"><select data-f="papel" aria-label="Perfil" ${me?"disabled":""}>${Object.keys(PAPEL).map(k=>`<option value="${k}"${u.papel===k?" selected":""}>${PAPEL[k]}</option>`).join("")}</select></td>
+      <td data-l="Situação"><select data-f="ativo" aria-label="Situação" ${me?"disabled":""}><option value="1"${u.ativo?" selected":""}>Ativo</option><option value="0"${u.ativo?"":" selected"}>Desativado</option></select>${u.troca_senha&&u.ativo?'<span class="meta" style="display:block;font-size:12px;color:var(--muted)">aguardando 1º acesso</span>':""}</td>
+      <td data-l="Horário de acesso">${u.papel==="admin"?'<span style="color:var(--muted)">Livre (administrador)</span>':`<span class="ucell"><span>${u.horario?esc(u.horario):'<span style="color:var(--muted)">Livre</span>'}</span><button class="btn ghost small" data-hor="${u.id}">${horEdit===u.id?"Fechar":"Definir"}</button></span>`}</td>
+      <td data-l="Ocorrências">${`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
+      <td data-l="Nova senha provisória"><input data-f="senha" type="text" autocomplete="off" placeholder="(manter)" title="Deixe vazio para manter a senha atual"></td>
+      <td data-l=""><span class="ucell"><button class="btn small" data-usave="${u.id}">Salvar</button>${me?"":`<button class="btn danger small" data-del="usu:${u.id}">Excluir</button>`}</span></td></tr>`+(horEdit===u.id&&u.papel!=="admin"?horEditor(u):"");}).join("")+"</tbody>";
 }
 
 function renderAll(){renderSelects();renderPainel();renderHistorico();renderCadastros();}
