@@ -8,6 +8,7 @@
 
 ## Em avaliação
 - `15_monit_limite_parametros.py` (04/12/2026): Monit RPM cobra o limite dos **Parâmetros do turno** (frente, dia e turno de cada leitura; A 07–15h, B 15–23h, C 23–07h pelo dia em que começa; colhedora = RPM do motor da colhedora, trator = RPM do motor do trator e, basculando, RPM basculhando; turno sem parâmetro usa o último da frente; frente sem nenhum usa o padrão do tipo). Quadro "Limites de RPM dos Parâmetros" para conferir e editar à mão (editado fica amarelo, vale só na análise; botão para voltar tudo). Filtro "Limite de RPM": Dos Parâmetros do turno ou Fixo por tipo (o jeito antigo). Banco: `molh_par_limites` (`supabase/parametros_monit.sql`, já criada), lê só os RPMs do oficial; a base de teste também lê o oficial (só leitura).
+- `16_monit_hora_acima_ocioso.py` (04/12/2026): Monit RPM — quadro "Evolução por hora: acima do RPM e motor ocioso", aberto logo que o monit é importado (só na tela, não entra no relatório). Por frente (e o total), em cada hora do dia escolhido: minutos acima do limite de RPM (vermelho) e minutos de motor ocioso (amarelo), soma das frotas; opção em % do motor ligado; mesma escala nas frentes; pior hora de cada um. Ocioso igual ao resto do Monit (90 s descontados de cada parada). Usa os filtros de frente e tipo, o dia inteiro. Aplica com ou sem a 15.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
