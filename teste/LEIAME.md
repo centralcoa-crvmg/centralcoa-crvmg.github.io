@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `15_monit_limite_parametros.py` (04/12/2026): Monit RPM cobra o limite dos **Parâmetros do turno** (frente, dia e turno de cada leitura; A 07–15h, B 15–23h, C 23–07h pelo dia em que começa; colhedora = RPM do motor da colhedora, trator = RPM do motor do trator e, basculando, RPM basculhando; turno sem parâmetro usa o último da frente; frente sem nenhum usa o padrão do tipo). Quadro "Limites de RPM dos Parâmetros" para conferir e editar à mão (editado fica amarelo, vale só na análise; botão para voltar tudo). Filtro "Limite de RPM": Dos Parâmetros do turno ou Fixo por tipo (o jeito antigo). Banco: `molh_par_limites` (`supabase/parametros_monit.sql`, já criada), lê só os RPMs do oficial; a base de teste também lê o oficial (só leitura).
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
