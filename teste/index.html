@@ -289,7 +289,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
 .mnevo>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.mnevo[open]>summary::after{content:"▴"}
 .mnevo>summary .note{font-weight:400;color:var(--muted);font-size:13px}
 .mnevo-in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
-.mnhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnhr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mnhr-h b{font-size:15px}.mnhr-h span{font-size:13px;color:var(--muted)}.mnhr .filters{margin:0}.mnhr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}@media (max-width:560px){.mnhr-g{grid-template-columns:1fr}}.mnhr-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;background:var(--bg)}.mnhr-card svg{display:block;width:100%;height:auto}.mnhr-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:2px}.mnhr-ct>b{font-size:14px}.mnhr-ct span{color:var(--muted)}.mnhr-ct .ac{color:var(--late);font-weight:600}.mnhr-ct .oc{color:#c98a12;font-weight:600}[data-theme="dark"] .mnhr-ct .oc{color:#f0b64a}.mnhr-tot{border-color:color-mix(in srgb,var(--accent,#3d8ee8) 45%,var(--line))}
+.mnhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnhr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mnhr-h b{font-size:15px}.mnhr-h span{font-size:13px;color:var(--muted)}.mnhr .filters{margin:0}.mnhr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}@media (max-width:560px){.mnhr-g{grid-template-columns:1fr}}.mnhr-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;background:var(--bg)}.mnhr-card svg{display:block;width:100%;height:auto}.mnhr-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:2px}.mnhr-ct>b{font-size:14px}.mnhr-ct span{color:var(--muted)}.mnhr-ct .ac{color:#2f74c8;font-weight:600}.mnhr-ct .oc{color:#1f8a80;font-weight:600}[data-theme="dark"] .mnhr-ct .ac{color:#5aa2f0}[data-theme="dark"] .mnhr-ct .oc{color:#3cc0b3}.mnhr-tot{border-color:color-mix(in srgb,var(--accent,#3d8ee8) 45%,var(--line))}
 .mnlp table{border-collapse:collapse;width:auto}.mnlp th,.mnlp td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}.mnlp th{font-size:12px;color:var(--muted);font-weight:600}.mnlp td input{width:86px;padding:4px 6px;text-align:right}.mnlp td input.mudou{background:color-mix(in srgb,#f1c232 30%,var(--bg));border-color:#d6a400}.mnlp .org{color:var(--muted);font-size:12px}.mnlp tr.novo td{border-top:2px solid var(--line)}.mnlp .tu{font-weight:600}.mnlp .vz{color:var(--muted)}
 .mnevo-g{padding:8px 6px;color:var(--fg)}.mnevo-g svg{display:block;width:100%;height:auto}
 .mnevo-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.mnevo-leg:empty{display:none}
@@ -1915,7 +1915,7 @@ function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia
 ["#mnEvoDia","#mnEvoVer","#mnEvoInt","#mnEvoMed","#mnEvoFrota"].forEach(id=>$(id).addEventListener("change",mnEvoRender));
 $("#mnEvo").addEventListener("toggle",()=>{if($("#mnEvo").open)mnEvoRender();});
 /* evolução por hora, por frente: minutos acima do limite de RPM e minutos de motor ocioso (só na tela) */
-const MN_HR_OC="#e0a030";
+const MN_HR_AC="#3d8ee8",MN_HR_OC="#26a69a";/* cores neutras: acima do RPM azul, ocioso verde-petróleo (sem vermelho e amarelo, a pedido do usuário) */
 function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const sel=$("#mnHrDia"),v=sel.value,de=+$("#mnDe").value,ate=+$("#mnAte").value;
   const ds=[...new Map(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
   sel.innerHTML=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");if(ds.some(([k])=>String(k)===v))sel.value=v;else if(ds.length)sel.value=String(ds[ds.length-1][0]);
@@ -1928,16 +1928,20 @@ function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const
   const val=(B,k)=>!B||!B.lig?0:pct?B[k]/B.lig*100:B[k]/60;
   const teto=m=>{if(pct)return m>50?100:m>25?50:25;const P=[10,20,30,60,90,120,180,240,300,360,480,600,900,1200,1800];return P.find(x=>x>=m*1.05)||Math.ceil(m/600)*600;};
   const fmtV=x=>pct?Math.round(x)+"%":String(Math.round(x));
-  const graf=(Bs,ymax,rot)=>{const W=560,H=190,pl=36,pr=6,pt=16,pb=20,PW=W-pl-pr,PH=H-pt-pb,gw=PW/HS.length,bw=Math.max(2,Math.min(15,gw*.36)),Y=x=>pt+PH-Math.min(x,ymax)/ymax*PH;let o="";
-    for(const t of [0,ymax/2,ymax])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" style="stroke:var(--line)"/><text x="${pl-4}" y="${(Y(t)+3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".65">${fmtV(t)}</text>`;
-    HS.forEach((h,i)=>{const x=pl+i*gw,c=x+gw/2,B=Bs[h];o+=`<text x="${c.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".65">${hh(h)}</text>`;
-      if(!B||!B.lig)return;const a=val(B,"exc"),z=val(B,"oc"),ya=Y(a),yz=Y(z),xa=c-bw-1,xz=c+1,num=gw>=30;
-      const tt=`${rot} · ${hh(h)}h · ${B.eqs.size} frota${B.eqs.size>1?"s":""} · operando ${Math.round(B.lig/60)} min · acima do limite ${Math.round(B.exc/60)} min (${mnPct(B.exc/B.lig)}) · motor ocioso ${Math.round(B.oc/60)} min (${mnPct(B.oc/B.lig)})`;
-      o+=`<g><title>${tt}</title><rect x="${(c-gw/2+1).toFixed(1)}" y="${pt}" width="${Math.max(1,gw-2).toFixed(1)}" height="${PH}" fill="transparent"/>`+
-        (a>0?`<rect x="${xa.toFixed(1)}" y="${ya.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,pt+PH-ya).toFixed(1)}" rx="2" style="fill:var(--late)"/>`:"")+
-        (z>0?`<rect x="${xz.toFixed(1)}" y="${yz.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,pt+PH-yz).toFixed(1)}" rx="2" style="fill:${MN_HR_OC}"/>`:"")+
-        (num&&Math.round(a)>0?`<text x="${(xa+bw/2).toFixed(1)}" y="${(ya-3).toFixed(1)}" text-anchor="middle" font-size="8.5" style="fill:var(--late)">${fmtV(a)}</text>`:"")+
-        (num&&Math.round(z)>0?`<text x="${(xz+bw/2).toFixed(1)}" y="${(yz-3).toFixed(1)}" text-anchor="middle" font-size="8.5" style="fill:${MN_HR_OC}">${fmtV(z)}</text>`:"")+`</g>`;});
+  const graf=(Bs,ymax,rot)=>{const W=560,H=200,pl=36,pr=10,pt=18,pb=20,PW=W-pl-pr,PH=H-pt-pb,gw=PW/HS.length,Y=x=>pt+PH-Math.min(x,ymax)/ymax*PH;let o="";
+    for(const t of [0,ymax/4,ymax/2,ymax*3/4,ymax])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" style="stroke:var(--line)" ${t%(ymax/2)?'stroke-dasharray="2 4"':""}/>`+(t%(ymax/2)?"":`<text x="${pl-4}" y="${(Y(t)+3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".65">${fmtV(t)}</text>`);
+    const P=[];HS.forEach((h,i)=>{const c=pl+i*gw+gw/2,B=Bs[h];o+=`<text x="${c.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".65">${hh(h)}</text>`;
+      P.push(B&&B.lig?{h,c,B,a:val(B,"exc"),z:val(B,"oc")}:null);});
+    /* linha quebra nas horas sem motor ligado */
+    const linha=(k,cor)=>{let r="",cur=[];const fecha=()=>{if(cur.length>1)r+=`<polyline points="${cur.join(" ")}" fill="none" style="stroke:${cor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;cur=[];};
+      for(const q of P){if(!q){fecha();continue;}cur.push(`${q.c.toFixed(1)},${Y(q[k]).toFixed(1)}`);}fecha();return r;};
+    o+=linha("z",MN_HR_OC)+linha("a",MN_HR_AC);
+    const num=gw>=26;for(const q of P){if(!q)continue;const ya=Y(q.a),yz=Y(q.z),perto=Math.round(q.a)>0&&Math.round(q.z)>0&&Math.abs(ya-yz)<11,aCima=ya<=yz;
+      const tt=`${rot} · ${hh(q.h)}h · ${q.B.eqs.size} frota${q.B.eqs.size>1?"s":""} · operando ${Math.round(q.B.lig/60)} min · acima do limite ${Math.round(q.B.exc/60)} min (${mnPct(q.B.exc/q.B.lig)}) · motor ocioso ${Math.round(q.B.oc/60)} min (${mnPct(q.B.oc/q.B.lig)})`;
+      const rot2=(v,y,cor,emBaixo)=>num&&Math.round(v)>0?`<text x="${q.c.toFixed(1)}" y="${(emBaixo?Math.min(pt+PH-2,y+12):y-5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" style="fill:${cor}">${fmtV(v)}</text>`:"";
+      o+=`<g><title>${tt}</title><rect x="${(q.c-gw/2).toFixed(1)}" y="${pt}" width="${gw.toFixed(1)}" height="${PH}" fill="transparent"/>`+
+        `<circle cx="${q.c.toFixed(1)}" cy="${yz.toFixed(1)}" r="3" style="fill:${MN_HR_OC}"/><circle cx="${q.c.toFixed(1)}" cy="${ya.toFixed(1)}" r="3" style="fill:${MN_HR_AC}"/>`+
+        rot2(q.a,ya,MN_HR_AC,perto&&!aCima)+rot2(q.z,yz,MN_HR_OC,perto&&aCima)+`</g>`;}
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rot}: ${pct?"% do motor ligado":"minutos"} acima do limite e de motor ocioso por hora">${o}</svg>`;};
   const soma=Bs=>HS.reduce((t,h)=>{const B=Bs[h];if(B){t.lig+=B.lig;t.exc+=B.exc;t.oc+=B.oc;}return t;},{lig:0,exc:0,oc:0});
   const pior=(Bs,k)=>{let m=null;for(const h of HS){const B=Bs[h];if(B&&B.lig&&B[k]>0&&(!m||val(B,k)>val(m.B,k)))m={h,B};}return m?`${hh(m.h)}h (${pct?mnPct(m.B[k]/m.B.lig):Math.round(m.B[k]/60)+" min"})`:"—";};
@@ -1947,7 +1951,7 @@ function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const
   let mxT=0;for(const h of HS)mxT=Math.max(mxT,val(C.G[h],"exc"),val(C.G[h],"oc"));
   g.innerHTML=(frs.length>1?`<div class="mnhr-card mnhr-tot">${cab("Todas as frentes",C.G)}${graf(C.G,teto(mxT||1),"Todas as frentes")}</div>`:"")+
     frs.map(f=>`<div class="mnhr-card">${cab(f,C.FR.get(f))}${graf(C.FR.get(f),yF,esc(f))}</div>`).join("");
-  $("#mnHrLeg").innerHTML=`<span><i style="background:var(--late)"></i>${pct?"% do motor ligado":"minutos"} acima do limite de RPM</span><span><i style="background:${MN_HR_OC}"></i>${pct?"% do motor ligado":"minutos"} de motor ocioso</span>`;
+  $("#mnHrLeg").innerHTML=`<span><i style="background:${MN_HR_AC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} acima do limite de RPM</span><span><i style="background:${MN_HR_OC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} de motor ocioso</span>`;
   const T=soma(C.G);$("#mnHrNota").textContent=`No dia ${$("#mnHrDia").selectedOptions[0]?.textContent||""}: acima do limite ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)}) · motor ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)}) · ${pct?"% de cada hora sobre o motor ligado naquela hora":"soma dos minutos de todas as frotas da frente em cada hora"} · as frentes usam a mesma escala para comparar · usa os filtros de frente e tipo de cima, o dia inteiro (sem o filtro de horário) · ocioso = parada com motor ligado, 90 s descontados de cada parada · passe o mouse na hora para ver os detalhes.`;}
 ["#mnHrDia","#mnHrMed"].forEach(id=>$(id).addEventListener("change",mnHrRender));
 /* gráfico por frente: frotas principais, hora a hora (operando, acima do limite e RPM máximo) */
