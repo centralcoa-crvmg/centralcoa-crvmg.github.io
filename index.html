@@ -135,7 +135,7 @@ textarea{min-height:64px;resize:vertical}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .msg{font-size:14px;color:var(--water);font-weight:500}
 .msg.err{color:var(--late)}
-.mnup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mnup label.btn{cursor:pointer}.mnarq{color:var(--muted);font-size:13.5px}
+.mnup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mnup label.btn{cursor:pointer}.mnarq{color:var(--muted);font-size:13.5px}.mnsalvo{flex-basis:100%;font-size:12.5px;color:var(--muted)}.mnsalvo:empty{display:none}.mnsalvo.ok{color:var(--ok)}.mnsalvo.erro{color:var(--late)}
 .mnf input[type=number]{width:130px}.mnf input[type=search]{min-width:200px}.mnlims{display:contents}.mnf input[type=time]{width:120px}.mnturnos{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-end}.mnturnos .btn[aria-pressed=true]{background:var(--ink,#0b2a4a);color:#fff}
 .mnt{font-size:13px}.mnt td,.mnt th{white-space:nowrap;padding:7px 8px}.mnt th{white-space:normal;line-height:1.2;vertical-align:bottom}.mnt td.num,.mnt th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mnt tr.cl{cursor:pointer}.mnt tr.cl:hover td{background:var(--surface-2)}
@@ -288,6 +288,8 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
 .mnevo>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.mnevo[open]>summary::after{content:"▴"}
 .mnevo>summary .note{font-weight:400;color:var(--muted);font-size:13px}
 .mnevo-in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.mnhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnhr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mnhr-h b{font-size:15px}.mnhr-h span{font-size:13px;color:var(--muted)}.mnhr .filters{margin:0}.mnhr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}@media (max-width:560px){.mnhr-g{grid-template-columns:1fr}}.mnhr-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;background:var(--bg)}.mnhr-card svg{display:block;width:100%;height:auto}.mnhr-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:2px}.mnhr-ct>b{font-size:14px}.mnhr-ct span{color:var(--muted)}.mnhr-ct .ac{color:#2f74c8;font-weight:600}.mnhr-ct .oc{color:#1f8a80;font-weight:600}[data-theme="dark"] .mnhr-ct .ac{color:#5aa2f0}[data-theme="dark"] .mnhr-ct .oc{color:#3cc0b3}.mnhr-tot{border-color:color-mix(in srgb,var(--accent,#3d8ee8) 45%,var(--line))}
+.mnlp table{border-collapse:collapse;width:auto}.mnlp th,.mnlp td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}.mnlp th{font-size:12px;color:var(--muted);font-weight:600}.mnlp td input{width:86px;padding:4px 6px;text-align:right}.mnlp td input.mudou{background:color-mix(in srgb,#f1c232 30%,var(--bg));border-color:#d6a400}.mnlp .org{color:var(--muted);font-size:12px}.mnlp tr.novo td{border-top:2px solid var(--line)}.mnlp .tu{font-weight:600}.mnlp .vz{color:var(--muted)}
 .mnevo-g{padding:8px 6px;color:var(--fg)}.mnevo-g svg{display:block;width:100%;height:auto}
 .mnevo-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.mnevo-leg:empty{display:none}
 .mnevo-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -678,12 +680,14 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 
   <!-- USUÁRIOS -->
   <section id="v-monit" class="sec" hidden>
-    <div class="sec-head"><h2>Monit: RPM e motor ocioso</h2><span class="note" id="mnNota">Importe a exportação do monit (.csv, .zip ou .xlsx) de colhedoras, tratores (transbordo) ou caminhões. O arquivo é lido só neste navegador; nada é gravado no sistema.</span></div>
+    <div class="sec-head"><h2>Monit: RPM e motor ocioso</h2><span class="note" id="mnNota">Importe a exportação do monit (.csv, .zip ou .xlsx) de colhedoras, tratores (transbordo) ou caminhões. O último monit importado fica salvo no sistema para todos e continua na tela até a próxima importação.</span></div>
     <div class="mnup">
       <label class="btn" for="mnFile">Importar arquivo do monit</label><input type="file" id="mnFile" accept=".csv,.zip,.xlsx,.xls,text/csv" multiple hidden>
       <span class="mnarq" id="mnArq">Nenhum arquivo carregado.</span>
+      <span class="mnsalvo" id="mnSalvo"></span>
     </div>
     <div class="filters mnf" id="mnFiltros" hidden>
+      <label>Limite de RPM<select id="mnLimModo"><option value="par">Dos Parâmetros do turno</option><option value="fixo">Fixo por tipo</option></select></label>
       <span id="mnLims" class="mnlims"></span>
       <label>Destacar acima de (% do tempo)<input type="number" id="mnTol" min="0" max="100" step="1" placeholder="média geral"></label>
       <label>Limite de motor ocioso (%)<input type="number" id="mnOc" min="0" max="100" step="1" value="10"></label>
@@ -697,11 +701,30 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
       <span class="mnturnos" role="group" aria-label="Atalhos de turno"><button type="button" class="btn small ghost" data-mnt="00:00|23:59">Dia todo</button><button type="button" class="btn small ghost" data-mnt="07:00|15:00">Turno A</button><button type="button" class="btn small ghost" data-mnt="15:00|23:00">Turno B</button><button type="button" class="btn small ghost" data-mnt="23:00|07:00">Turno C</button></span>
       <label>Buscar<input type="search" id="mnBusca" placeholder="Colhedora ou operador"></label>
     </div>
+    <details class="mnevo mnlp" id="mnLimPar" hidden>
+      <summary>Limites de RPM dos Parâmetros <span class="note" id="mnLimParNota"></span></summary>
+      <div class="mnevo-in">
+        <p class="note" style="margin:0;color:var(--muted);font-size:13px">Cada leitura é cobrada pelo RPM dos Parâmetros da frente no turno dela (A 07–15h, B 15–23h, C 23–07h, o C pelo dia em que começa). Turno sem parâmetro usa o último registrado da frente. Trator basculando usa o "RPM basculhando". Para mudar um valor só nesta análise, digite e tecle Enter: fica amarelo.</p>
+        <div class="tablebox"><table id="mnLimTab"></table></div>
+        <div class="actions" style="margin:0"><button type="button" class="btn small ghost" id="mnLimVoltar" hidden>Voltar tudo aos Parâmetros</button></div>
+      </div>
+    </details>
     <div class="kpis" id="mnKpis" hidden></div>
     <div id="mnRes" hidden>
       <div class="actions" style="margin:2px 0 10px"><button class="btn" type="button" id="mnBtnImg">Gerar imagem (WhatsApp)</button><button class="btn ghost" type="button" id="mnBtnTxt">Gerar texto (WhatsApp)</button>
         <label style="flex:0 1 auto;flex-direction:row;align-items:center;gap:6px">Relatório: excesso de RPM acima de<input type="number" id="mnRelExc" min="1" max="100" step="1" value="20" style="width:70px;padding:6px 8px">% do tempo</label></div>
       <div class="actions" id="mnRelFrentes" style="margin:-4px 0 12px;gap:14px"></div>
+      <section class="mnhr" id="mnHr">
+        <div class="mnhr-h"><b>Evolução por hora: acima do RPM e motor ocioso</b><span>por frente ou por tipo de frota · só na tela, não entra no relatório</span></div>
+        <div class="filters mnf">
+          <label>Dia<select id="mnHrDia"></select></label>
+          <label>Agrupar<select id="mnHrAg"><option value="frente">Por frente</option><option value="tipo">Por tipo de frota</option><option value="frtipo">Por frente e tipo de frota</option></select></label>
+          <label>Medida<select id="mnHrMed"><option value="min">Minutos na hora (soma das frotas)</option><option value="pct">% do motor ligado</option></select></label>
+        </div>
+        <div class="mnevo-leg" id="mnHrLeg"></div>
+        <div class="mnhr-g" id="mnHrGraf"></div>
+        <p class="note" id="mnHrNota" style="margin:0;font-size:13px;color:var(--muted)"></p>
+      </section>
       <details class="mnevo" id="mnEvo">
         <summary>Evolução do RPM no dia <span class="note">gráfico por intervalo, por frente ou de uma frota · só para ver, não entra no relatório</span></summary>
         <div class="mnevo-in">
@@ -1645,6 +1668,92 @@ const MN_LIM_PADRAO={COLHEDORA:2000,TRANSBORDO:1650};
 const mnTipoTxt=t=>/colhedora/i.test(t)?"Colhedora":/transbordo|trator/i.test(t)?"Trator":/caminh/i.test(t)?mnCap(t):mnCap(t);
 const mnLimTxt=t=>/colhedora/i.test(t)?"Colhedoras":/transbordo|trator/i.test(t)?"Tratores (transbordo)":/caminh/i.test(t)?mnCap(t):mnCap(t);
 function mnLims(){const o={};document.querySelectorAll("[data-mnlim]").forEach(i=>{o[i.dataset.mnlim]=+i.value||2000;});return o;}
+/* limite de RPM pelos Parâmetros do turno (frente, dia e turno de cada leitura), com edição à mão */
+MN.par={lista:[],porF:new Map(),memo:new Map(),ok:false,erro:null};MN.limEdit={};MN.limSujo=true;
+const mnLimModo=()=>($("#mnLimModo")&&$("#mnLimModo").value)||"par";
+const mnFrN=g=>{const m=String(g||"").match(/frente\s*0*(\d+)/i);return m?+m[1]:null;};
+/* chave do turno: dia (AAAAMMDD) × 10 + turno (A=0, B=1, C=2); o C (23–07h) vale pelo dia em que começa */
+function mnTurnoK(t){const d=new Date(t),h=d.getHours(),tu=h>=7&&h<15?0:h>=15&&h<23?1:2,dd=h<7?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return mnDiaKey(dd.getTime())*10+tu;}
+const mnTkTxt=k=>{const s=String(Math.floor(k/10));return s.slice(6,8)+"/"+s.slice(4,6)+" "+"ABC"[k%10];};
+const mnLimCampo=r=>/colhedora/i.test(r.tipo)?"rpm_colhedora":/transbordo|trator/i.test(r.tipo)?(r.est==="BASCULANDO"?"rpm_basculhando":"rpm_trator"):null;
+function mnParVig(n,tk,c){const mk=n+"|"+tk+"|"+c;if(MN.par.memo.has(mk))return MN.par.memo.get(mk);const L=MN.par.porF.get(n)||[];let r=null;
+  for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k<=tk&&x[c]!=null){r={v:+x[c],k:x.k};break;}}MN.par.memo.set(mk,r);return r;}
+function mnLimInfo(n,tk,c,pad){const key=n+"|"+tk+"|"+c,p=n?mnParVig(n,tk,c):null,auto=p?p.v:pad,ed=MN.limEdit[key];
+  return {key,v:ed!=null?ed:auto,auto,ed:ed!=null,orig:p?(p.k===tk?"Parâmetros do turno":"último: "+mnTkTxt(p.k)):"padrão (sem parâmetro)"};}
+function mnAplicaLims(){if(!MN.limSujo)return;MN.limSujo=false;const LIMS=mnLims(),par=mnLimModo()==="par",memo=new Map();
+  for(const r of MN.rows){const pad=LIMS[r.tipo]||2000,c=par?mnLimCampo(r):null,n=c&&mnEhFrente(r.g)?mnFrN(r.g):null;r.limB=c==="rpm_basculhando";
+    if(!n){r.lim=pad;continue;}if(r.tk==null)r.tk=mnTurnoK(r.t);const k=n+"|"+r.tk+"|"+c+"|"+pad;let v=memo.get(k);
+    if(v===undefined){v=mnLimInfo(n,r.tk,c,pad).v;memo.set(k,v);}r.lim=v;}}
+const mnLimRot=set=>{const v=[...(set||[])].sort((a,b)=>a-b);return !v.length?"—":v.length===1?mnNum(v[0]):mnNum(v[0])+"–"+mnNum(v[v.length-1]);};
+const mnLimDe=e=>e.lim!=null?"de "+mnNum(e.lim)+" RPM":"do limite ("+(e.limR||"—")+" RPM)";
+async function mnParCarregar(){if(!MN.rows.length)return;let t0=Infinity,t1=-Infinity;for(const r of MN.rows){if(r.t<t0)t0=r.t;if(r.t>t1)t1=r.t;}
+  const iso=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+  const de=iso(t0-864e5),ate=iso(t1);if(MN.par.de===de&&MN.par.ate===ate&&(MN.par.ok||MN.par.busca))return;
+  MN.par={lista:[],porF:new Map(),memo:new Map(),ok:false,erro:null,busca:true,de,ate};mnLimTab();
+  try{const L=await rpc("molh_par_limites",{p_token:token,p_de:de,p_ate:ate})||[];if(MN.par.de!==de||MN.par.ate!==ate)return;
+    for(const x of L){x.k=+String(x.data).replace(/-/g,"")*10+"ABC".indexOf(x.turno);(MN.par.porF.get(x.frente)||MN.par.porF.set(x.frente,[]).get(x.frente)).push(x);}
+    for(const a of MN.par.porF.values())a.sort((p,q)=>p.k-q.k||p.id-q.id);MN.par.lista=L;MN.par.memo=new Map();MN.par.ok=true;}
+  catch(err){if(MN.par.de!==de||MN.par.ate!==ate)return;MN.par.erro=msgErr?msgErr(err):String(err.message||err);}
+  MN.par.busca=false;MN.limSujo=true;mnLimTab();mnRender();}
+/* quadro frente × turno com o limite usado e de onde veio */
+function mnLimTab(){const box=$("#mnLimPar");if(!box)return;box.hidden=mnLimModo()!=="par"||!MN.rows.length;if(box.hidden)return;
+  const LIMS=mnLims(),G=new Map(),pad={};let temC=false,temT=false;
+  for(const r of MN.rows){if(!mnEhFrente(r.g))continue;const n=mnFrN(r.g);if(!n)continue;const col=/colhedora/i.test(r.tipo),tra=/transbordo|trator/i.test(r.tipo);if(!col&&!tra)continue;
+    if(r.tk==null)r.tk=mnTurnoK(r.t);const k=r.tk*100+n;let x=G.get(k);if(!x){x={tk:r.tk,n,c:false,t:false};G.set(k,x);}
+    if(col){x.c=true;temC=true;pad.rpm_colhedora=LIMS[r.tipo]||2000;}else{x.t=true;temT=true;pad.rpm_trator=pad.rpm_basculhando=LIMS[r.tipo]||1650;}}
+  const campos=[...(temC?[["rpm_colhedora","Colhedora","c"]]:[]),...(temT?[["rpm_trator","Trator","t"],["rpm_basculhando","Trator basculando","t"]]:[])];
+  const linhas=[...G.values()].sort((a,b)=>a.tk-b.tk||a.n-b.n);let ant=null,ed=0;
+  const corpo=linhas.map(x=>{const novo=x.tk!==ant;ant=x.tk;let orig="";
+    const cels=campos.map(([c,,q])=>{if(!x[q])return `<td class="vz">—</td>`;const I=mnLimInfo(x.n,x.tk,c,pad[c]);if(I.ed)ed++;if(!orig)orig=I.orig;
+      return `<td><input type="number" min="300" max="4000" step="50" inputmode="numeric" data-mnlk="${I.key}" data-auto="${I.auto}" value="${I.v}" class="${I.ed?"mudou":""}" title="${esc(I.ed?"Editado (Parâmetros: "+mnNum(I.auto)+")":I.orig)}"></td>`;}).join("");
+    return `<tr class="${novo&&ant!==null?"novo":""}"><td class="tu">${novo?mnTkTxt(x.tk).replace(" "," · Turno "):""}</td><td>Frente ${x.n}</td>${cels}<td class="org">${esc(orig)}</td></tr>`;}).join("");
+  $("#mnLimTab").innerHTML=`<thead><tr><th>Dia · turno</th><th>Frente</th>${campos.map(([,t])=>`<th>${t}</th>`).join("")}<th>De onde veio</th></tr></thead><tbody>${corpo||`<tr><td colspan="9" class="vz">Nenhuma colhedora ou trator de frente no arquivo.</td></tr>`}</tbody>`;
+  const turnos=new Set(linhas.map(x=>x.tk)).size;
+  $("#mnLimParNota").textContent=MN.par.busca?"buscando os Parâmetros…":MN.par.erro?"não deu para buscar os Parâmetros ("+MN.par.erro+"); usando o padrão":`${turnos} turno${turnos>1?"s":""} · ${new Set(linhas.map(x=>x.n)).size} frente${new Set(linhas.map(x=>x.n)).size>1?"s":""}${ed?` · ${ed} editado${ed>1?"s":""}`:""} · toque para ver ou editar`;
+  $("#mnLimVoltar").hidden=!ed;}
+/* ===== monit salvo para todos: fica na tela até a próxima importação ===== */
+const MN_PARTE=1000000;
+const mnB64=u8=>{let t="";for(let i=0;i<u8.length;i+=32768)t+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(t);};
+const mnDeB64=b=>{const t=atob(b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
+async function mnGz(txt){if(typeof CompressionStream==="undefined")return {z:0,b:mnB64(new TextEncoder().encode(txt))};
+  return {z:1,b:mnB64(new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()))};}
+async function mnDesGz(b,z){const u=mnDeB64(b);if(!z)return new TextDecoder().decode(u);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();}
+/* leituras em colunas, com dicionário para os textos e o horário em segundos (diferença da leitura anterior) */
+function mnEmpacotar(rows){const R=[...rows].sort((a,b)=>a.eq<b.eq?-1:a.eq>b.eq?1:a.t-b.t),D={eq:[],est:[],oper:[],g:[],tipo:[],motivo:[]},M={};for(const k in D)M[k]=new Map();
+  const id=(k,v)=>{let i=M[k].get(v);if(i===undefined){i=D[k].length;D[k].push(v);M[k].set(v,i);}return i;};
+  const C={t:[],lig:[],rpm:[],eq:[],est:[],oper:[],g:[],tipo:[],motivo:[]};let ts=0;
+  for(const r of R){const x=Math.round(r.t/1000);C.t.push(x-ts);ts=x;C.lig.push(r.lig?1:0);C.rpm.push(Math.round((+r.rpm||0)*10)/10);for(const k in D)C[k].push(id(k,r[k]));}
+  return JSON.stringify({v:1,D,C});}
+function mnDesempacotar(txt){const {D,C}=JSON.parse(txt),n=C.t.length,out=new Array(n);let ts=0;
+  for(let i=0;i<n;i++){ts+=C.t[i];out[i]={eq:D.eq[C.eq[i]],t:ts*1000,est:D.est[C.est[i]],lig:!!C.lig[i],rpm:C.rpm[i],oper:D.oper[C.oper[i]],g:D.g[C.g[i]],tipo:D.tipo[C.tipo[i]],motivo:D.motivo[C.motivo[i]]};}
+  return out;}
+const mnQuando=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",","");};
+function mnSalvoTxt(){const el=$("#mnSalvo"),I=MN.salvoInfo;if(!el)return;el.className="mnsalvo ok";
+  el.textContent=I?`Salvo para todos · importado por ${I.nome||"—"} em ${mnQuando(I.em)} · fica na tela até a próxima importação`:"";}
+function mnArqTxt(){let t0=Infinity,t1=-Infinity;for(const r of MN.rows){if(r.t<t0)t0=r.t;if(r.t>t1)t1=r.t;}
+  $("#mnArq").innerHTML=`<b>${esc(MN.arqs.join(", "))}</b> · ${mnNum(MN.rows.length)} leituras · ${new Set(MN.rows.map(r=>r.eq)).size} equipamentos · ${mnDia(t0)} a ${mnDia(t1)}`;return [t0,t1];}
+async function mnSalvarTodos(){const el=$("#mnSalvo"),imp=MN.impId;el.className="mnsalvo";MN.versao=null;MN.salvoInfo=null;
+  try{el.textContent="Salvando no sistema para todos…";const [t0,t1]=mnArqTxt();
+    const {z,b}=await mnGz(mnEmpacotar(MN.rows)),P=[];for(let i=0;i<b.length;i+=MN_PARTE)P.push(b.slice(i,i+MN_PARTE));
+    if(P.length>100)throw new Error("arquivo grande demais para salvar");
+    const versao=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+    for(let i=0;i<P.length;i++){if(MN.impId!==imp)return;if(P.length>1)el.textContent=`Salvando no sistema para todos… ${Math.round(i/P.length*100)}%`;
+      await rpc("molh_monit_parte_salvar",{p_token:token,p_ambiente:OC_AMBIENTE,p_versao:versao,p_parte:i,p_dados:P[i]});}
+    if(MN.impId!==imp)return;
+    const r=await rpc("molh_monit_publicar",{p_token:token,p_ambiente:OC_AMBIENTE,p_versao:versao,p_partes:P.length,p_meta:{arqs:MN.arqs,leituras:MN.rows.length,t0,t1,z}});
+    if(MN.impId!==imp)return;MN.versao=versao;MN.salvoInfo={nome:(r&&r.importado_por_nome)||(perfil&&perfil.nome),em:(r&&r.importado_em)||new Date().toISOString()};mnSalvoTxt();}
+  catch(err){if(MN.impId!==imp)return;el.className="mnsalvo erro";el.textContent=`Não deu para salvar no sistema (${msgErr?msgErr(err):err.message}). O monit está aberto só neste navegador; importe de novo para tentar outra vez.`;}}
+/* ao abrir a aba: traz o último monit salvo, se for diferente do que está na tela */
+async function mnRestaurar(){if(!token||MN.restaurando)return;MN.restaurando=true;const imp=MN.impId,el=$("#mnSalvo");
+  try{const a=await rpc("molh_monit_atual",{p_token:token,p_ambiente:OC_AMBIENTE});if(!a||a.versao===MN.versao||MN.impId!==imp)return;
+    if(MN.rows.length&&!MN.versao&&el.textContent.startsWith("Salvando"))return;
+    el.className="mnsalvo";el.textContent=`Carregando o último monit importado (${a.importado_por_nome||"—"}, ${mnQuando(a.importado_em)})…`;
+    let b="";for(let i=0;i<a.partes;i++){b+=await rpc("molh_monit_parte",{p_token:token,p_ambiente:OC_AMBIENTE,p_versao:a.versao,p_parte:i});if(MN.impId!==imp)return;}
+    const rows=mnDesempacotar(await mnDesGz(b,a.meta&&a.meta.z));if(MN.impId!==imp)return;
+    MN.rows=rows;MN.arqs=(a.meta&&a.meta.arqs)||["monit salvo"];MN.versao=a.versao;MN.salvoInfo={nome:a.importado_por_nome,em:a.importado_em};
+    mnOpcoes();mnArqTxt();$("#mnFiltros").hidden=false;mnRender();mnSalvoTxt();}
+  catch(err){if(MN.impId===imp){el.className="mnsalvo erro";el.textContent=`Não deu para carregar o último monit salvo (${msgErr?msgErr(err):err.message}).`;}}
+  finally{MN.restaurando=false;}}
 function mnSalvaLims(){try{const o=JSON.parse(localStorage.getItem("molh_monit_lims")||"{}");Object.assign(o,mnLims());localStorage.setItem("molh_monit_lims",JSON.stringify(o));}catch(e){}}
 const mnHM=s=>{s=Math.round(s/60);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 const mnPct=v=>v==null||!isFinite(v)?"—":(v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
@@ -1686,11 +1795,11 @@ function mnOpcoes(){const R=MN.rows.filter(r=>mnEhFrente(r.g));const gs=[...new 
   $("#mnFrente").innerHTML=`<option value="">Todas</option>`+gs.map(g=>`<option>${esc(g)}</option>`).join("");
   $("#mnTipo").innerHTML=(ts.length>1?`<option value="">Todos</option>`:"")+ts.map(t=>`<option>${esc(t)}</option>`).join("");
   let salvo={};try{salvo=JSON.parse(localStorage.getItem("molh_monit_lims")||"{}");}catch(e){}
-  $("#mnLims").innerHTML=ts.map(t=>`<label>Limite de RPM · ${esc(mnLimTxt(t))}<input type="number" min="500" max="4000" step="50" data-mnlim="${esc(t)}" value="${salvo[t]||MN_LIM_PADRAO[t.toUpperCase()]||2000}"></label>`).join("");
-  document.querySelectorAll("[data-mnlim]").forEach(i=>i.addEventListener("input",()=>{mnSalvaLims();mnRender();}));
+  $("#mnLims").innerHTML=ts.map(t=>`<label>${mnLimModo()==="par"?"Sem parâmetro":"Limite de RPM"} · ${esc(mnLimTxt(t))}<input type="number" min="500" max="4000" step="50" data-mnlim="${esc(t)}" value="${salvo[t]||MN_LIM_PADRAO[t.toUpperCase()]||2000}"></label>`).join("");
+  document.querySelectorAll("[data-mnlim]").forEach(i=>i.addEventListener("input",()=>{mnSalvaLims();MN.limSujo=true;mnLimTab();mnRender();}));
   const op=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");$("#mnDe").innerHTML=op;$("#mnAte").innerHTML=op;
-  if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();}
-function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,tp=$("#mnTipo").value,de=+$("#mnDe").value,ate=+$("#mnAte").value,hm2=v=>{const [h,mm]=(v||"0:0").split(":").map(Number);return (h||0)*60+(mm||0);},hi=o.hi??hm2($("#mnHi").value||"00:00"),hf=o.hf??hm2($("#mnHf").value||"23:59"),viraDe=o.viraDe??null;
+  if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();MN.limSujo=true;mnLimTab();mnParCarregar();}
+function mnCalc(o){o=o||{};mnAplicaLims();const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,tp=$("#mnTipo").value,de=+$("#mnDe").value,ate=+$("#mnAte").value,hm2=v=>{const [h,mm]=(v||"0:0").split(":").map(Number);return (h||0)*60+(mm||0);},hi=o.hi??hm2($("#mnHi").value||"00:00"),hf=o.hf??hm2($("#mnHf").value||"23:59"),viraDe=o.viraDe??null;
   const R=MN.rows.filter(r=>mnEhFrente(r.g)&&(o.frs&&!o.fr?o.frs.has(r.g):(!fr||r.g===fr))&&(!tp||r.tipo===tp));const porEq=new Map();for(const r of R){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
   const nv=()=>({lig:0,exc:0,oc:0,max:0,par:0});const EQ=new Map(),OP=new Map(),EO=new Map(),DIA=new Map(),HR=new Map(),MINC=new Map();
   const ac=(m,k,f)=>{let x=m.get(k);if(!x){x=Object.assign(nv(),f||{});m.set(k,x);}return x;};
@@ -1705,22 +1814,22 @@ function mnCalc(o){o=o||{};const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,tp=
         t=nx;}
       return out;};
     const PL=L.map(partes);
-    const lim=LIMS[L[0].tipo]||2000;
     for(let n=0;n<L.length;n++){const x=L[n],P=PL[n];if(!x.lig||!P.length)continue;let sd=0;for(const pd of P)sd+=pd.s;
-      const e=ac(EQ,eq,{g:x.g,tipo:x.tipo,lim}),o=ac(OP,x.oper),eo=ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g});
-      for(const a of [e,o,eo]){a.lig+=sd;if(x.rpm>lim)a.exc+=sd;if(x.rpm>a.max)a.max=x.rpm;}
+      const e=ac(EQ,eq,{g:x.g,tipo:x.tipo}),o=ac(OP,x.oper),eo=ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g});
+      (e.ls||(e.ls=new Set())).add(x.lim);for(const a of [e,o,eo]){a.lig+=sd;if(x.rpm>x.lim)a.exc+=sd;if(x.rpm>a.max)a.max=x.rpm;}
       for(const pd of P){const dd=ac(DIA,eq+"|"+x.oper+"|"+pd.dia,{eq,oper:x.oper,dia:pd.dia}),hh=ac(HR,eq+"|"+pd.h,{eq,h:pd.h});
-        for(const a of [dd,hh]){a.lig+=pd.s;if(x.rpm>lim)a.exc+=pd.s;if(x.rpm>a.max)a.max=x.rpm;}}
+        for(const a of [dd,hh]){a.lig+=pd.s;if(x.rpm>x.lim)a.exc+=pd.s;if(x.rpm>a.max)a.max=x.rpm;}}
       e.g=x.g;}
     let i=0;while(i<L.length){if(L[i].est==="PARADA"&&L[i].lig){let j=i,dur=0;while(j<L.length&&L[j].est==="PARADA"&&L[j].lig){dur+=L[j].d;j++;}
         if(dur>90){const k=(dur-90)/dur;let algum=false;for(let q=i;q<j;q++){const x=L[q];for(const pd of PL[q]){algum=true;const v=pd.s*k;
           ac(EQ,eq,{g:x.g}).oc+=v;ac(OP,x.oper).oc+=v;ac(EO,eq+"|"+x.oper,{eq,oper:x.oper,g:x.g}).oc+=v;ac(DIA,eq+"|"+x.oper+"|"+pd.dia,{eq,oper:x.oper,dia:pd.dia}).oc+=v;ac(HR,eq+"|"+pd.h,{eq,h:pd.h}).oc+=v;}}
           const x0=L[i];if(algum){ac(EQ,eq,{g:x0.g}).par++;ac(OP,x0.oper).par++;}}
         i=j;}else i++;}}
+  for(const e of EQ.values()){const st=e.ls||new Set();e.lim=st.size===1?[...st][0]:null;e.limR=mnLimRot(st);}
   for(const [k,o] of OP){o.eqs=[...EO.values()].filter(v=>v.oper===k&&v.lig>0).sort((a,b)=>b.lig-a.lig);}
   for(const [k,e] of EQ){e.ops=[...EO.values()].filter(v=>v.eq===k&&v.lig>0).sort((a,b)=>b.lig-a.lig);}
   const tot=[...EQ.values()].reduce((a,e)=>({lig:a.lig+e.lig,exc:a.exc+e.exc,oc:a.oc+e.oc}),{lig:0,exc:0,oc:0});
-  const tiposUsados=[...new Set([...EQ.values()].map(e=>e.tipo).filter(Boolean))],limsUsados=[...new Set(tiposUsados.map(t=>LIMS[t]||2000))];
+  const tiposUsados=[...new Set([...EQ.values()].map(e=>e.tipo).filter(Boolean))],limsUsados=[...new Set([...EQ.values()].flatMap(e=>[...(e.ls||[])]))];
   const mediaTipo={};for(const t of tiposUsados){const xs=[...EQ.values()].filter(e=>e.tipo===t);const l=xs.reduce((a,e)=>a+e.lig,0),x=xs.reduce((a,e)=>a+e.exc,0);mediaTipo[t]=l?x/l:0;}
   const res__={lim:limsUsados.length===1?limsUsados[0]:null,tipos:tiposUsados,mediaTipo,EQ,OP,EO,DIA,HR,tot,media:tot.lig?tot.exc/tot.lig:0};if(o.so)return res__;MN.res=res__;}
 /* intervalo anterior, do mesmo tamanho, logo antes do escolhido (só quando não é o dia todo) */
@@ -1753,7 +1862,7 @@ function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior
   const PV=MN.res.prev;mnCab.comp=PV?`<th class="num">Acima do limite antes<br><span style="font-weight:400;text-transform:none">${PV.txt}</span></th><th class="num">Variação</th>`:"";
   for(const [k,e] of eqs)e.__cmp=PV?mnComp(e,PV.EQ.get(k)||{lig:0}):"";for(const [k,o] of ops)o.__cmp=PV?mnComp(o,PV.OP.get(k)||{lig:0}):"";
   const varios=MN.res.tipos.length>1;$("#mnTitEq").textContent=varios?"Equipamentos":mnLimTxt(MN.res.tipos[0]||"Colhedora");
-  $("#mnEq").innerHTML=mnCab("Frota",`${varios?"<th>Tipo</th>":""}<th>Frente</th><th class="num">Limite RPM</th><th class="num">Oper.</th>`)+"<tbody>"+(eqs.map(([k,e])=>mnLinhaTab(`<b>${esc(k)}</b>`,e,`${varios?`<td>${esc(mnTipoTxt(e.tipo))}</td>`:""}<td>${esc(e.g.replace(/^frente\s*/i,"F"))}</td><td class="num">${mnNum(e.lim)}</td><td class="num">${e.ops.length}</td>`,`data-mneq="${esc(k)}"`)).join("")||`<tr><td colspan="9" class="empty">Nada com esses filtros.</td></tr>`)+"</tbody>";
+  $("#mnEq").innerHTML=mnCab("Frota",`${varios?"<th>Tipo</th>":""}<th>Frente</th><th class="num">Limite RPM</th><th class="num">Oper.</th>`)+"<tbody>"+(eqs.map(([k,e])=>mnLinhaTab(`<b>${esc(k)}</b>`,e,`${varios?`<td>${esc(mnTipoTxt(e.tipo))}</td>`:""}<td>${esc(e.g.replace(/^frente\s*/i,"F"))}</td><td class="num">${e.limR}</td><td class="num">${e.ops.length}</td>`,`data-mneq="${esc(k)}"`)).join("")||`<tr><td colspan="9" class="empty">Nada com esses filtros.</td></tr>`)+"</tbody>";
   $("#mnOp").innerHTML=mnCab("Operador",`<th>Frotas</th>`)+"<tbody>"+(ops.map(([k,o])=>mnLinhaTab(`<b>${esc(k)}</b>`,o,`<td>${esc(o.eqs.slice(0,3).map(e=>e.eq).join(", "))}${o.eqs.length>3?` +${o.eqs.length-3}`:""}</td>`,`data-mnop="${esc(k)}"`)).join("")||`<tr><td colspan="9" class="empty">Nada com esses filtros.</td></tr>`)+"</tbody>";
   const de=$("#mnDe").selectedOptions[0]?.textContent,ate=$("#mnAte").selectedOptions[0]?.textContent;
   const hi=$("#mnHi").value||"00:00",hf=$("#mnHf").value||"23:59",hrs=(hi==="00:00"&&hf==="23:59")?"":` · das ${hi} às ${hf}`;
@@ -1761,11 +1870,11 @@ function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior
   $("#mnNotaEq").textContent=`${de===ate?de:de+" a "+ate}${hrs} · ordem: maior % do tempo ${mnLimLbl()} · vermelho: acima ${$("#mnTol").value===""?(MN.res.tipos.length>1?"da média do tipo ("+MN.res.tipos.map(t=>mnTipoTxt(t)+" "+mnPct(MN.res.mediaTipo[t])).join(", ")+")":"de "+mnPct(tol)+" (média geral)"):"de "+mnPct(tol)} · toque para ver os operadores · % do tempo = parte do motor ligado com RPM acima do limite`;
   const minTxt=mnHM(minH)+" h"+(minAuto?" (automático)":"");
   $("#mnNotaEq").textContent+=` · mínimo de ${minTxt} de motor ligado${escEq?` (${escEq} frota${escEq>1?"s":""} com menos ficaram de fora)`:""}`;
-  $("#mnNotaOp").textContent=`Mínimo de ${minTxt} de motor ligado${escOp?` (${escOp} operador${escOp>1?"es":""} com menos ficaram de fora)`:""} · cada frota usa o limite de RPM do seu tipo · toque para ver as frotas e os dias`;
+  $("#mnNotaOp").textContent=`Mínimo de ${minTxt} de motor ligado${escOp?` (${escOp} operador${escOp>1?"es":""} com menos ficaram de fora)`:""} · ${mnLimModo()==="par"?"cada leitura usa o limite dos Parâmetros da sua frente e turno":"cada frota usa o limite de RPM do seu tipo"} · toque para ver as frotas e os dias`;
   mnCab.comp="";for(const [,e] of eqs)delete e.__cmp;for(const [,o] of ops)delete o.__cmp;
   if(PV){const d=Math.round(tot.exc/60)-Math.round(PV.tot.exc/60);const el=document.querySelector("#mnKpis .kpi.late .lbl:last-child");if(el)el.innerHTML+=` · antes (${PV.txt}): <b>${mnHM(PV.tot.exc)} h</b> ${d===0?"=":d>0?"▲":"▼"} ${mnHM(Math.abs(d)*60)}`;
     $("#mnNotaEq").textContent+=` · comparação do tempo acima do limite com o mesmo intervalo logo antes (${PV.txt}); ▲ = mais tempo (piorou), ▼ = menos tempo (melhorou)`;}
-  $("#mnKpis").hidden=false;$("#mnRes").hidden=false;mnEvoOpcoes();if($("#mnEvo").open)mnEvoRender();}
+  $("#mnKpis").hidden=false;$("#mnRes").hidden=false;mnEvoOpcoes();if($("#mnEvo").open)mnEvoRender();mnHrRender();}
 /* ===== Monit: evolução do RPM no dia (só na tela; não entra no relatório) ===== */
 const MN_EVO_CORES=["#3d8ee8","#e0a030","#2fae6b","#9b6ff0","#e0567f","#1fb5a8","#e07a3a","#8a96a8"];
 function mnEvoRows(){const fr=$("#mnFrente").value,tp=$("#mnTipo").value;return MN.rows.filter(r=>mnEhFrente(r.g)&&(!fr||r.g===fr)&&(!tp||r.tipo===tp));}
@@ -1775,16 +1884,24 @@ function mnEvoOpcoes(){const sel=$("#mnEvoDia"),v=sel.value,de=+$("#mnDe").value
   if(ds.some(([k])=>String(k)===v))sel.value=v;else if(ds.length)sel.value=String(ds[ds.length-1][0]);}
 /* soma por intervalo de S minutos no dia escolhido: geral, por frente e por frota */
 function mnEvoCalc(diaKey,S){const y=Math.floor(diaKey/10000),mo=Math.floor(diaKey/100)%100,d=diaKey%100,d0=new Date(y,mo-1,d).getTime(),d1=new Date(y,mo-1,d+1).getTime(),Sms=S*6e4,NB=Math.ceil((d1-d0)/Sms);
-  const LIMS=mnLims(),porEq=new Map();for(const r of mnEvoRows()){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
-  const nb=()=>Array.from({length:NB},()=>({lig:0,exc:0,rs:0,max:0,eqs:new Set()}));const G=nb(),FR=new Map(),EQ=new Map();
-  for(const [eq,L0] of porEq){const L=[...L0].sort((a,b)=>a.t-b.t),lim=LIMS[L[0].tipo]||2000;
+  mnAplicaLims();const porEq=new Map();for(const r of mnEvoRows()){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
+  const nb=()=>Array.from({length:NB},()=>({lig:0,exc:0,oc:0,rs:0,max:0,eqs:new Set()}));const G=nb(),FR=new Map(),EQ=new Map();
+  for(const [eq,L0] of porEq){const L=[...L0].sort((a,b)=>a.t-b.t);
     for(let i=0;i<L.length;i++){const x=L[i],dur=Math.max(0,Math.min(((i+1<L.length?L[i+1].t:x.t+60000)-x.t)/1000,600));
       if(!x.lig||!dur)continue;const e=Math.min(x.t+dur*1000,d1);let s=Math.max(x.t,d0);if(s>=e)continue;
-      let F=FR.get(x.g);if(!F){F=nb();FR.set(x.g,F);}let Q=EQ.get(eq);if(!Q){Q={lim,tipo:x.tipo,g:x.g,lig:0,exc:0,max:0,tmax:0,ops:new Map(),B:nb()};EQ.set(eq,Q);}
-      const sd=(e-s)/1000;Q.lig+=sd;if(x.rpm>lim)Q.exc+=sd;if(x.rpm>Q.max){Q.max=x.rpm;Q.tmax=x.t;}Q.ops.set(x.oper,(Q.ops.get(x.oper)||0)+sd);
+      let F=FR.get(x.g);if(!F){F=nb();FR.set(x.g,F);}let Q=EQ.get(eq);if(!Q){Q={ls:new Set(),lsM:new Set(),tipo:x.tipo,g:x.g,lig:0,exc:0,max:0,tmax:0,ops:new Map(),B:nb()};EQ.set(eq,Q);}
+      const sd=(e-s)/1000;Q.ls.add(x.lim);if(!x.limB)Q.lsM.add(x.lim);Q.lig+=sd;if(x.rpm>x.lim)Q.exc+=sd;if(x.rpm>Q.max){Q.max=x.rpm;Q.tmax=x.t;}Q.ops.set(x.oper,(Q.ops.get(x.oper)||0)+sd);
       while(s<e){const b=Math.floor((s-d0)/Sms),nx=Math.min(e,d0+(b+1)*Sms),sec=(nx-s)/1000;
-        for(const B of [G[b],F[b],Q.B[b]]){B.lig+=sec;if(x.rpm>lim)B.exc+=sec;B.rs+=x.rpm*sec;if(x.rpm>B.max)B.max=x.rpm;B.eqs.add(eq);}s=nx;}}}
-  return {d0,d1,S,NB,G,FR,EQ,porEq,lims:[...new Set([...EQ.values()].map(q=>q.lim))].sort((a,b)=>a-b)};}
+        for(const B of [G[b],F[b],Q.B[b]]){B.lig+=sec;if(x.rpm>x.lim)B.exc+=sec;B.rs+=x.rpm*sec;if(x.rpm>B.max)B.max=x.rpm;B.eqs.add(eq);}const QB=Q.B[b];(QB.ls||(QB.ls=new Set())).add(x.lim);s=nx;}}}
+  for(const Q of EQ.values()){Q.limVaria=Q.ls.size>1;Q.lim=Math.max(...Q.ls);Q.limR=mnLimRot(Q.ls);}
+  /* motor ocioso por intervalo: PARADA com motor ligado, 90 s descontados de cada parada (igual ao resto do Monit) */
+  for(const [eq,L0] of porEq){const L=[...L0].sort((a,b)=>a.t-b.t),du=i=>Math.max(0,Math.min(((i+1<L.length?L[i+1].t:L[i].t+60000)-L[i].t)/1000,600));let i=0;
+    while(i<L.length){if(L[i].est==="PARADA"&&L[i].lig){let j=i,dur=0;while(j<L.length&&L[j].est==="PARADA"&&L[j].lig){dur+=du(j);j++;}
+      if(dur>90){const k=(dur-90)/dur;for(let q=i;q<j;q++){const x=L[q],dd=du(q);if(!dd)continue;const e=Math.min(x.t+dd*1000,d1);let s=Math.max(x.t,d0);if(s>=e)continue;
+        const F=FR.get(x.g),Q=EQ.get(eq);if(Q)Q.oc=(Q.oc||0)+(e-s)/1000*k;
+        while(s<e){const b=Math.floor((s-d0)/Sms),nx=Math.min(e,d0+(b+1)*Sms),v=(nx-s)/1000*k;G[b].oc+=v;if(F)F[b].oc+=v;if(Q)Q.B[b].oc+=v;s=nx;}}}
+      i=j;}else i++;}}
+  return {d0,d1,S,NB,G,FR,EQ,porEq,lims:[...new Set([...EQ.values()].flatMap(q=>[...(q.lsM.size?q.lsM:q.ls)]))].sort((a,b)=>a-b)};}
 const mnEvoHM=(C,ms)=>{const m=Math.round((ms-C.d0)/6e4);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
 function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia").value){g.innerHTML='<p class="hint" style="padding:12px">Sem leituras nesse período.</p>';$("#mnEvoLeg").innerHTML="";$("#mnEvoResumo").textContent="";return;}
   const ver=$("#mnEvoVer").value,med=ver==="frota"?"rpm":$("#mnEvoMed").value,S=ver==="tabela"||ver==="graf"?60:(+$("#mnEvoInt").value||30),C=mnEvoCalc(+$("#mnEvoDia").value,S);
@@ -1808,11 +1925,16 @@ function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia
     const lg=L.filter(r=>r.lig);if(lg.length)faixaH(lg[0].t,lg[lg.length-1].t+6e4);
     const segs=[];let cur=[];for(let i=0;i<L.length;i++){const r=L[i],prev=L[i-1];if(!r.lig||(prev&&(r.t-prev.t)>600000)){if(cur.length)segs.push(cur);cur=[];if(!r.lig)continue;}cur.push(`${X(r.t).toFixed(1)},${Y(r.rpm).toFixed(1)}`);}
     if(cur.length)segs.push(cur);const poly=cor=>segs.map(sg=>sg.length===1?`<circle cx="${sg[0].split(",")[0]}" cy="${sg[0].split(",")[1]}" r="1.8" style="fill:${cor}"/>`:`<polyline points="${sg.join(" ")}" fill="none" style="stroke:${cor}" stroke-width="1.6" stroke-linejoin="round"/>`).join("");
-    const yl=Y(Q.lim);extra=`<clipPath id="mnEvoAcima"><rect x="${pl}" y="${pt}" width="${PW}" height="${Math.max(0,yl-pt)}"/></clipPath>${poly("var(--sky,#5fa8f0)")}<g clip-path="url(#mnEvoAcima)">${poly("var(--late)")}</g>`+limLinha(Q.lim,"limite",mnNum(Q.lim));
+    let clip,linhaLim;if(!Q.limVaria){const yl=Y(Q.lim);clip=`<rect x="${pl}" y="${pt}" width="${PW}" height="${Math.max(0,yl-pt)}"/>`;linhaLim=limLinha(Q.lim,"limite",mnNum(Q.lim));}
+    else{const st=[];for(let i=0;i<L.length;i++){const r=L[i],a=r.t,b=i+1<L.length?L[i+1].t:r.t+6e4,u=st[st.length-1];if(u&&u.v===r.lim&&u.b===a)u.b=b;else st.push({a,b,v:r.lim});}
+      const cx=v=>Math.max(pl,Math.min(W-pr,X(v))).toFixed(1),cy=v=>Y(v).toFixed(1);let d=`M${cx(st[0].a)},${pt}`,ln="";
+      for(const s2 of st){d+=` L${cx(s2.a)},${cy(s2.v)} L${cx(s2.b)},${cy(s2.v)}`;ln+=`${ln?" L":"M"}${cx(s2.a)},${cy(s2.v)} L${cx(s2.b)},${cy(s2.v)}`;}d+=` L${cx(st[st.length-1].b)},${pt} Z`;
+      const u=st[st.length-1];clip=`<path d="${d}"/>`;linhaLim=`<path d="${ln}" fill="none" style="stroke:var(--late)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr+6}" y="${Y(u.v)-2}" font-size="11" style="fill:var(--late)">limite</text><text x="${W-pr+6}" y="${Y(u.v)+11}" font-size="11" style="fill:var(--late)">${mnNum(u.v)}</text>`;}
+    extra=`<clipPath id="mnEvoAcima">${clip}</clipPath>${poly("var(--sky,#5fa8f0)")}<g clip-path="url(#mnEvoAcima)">${poly("var(--late)")}</g>`+linhaLim;
     if(Q.max>0)extra+=`<circle cx="${X(Q.tmax)}" cy="${Y(Q.max)}" r="4" style="fill:var(--late)"><title>Máximo ${mnNum(Q.max)} RPM às ${mnEvoHM(C,Q.tmax)}</title></circle>`;
     leg=`<span><i style="background:var(--sky,#5fa8f0)"></i>RPM com motor ligado</span><span><i style="background:var(--late)"></i>acima do limite</span>`;
     const ops=[...Q.ops.entries()].sort((a,b)=>b[1]-a[1]).map(([o,sec])=>`${esc(o)} (${mnHM(sec)} h)`).join(", ");
-    resumo=`<b>${esc(k)}</b> · ${esc(Q.g)} · ${esc(mnTipoTxt(Q.tipo))} · motor ligado <b>${mnHM(Q.lig)} h</b> · acima de ${mnNum(Q.lim)} RPM <b>${mnHM(Q.exc)} h (${mnPct(Q.exc/Q.lig)})</b> · RPM máximo <b>${mnNum(Q.max)}</b> às ${mnEvoHM(C,Q.tmax)}${ops?` · operadores: ${ops}`:""}`;}
+    resumo=`<b>${esc(k)}</b> · ${esc(Q.g)} · ${esc(mnTipoTxt(Q.tipo))} · motor ligado <b>${mnHM(Q.lig)} h</b> · acima ${Q.limVaria?"do limite ("+Q.limR+" RPM)":"de "+mnNum(Q.lim)+" RPM"} <b>${mnHM(Q.exc)} h (${mnPct(Q.exc/Q.lig)})</b> · RPM máximo <b>${mnNum(Q.max)}</b> às ${mnEvoHM(C,Q.tmax)}${ops?` · operadores: ${ops}`:""}`;}
   else{const B0=C.G;let mx=0;{let a=Infinity,b=-Infinity;B0.forEach((B,i)=>{if(B.lig>0){a=Math.min(a,C.d0+i*C.S*6e4);b=Math.max(b,C.d0+(i+1)*C.S*6e4);}});faixaH(a,b);}if(med==="rpm"){for(const B of B0)if(B.lig>=minLig)mx=Math.max(mx,val(B));for(const F of C.FR.values())for(const B of F)if(B.lig>=minLig)mx=Math.max(mx,val(B));eixo=rpmEixo(Math.max(mx*1.1,(C.lims[C.lims.length-1]||2000)*1.15));}else eixo=pctEixo();
     const bw=PW*(C.S/60)/(h1-h0);const ttl=(i,B)=>`${mnEvoHM(C,C.d0+i*C.S*6e4)}–${mnEvoHM(C,C.d0+(i+1)*C.S*6e4)} · ${B.eqs.size} frota${B.eqs.size>1?"s":""} · ${mnHM(B.lig)} h ligado · ${mnPct(B.exc/B.lig)} acima do limite · RPM médio ${mnNum(B.rs/B.lig)} · máx. ${mnNum(B.max)}`;
     if(ver==="geral"){extra=B0.map((B,i)=>{if(B.lig<minLig)return "";const v=val(B),alto=med==="exc"?v>tol:C.lims.length&&v>C.lims[0],x=X(C.d0+i*C.S*6e4)+Math.min(1.5,bw*.12),w=Math.max(1,bw-2*Math.min(1.5,bw*.12)),y=Y(v);
@@ -1832,6 +1954,55 @@ function mnEvoRender(){const g=$("#mnEvoGraf");if(!MN.rows.length||!$("#mnEvoDia
   $("#mnEvoLeg").innerHTML=leg;$("#mnEvoResumo").innerHTML=resumo;}
 ["#mnEvoDia","#mnEvoVer","#mnEvoInt","#mnEvoMed","#mnEvoFrota"].forEach(id=>$(id).addEventListener("change",mnEvoRender));
 $("#mnEvo").addEventListener("toggle",()=>{if($("#mnEvo").open)mnEvoRender();});
+/* evolução por hora, por frente: minutos acima do limite de RPM e minutos de motor ocioso (só na tela) */
+const MN_HR_AC="#3d8ee8",MN_HR_OC="#26a69a";/* cores neutras: acima do RPM azul, ocioso verde-petróleo (sem vermelho e amarelo, a pedido do usuário) */
+function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const sel=$("#mnHrDia"),v=sel.value,de=+$("#mnDe").value,ate=+$("#mnAte").value;
+  const ds=[...new Map(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
+  sel.innerHTML=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");if(ds.some(([k])=>String(k)===v))sel.value=v;else if(ds.length)sel.value=String(ds[ds.length-1][0]);
+  const g=$("#mnHrGraf"),vazio=t=>{g.innerHTML=`<p class="hint" style="padding:8px 2px">${t}</p>`;$("#mnHrLeg").innerHTML="";$("#mnHrNota").textContent="";};
+  if(!ds.length)return vazio("Sem leituras nesse período.");
+  const C=mnEvoCalc(+sel.value,60),pct=$("#mnHrMed").value==="pct",hrs=[];C.G.forEach((B,h)=>{if(B.lig>0)hrs.push(h);});
+  if(!hrs.length)return vazio("Sem motor ligado nesse dia com esses filtros.");
+  const HS=[];for(let h=hrs[0];h<=hrs[hrs.length-1];h++)HS.push(h);const hh=h=>String(h).padStart(2,"0");
+  const frs=[...C.FR.keys()].filter(f=>C.FR.get(f).some(B=>B.lig>0)).sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));
+  /* grupos dos gráficos: por frente (soma das leituras da frente), por tipo de frota ou por frente e tipo (soma das frotas) */
+  const ag=$("#mnHrAg").value;let grupos;
+  if(ag==="tipo"||ag==="frtipo"){const M=new Map();for(const [eq,Q] of C.EQ){if(!Q.lig)continue;const k=ag==="tipo"?Q.tipo:Q.g+"|"+Q.tipo;let x=M.get(k);
+      if(!x){x={nome:ag==="tipo"?mnTipoTxt(Q.tipo):String(Q.g)+" · "+mnTipoTxt(Q.tipo),g:Q.g,tipo:Q.tipo,B:Array.from({length:C.NB},()=>({lig:0,exc:0,oc:0,eqs:new Set()}))};M.set(k,x);}
+      Q.B.forEach((b,i)=>{if(!b.lig&&!b.oc)return;const t=x.B[i];t.lig+=b.lig;t.exc+=b.exc;t.oc+=b.oc;if(b.lig)t.eqs.add(eq);});}
+    grupos=[...M.values()].sort((a,b)=>(ag==="tipo"?0:String(a.g).localeCompare(String(b.g),"pt",{numeric:true}))||mnTipoTxt(a.tipo).localeCompare(mnTipoTxt(b.tipo),"pt")).map(x=>[x.nome,x.B]);}
+  else grupos=frs.map(f=>[f,C.FR.get(f)]);
+  const val=(B,k)=>!B||!B.lig?0:pct?B[k]/B.lig*100:B[k]/60;
+  const teto=m=>{if(pct)return m>50?100:m>25?50:25;const P=[10,20,30,60,90,120,180,240,300,360,480,600,900,1200,1800];return P.find(x=>x>=m*1.05)||Math.ceil(m/600)*600;};
+  const fmtV=x=>pct?Math.round(x)+"%":String(Math.round(x));
+  const graf=(Bs,ymax,rot)=>{const W=560,H=200,pl=36,pr=10,pt=18,pb=20,PW=W-pl-pr,PH=H-pt-pb,gw=PW/HS.length,Y=x=>pt+PH-Math.min(x,ymax)/ymax*PH;let o="";
+    for(const t of [0,ymax/4,ymax/2,ymax*3/4,ymax])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" style="stroke:var(--line)" ${t%(ymax/2)?'stroke-dasharray="2 4"':""}/>`+(t%(ymax/2)?"":`<text x="${pl-4}" y="${(Y(t)+3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".65">${fmtV(t)}</text>`);
+    const P=[];HS.forEach((h,i)=>{const c=pl+i*gw+gw/2,B=Bs[h];o+=`<text x="${c.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".65">${hh(h)}</text>`;
+      P.push(B&&B.lig?{h,c,B,a:val(B,"exc"),z:val(B,"oc")}:null);});
+    /* linha quebra nas horas sem motor ligado */
+    const linha=(k,cor)=>{let r="",cur=[];const fecha=()=>{if(cur.length>1)r+=`<polyline points="${cur.join(" ")}" fill="none" style="stroke:${cor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;cur=[];};
+      for(const q of P){if(!q){fecha();continue;}cur.push(`${q.c.toFixed(1)},${Y(q[k]).toFixed(1)}`);}fecha();return r;};
+    o+=linha("z",MN_HR_OC)+linha("a",MN_HR_AC);
+    const num=gw>=26;for(const q of P){if(!q)continue;const ya=Y(q.a),yz=Y(q.z),perto=Math.round(q.a)>0&&Math.round(q.z)>0&&Math.abs(ya-yz)<11,aCima=ya<=yz;
+      const tt=`${rot} · ${hh(q.h)}h · ${q.B.eqs.size} frota${q.B.eqs.size>1?"s":""} · operando ${Math.round(q.B.lig/60)} min · acima do limite ${Math.round(q.B.exc/60)} min (${mnPct(q.B.exc/q.B.lig)}) · motor ocioso ${Math.round(q.B.oc/60)} min (${mnPct(q.B.oc/q.B.lig)})`;
+      const rot2=(v,y,cor,emBaixo)=>num&&Math.round(v)>0?`<text x="${q.c.toFixed(1)}" y="${(emBaixo?Math.min(pt+PH-2,y+12):y-5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" style="fill:${cor}">${fmtV(v)}</text>`:"";
+      o+=`<g><title>${tt}</title><rect x="${(q.c-gw/2).toFixed(1)}" y="${pt}" width="${gw.toFixed(1)}" height="${PH}" fill="transparent"/>`+
+        `<circle cx="${q.c.toFixed(1)}" cy="${yz.toFixed(1)}" r="3" style="fill:${MN_HR_OC}"/><circle cx="${q.c.toFixed(1)}" cy="${ya.toFixed(1)}" r="3" style="fill:${MN_HR_AC}"/>`+
+        rot2(q.a,ya,MN_HR_AC,perto&&!aCima)+rot2(q.z,yz,MN_HR_OC,perto&&aCima)+`</g>`;}
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rot}: ${pct?"% do motor ligado":"minutos"} acima do limite e de motor ocioso por hora">${o}</svg>`;};
+  const soma=Bs=>HS.reduce((t,h)=>{const B=Bs[h];if(B){t.lig+=B.lig;t.exc+=B.exc;t.oc+=B.oc;}return t;},{lig:0,exc:0,oc:0});
+  const pior=(Bs,k)=>{let m=null;for(const h of HS){const B=Bs[h];if(B&&B.lig&&B[k]>0&&(!m||val(B,k)>val(m.B,k)))m={h,B};}return m?`${hh(m.h)}h (${pct?mnPct(m.B[k]/m.B.lig):Math.round(m.B[k]/60)+" min"})`:"—";};
+  const cab=(nome,Bs,cls)=>{const T=soma(Bs),n=new Set(HS.flatMap(h=>Bs[h]?[...Bs[h].eqs]:[])).size;
+    return `<div class="mnhr-ct"><b>${esc(nome)}</b><span>${n} equip. · operando ${mnHM(T.lig)} h</span><span class="ac">acima ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)})</span><span class="oc">ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)})</span><span>pior hora: acima ${pior(Bs,"exc")} · ocioso ${pior(Bs,"oc")}</span></div>`;};
+  let mx=0;for(const [,F] of grupos){for(const h of HS)mx=Math.max(mx,val(F[h],"exc"),val(F[h],"oc"));}const yF=teto(mx||1);
+  let mxT=0;for(const h of HS)mxT=Math.max(mxT,val(C.G[h],"exc"),val(C.G[h],"oc"));
+  const totNome=ag==="frente"?"Todas as frentes":ag==="tipo"?"Todos os tipos":"Total";
+  g.innerHTML=(grupos.length>1?`<div class="mnhr-card mnhr-tot">${cab(totNome,C.G)}${graf(C.G,teto(mxT||1),totNome)}</div>`:"")+
+    grupos.map(([nome,F])=>`<div class="mnhr-card">${cab(nome,F)}${graf(F,yF,esc(nome))}</div>`).join("");
+  $("#mnHrLeg").innerHTML=`<span><i style="background:${MN_HR_AC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} acima do limite de RPM</span><span><i style="background:${MN_HR_OC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} de motor ocioso</span>`;
+  const T=soma(C.G);$("#mnHrNota").textContent=`No dia ${$("#mnHrDia").selectedOptions[0]?.textContent||""}: acima do limite ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)}) · motor ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)}) · ${pct?"% de cada hora sobre o motor ligado naquela hora":"soma dos minutos de todas as frotas da frente em cada hora"} · os gráficos usam a mesma escala para comparar (o total tem a sua) · usa os filtros de frente e tipo de cima, o dia inteiro (sem o filtro de horário) · ocioso = parada com motor ligado, 90 s descontados de cada parada · passe o mouse na hora para ver os detalhes.`;}
+try{const a=localStorage.getItem("molh_monit_hrag");if(["frente","tipo","frtipo"].includes(a))$("#mnHrAg").value=a;}catch(e){}
+["#mnHrDia","#mnHrMed","#mnHrAg"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="#mnHrAg")try{localStorage.setItem("molh_monit_hrag",$("#mnHrAg").value);}catch(e){}mnHrRender();}));
 /* gráfico por frente: frotas principais, hora a hora (operando, acima do limite e RPM máximo) */
 const MN_EVO_TOP=4;MN.evoTodas=MN.evoTodas||new Set();
 function mnEvoGrafFrentes(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.forEach((B,h)=>{if(B.lig>0)hrs.push(h);});
@@ -1843,7 +2014,7 @@ function mnEvoGrafFrentes(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.fo
       if(!B||!B.lig)return;const ol=Math.min(60,B.lig/60/escala),ex=Math.min(60,B.exc/60/escala),w=Math.max(2,bw*.72),bx=x+(bw-w)/2;
       const tt=`${rot} · ${hh(h)}h · operando ${Math.round(B.lig/60)} min · acima${lim?" de "+mnNum(lim)+" RPM":" do limite"} ${Math.round(B.exc/60)} min · máx. ${mnNum(B.max)} RPM`;
       o+=`<g><title>${tt}</title><rect x="${bx}" y="${Y(ol)}" width="${w}" height="${PH-(Y(ol)-pt)}" rx="2" style="fill:var(--sky,#5fa8f0)" opacity=".45"/>${ex>0?`<rect x="${bx}" y="${Y(ex)}" width="${w}" height="${PH-(Y(ex)-pt)}" rx="2" style="fill:var(--late)"/>`:""}`+
-        (bw>=22?`<text x="${x+bw/2}" y="${Y(ol)-3}" text-anchor="middle" font-size="9" fill="currentColor" ${lim&&B.max>lim?'style="fill:var(--late);font-weight:600"':'opacity=".8"'}>${mnNum(B.max)}</text>`:"")+`</g>`;});
+        (bw>=22?`<text x="${x+bw/2}" y="${Y(ol)-3}" text-anchor="middle" font-size="9" fill="currentColor" ${B.exc>0?'style="fill:var(--late);font-weight:600"':'opacity=".8"'}>${mnNum(B.max)}</text>`:"")+`</g>`;});
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rot}: minutos operando e acima do limite por hora">${o}</svg>`;};
   const frs=[...new Set([...C.EQ.values()].filter(q=>q.lig>0).map(q=>q.g))].sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));let html="";
   for(const f of frs){const eqs=[...C.EQ.entries()].filter(([,q])=>q.g===f&&q.lig>0).sort((a,b)=>b[1].exc-a[1].exc||b[1].lig-a[1].lig),F=C.FR.get(f)||[];
@@ -1851,7 +2022,7 @@ function mnEvoGrafFrentes(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.fo
     const esc2=Math.max(1,Math.ceil(Math.max(...F.map(B=>B?B.lig/3600:0))));
     html+=`<section class="mnevo-frente"><div class="mnevo-fh"><b>${esc(f)}</b><span>${eqs.length} equip. · operando ${mnHM(tf.lig)} h · acima do limite <b>${mnHM(tf.exc)} h (${mnPct(tf.lig?tf.exc/tf.lig:0)})</b> · máx ${mnNum(tf.max)}</span>${eqs.length>MN_EVO_TOP?`<button type="button" class="btn ghost" data-mnevotodas="${esc(f)}" style="margin-left:auto;padding:4px 10px;font-size:13px">${todas?"Só as principais":"Mostrar todas ("+eqs.length+")"}</button>`:""}</div>
       <div class="mnevo-cards"><div class="mnevo-card mnevo-tot"><div class="mnevo-ct"><b>Total da frente</b><span>soma das frotas · escala ${esc2>1?esc2+"× 60 min":"60 min"}</span></div>${graf(F,null,esc(f),esc2)}</div>`+
-      mostra.map(([k,q])=>`<div class="mnevo-card"><div class="mnevo-ct"><button type="button" class="lk" data-mnevoeq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${mnNum(q.lim)}</span><span>oper. ${mnHM(q.lig)} h · <b style="color:var(--late)">acima ${mnHM(q.exc)} h (${mnPct(q.exc/q.lig)})</b> · máx ${mnNum(q.max)}</span></div>${graf(q.B,q.lim,esc(k),1)}</div>`).join("")+`</div></section>`;}
+      mostra.map(([k,q])=>`<div class="mnevo-card"><div class="mnevo-ct"><button type="button" class="lk" data-mnevoeq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${q.limR}</span><span>oper. ${mnHM(q.lig)} h · <b style="color:var(--late)">acima ${mnHM(q.exc)} h (${mnPct(q.exc/q.lig)})</b> · máx ${mnNum(q.max)}</span></div>${graf(q.B,q.limVaria?null:q.lim,esc(k),1)}</div>`).join("")+`</div></section>`;}
   g.innerHTML=html;
   $("#mnEvoLeg").innerHTML=`<span><i style="background:var(--sky,#5fa8f0);opacity:.45"></i>minutos operando na hora</span><span><i style="background:var(--late)"></i>minutos acima do limite</span><span>número em cima = RPM máximo da hora (vermelho se passou do limite)</span>`;
   const T=[...C.EQ.values()].reduce((a,q)=>({lig:a.lig+q.lig,exc:a.exc+q.exc}),{lig:0,exc:0});
@@ -1868,7 +2039,7 @@ function mnEvoTabela(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.forEach
   for(const f of frs){const eqs=[...C.EQ.entries()].filter(([,q])=>q.g===f&&q.lig>0).sort((a,b)=>b[1].exc-a[1].exc),F=C.FR.get(f)||[];
     const tf=eqs.reduce((a,[,q])=>({lig:a.lig+q.lig,exc:a.exc+q.exc,max:Math.max(a.max,q.max)}),{lig:0,exc:0,max:0});
     corpo+=`<tr class="mnevo-fr"><td>${esc(f)} <span>${eqs.length} equip. · ${mnHM(tf.exc)} h acima (${mnPct(tf.lig?tf.exc/tf.lig:0)})</span></td>${HS.map(h=>{const B=F[h];if(B)B.__h=h;return cel(B,null,esc(f));}).join("")}<td class="dia"><span>oper. ${mnHM(tf.lig)} h</span><b>acima ${mnHM(tf.exc)} h</b><span>máx ${mnNum(tf.max)}</span></td></tr>`;
-    for(const [k,q] of eqs){corpo+=`<tr><td><button type="button" class="lk" data-mnevoeq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${mnNum(q.lim)}</span></td>${HS.map(h=>{const B=q.B[h];if(B)B.__h=h;return cel(B,q.lim,esc(k));}).join("")}<td class="dia"><span>oper. ${mnHM(q.lig)} h</span><b>acima ${mnHM(q.exc)} h</b><span>máx ${mnNum(q.max)}</span></td></tr>`;}}
+    for(const [k,q] of eqs){corpo+=`<tr><td><button type="button" class="lk" data-mnevoeq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${q.limR}</span></td>${HS.map(h=>{const B=q.B[h];if(B)B.__h=h;return cel(B,B&&B.ls&&B.ls.size===1?[...B.ls][0]:null,esc(k));}).join("")}<td class="dia"><span>oper. ${mnHM(q.lig)} h</span><b>acima ${mnHM(q.exc)} h</b><span>máx ${mnNum(q.max)}</span></td></tr>`;}}
   g.innerHTML=`<table class="mnt mnevo-t"><thead><tr><th>Frota</th>${HS.map(h=>`<th>${hh(h)}h<br><span style="font-weight:400;text-transform:none">min</span></th>`).join("")}<th>No dia</th></tr></thead><tbody>${corpo}</tbody></table>`;
   $("#mnEvoLeg").innerHTML=`<span>Em cada hora: minutos operando (motor ligado), minutos acima do limite e RPM máximo</span><span><i style="background:color-mix(in srgb,var(--late) 20%,transparent)"></i>poucos minutos</span><span><i style="background:color-mix(in srgb,var(--late) 70%,transparent)"></i>a hora quase toda</span><span>— motor desligado</span>`;
   const T=[...C.EQ.values()].reduce((a,q)=>({lig:a.lig+q.lig,exc:a.exc+q.exc}),{lig:0,exc:0});
@@ -1879,19 +2050,19 @@ function mnHoras(k){const e=MN.res.EQ.get(k),tol=mnTol(e.tipo),ocl=(+$("#mnOc").
   if(!usadas.length)return "";
   const BH=130,top=18,bw=24,gap=7.5,x0=14,W=x0+24*(bw+gap)+64;let bars="";
   H.forEach((x,h)=>{const p=x.lig?x.exc/x.lig:0,hgt=Math.round(p*BH),X=x0+h*(bw+gap),Y=top+BH-hgt,cor=x.lig?(p>tol?"var(--late)":"var(--sky,#1f6feb)"):"var(--line)";
-    bars+=`<rect x="${X}" y="${x.lig?Y:top+BH-2}" width="${bw}" height="${x.lig?Math.max(hgt,1):2}" rx="3" fill="${cor}"><title>${String(h).padStart(2,"0")}h · ${mnHM(x.lig)} h ligado · ${mnPct(p)} acima de ${mnNum(e.lim)} RPM · ocioso ${mnPct(x.lig?x.oc/x.lig:0)}</title></rect>`;
+    bars+=`<rect x="${X}" y="${x.lig?Y:top+BH-2}" width="${bw}" height="${x.lig?Math.max(hgt,1):2}" rx="3" fill="${cor}"><title>${String(h).padStart(2,"0")}h · ${mnHM(x.lig)} h ligado · ${mnPct(p)} acima ${mnLimDe(e)} · ocioso ${mnPct(x.lig?x.oc/x.lig:0)}</title></rect>`;
     if(x.lig)bars+=`<text x="${X+bw/2}" y="${Y-4}" text-anchor="middle" font-size="10" fill="currentColor">${Math.round(p*100)}</text>`;
     bars+=`<text x="${X+bw/2}" y="${top+BH+14}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">${String(h).padStart(2,"0")}</text>`;});
   const yt=top+BH-tol*BH;
   const svg=`<svg viewBox="0 0 ${W} ${top+BH+22}" width="100%" role="img" aria-label="Percentual do tempo acima do limite de RPM por hora do dia" style="display:block;max-width:100%;color:var(--ink,#13233a)">${bars}<line x1="${x0-4}" x2="${x0+24*(bw+gap)}" y1="${yt}" y2="${yt}" stroke="var(--late)" stroke-dasharray="4 4" opacity=".6"/><text x="${x0+24*(bw+gap)+4}" y="${yt+3}" font-size="10" fill="var(--late)">média</text><text x="${x0+24*(bw+gap)+4}" y="${yt+15}" font-size="10" fill="var(--late)">${mnPct(tol)}</text></svg>`;
   const pior=[...usadas].filter(x=>x.lig>=600).sort((a,b)=>b.exc/b.lig-a.exc/a.lig).slice(0,3).map(x=>String(x.h).padStart(2,"0")+"h").join(", ");
   return `<h3 style="margin:12px 0 4px;font-size:14px">Por hora do dia</h3>
-    <p class="note" style="margin:0 0 6px;color:var(--muted);font-size:12.5px">% do motor ligado acima de ${mnNum(e.lim)} RPM em cada hora, somando todos os dias do filtro${pior?` · horários piores: <b>${pior}</b>`:""}. Barra vermelha = acima da média; passe o mouse para ver os detalhes.</p>
+    <p class="note" style="margin:0 0 6px;color:var(--muted);font-size:12.5px">% do motor ligado acima ${mnLimDe(e)} em cada hora, somando todos os dias do filtro${pior?` · horários piores: <b>${pior}</b>`:""}. Barra vermelha = acima da média; passe o mouse para ver os detalhes.</p>
     <div class="tablebox" style="padding:8px 6px">${svg}</div>
     <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">Ver tabela por hora</summary><div class="tablebox" style="margin-top:6px"><table class="mnt">${mnCab("Hora","")}<tbody>${usadas.map(x=>mnLinhaTab(String(x.h).padStart(2,"0")+":00–"+String(x.h).padStart(2,"0")+":59",x,"")).join("")}</tbody></table></div></details>`;}
 function mnAbrir(tipo,k,voltar){if(!voltar)MN.pilha=[];const {EQ,OP,DIA}=MN.res;let tit,html;
   const fmtD=k=>{const s=String(k);return s.slice(6,8)+"/"+s.slice(4,6);};
-  if(tipo==="eq"){const e=EQ.get(k);const jan=($("#mnHi").value==="00:00"&&$("#mnHf").value==="23:59")?"":` · das ${$("#mnHi").value} às ${$("#mnHf").value}`;tit=`${esc(mnTipoTxt(e.tipo))} ${esc(k)}<small>${esc(e.g)}${jan} · ${mnHM(e.lig)} h de motor ligado · ${mnPct(e.exc/e.lig)} acima de ${mnNum(e.lim)} RPM</small>`;
+  if(tipo==="eq"){const e=EQ.get(k);const jan=($("#mnHi").value==="00:00"&&$("#mnHf").value==="23:59")?"":` · das ${$("#mnHi").value} às ${$("#mnHf").value}`;tit=`${esc(mnTipoTxt(e.tipo))} ${esc(k)}<small>${esc(e.g)}${jan} · ${mnHM(e.lig)} h de motor ligado · ${mnPct(e.exc/e.lig)} acima ${mnLimDe(e)}</small>`;
     html=mnHoras(k)+`<h3 style="margin:12px 0 6px;font-size:14px">Por operador</h3><div class="tablebox"><table class="mnt">${mnCab("Operador",`<th class="num">% do tempo da frota</th>`)}<tbody>${e.ops.map(o=>mnLinhaTab(`<button type="button" class="lk" data-mnop="${esc(o.oper)}">${esc(o.oper)}</button>`,o,`<td class="num">${mnPct(o.lig/e.lig)}</td>`)).join("")}</tbody></table></div>
       <h3 style="margin:12px 0 6px;font-size:14px">Por dia</h3><div class="tablebox"><table class="mnt">${mnCab("Dia",`<th>Operador</th>`)}<tbody>${[...DIA.values()].filter(d=>d.eq===k&&d.lig>0).sort((a,b)=>a.dia-b.dia||b.lig-a.lig).map(d=>mnLinhaTab(fmtD(d.dia),d,`<td>${esc(d.oper)}</td>`)).join("")}</tbody></table></div>`;}
   else{const o=OP.get(k),jan=($("#mnHi").value==="00:00"&&$("#mnHf").value==="23:59")?"":` das ${$("#mnHi").value} às ${$("#mnHf").value} ·`;tit=`${esc(k)}<small>${jan} ${mnHM(o.lig)} h de motor ligado · ${mnPct(o.exc/o.lig)} ${mnLimLbl()}</small>`;
@@ -1899,14 +2070,14 @@ function mnAbrir(tipo,k,voltar){if(!voltar)MN.pilha=[];const {EQ,OP,DIA}=MN.res;
       <h3 style="margin:12px 0 6px;font-size:14px">Por dia</h3><div class="tablebox"><table class="mnt">${mnCab("Dia",`<th>Frota</th>`)}<tbody>${[...DIA.values()].filter(d=>d.oper===k&&d.lig>0).sort((a,b)=>a.dia-b.dia||b.lig-a.lig).map(d=>mnLinhaTab(fmtD(d.dia),d,`<td>${esc(d.eq)}</td>`)).join("")}</tbody></table></div>`;}
   $("#mnOvTit").innerHTML=tit;$("#mnOvCorpo").innerHTML=html;$("#mnOvVoltar").hidden=!MN.pilha.length;$("#mnOv").hidden=false;MN.atual=[tipo,k];}
 $("#mnFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
-  $("#mnArq").textContent="Lendo "+fs.map(f=>f.name).join(", ")+"…";
+  MN.impId=(MN.impId||0)+1;$("#mnSalvo").textContent="";$("#mnArq").textContent="Lendo "+fs.map(f=>f.name).join(", ")+"…";
   try{const partes=[];for(const f of fs)partes.push(...await mnLerArquivo(f));
     const vistos=new Set(),rows=[];for(const p of partes)for(const r of p.rows){const k=r.eq+"|"+r.t;if(vistos.has(k))continue;vistos.add(k);rows.push(r);}
     if(!rows.length)throw new Error("Nenhuma leitura encontrada no arquivo.");
     MN.rows=rows;MN.arqs=partes.map(p=>p.nome);mnOpcoes();
     let t0=Infinity,t1=-Infinity;for(const r of rows){if(r.t<t0)t0=r.t;if(r.t>t1)t1=r.t;}
     $("#mnArq").innerHTML=`<b>${esc(MN.arqs.join(", "))}</b> · ${mnNum(rows.length)} leituras · ${new Set(rows.map(r=>r.eq)).size} equipamentos · ${mnDia(t0)} a ${mnDia(t1)}`;
-    $("#mnFiltros").hidden=false;mnRender();}
+    $("#mnFiltros").hidden=false;mnRender();mnSalvarTodos();}
   catch(err){$("#mnArq").innerHTML=`<span style="color:var(--late)">${esc(err.message==="REDE"?"Sem internet para carregar o leitor de .zip/.xlsx. Use o .csv.":err.message)}</span>`;}});
 ["mnTol","mnOc","mnMin","mnFrente","mnTipo","mnDe","mnAte","mnBusca","mnHi","mnHf"].forEach(id=>$("#"+id).addEventListener(id==="mnBusca"||id.startsWith("mn")&&$("#"+id).type==="number"?"input":"change",()=>{
   if(id==="mnDe"&&+$("#mnDe").value>+$("#mnAte").value)$("#mnAte").value=$("#mnDe").value;
@@ -1916,6 +2087,12 @@ $("#mnFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.
 try{const l=JSON.parse(localStorage.getItem("molh_monit_lim")||"null");if(l){if(l.oc)$("#mnOc").value=l.oc;if(l.min&&l.min!=="1")$("#mnMin").value=l.min;}}catch(e){}
 document.addEventListener("click",e=>{const eq=e.target.closest("[data-mneq]"),op=e.target.closest("[data-mnop]");if(!eq&&!op)return;if(!MN.res)return;
   const dentroOv=!!e.target.closest("#mnOv");if(dentroOv&&MN.atual)MN.pilha.push(MN.atual);eq?mnAbrir("eq",eq.dataset.mneq,dentroOv):mnAbrir("op",op.dataset.mnop,dentroOv);});
+try{const m=localStorage.getItem("molh_monit_limmodo");if(m==="fixo"||m==="par")$("#mnLimModo").value=m;}catch(e){}
+$("#mnLimModo").addEventListener("change",()=>{try{localStorage.setItem("molh_monit_limmodo",$("#mnLimModo").value);}catch(e){}if(MN.rows.length){mnOpcoes();mnRender();}});
+$("#mnLimTab").addEventListener("change",e=>{const i=e.target.closest("[data-mnlk]");if(!i)return;const v=Math.round(+i.value),auto=+i.dataset.auto;
+  if(!v||v===auto){delete MN.limEdit[i.dataset.mnlk];i.value=auto;}else MN.limEdit[i.dataset.mnlk]=v;MN.limSujo=true;mnLimTab();mnRender();});
+$("#mnLimTab").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-mnlk]")){e.preventDefault();e.target.blur();}});
+$("#mnLimVoltar").addEventListener("click",()=>{MN.limEdit={};MN.limSujo=true;mnLimTab();mnRender();});
 document.querySelectorAll("[data-mnt]").forEach(b=>b.addEventListener("click",()=>{const [a,c]=b.dataset.mnt.split("|");$("#mnHi").value=a;$("#mnHf").value=c;mnRender();}));
 $("#mnOvFechar").addEventListener("click",()=>{$("#mnOv").hidden=true;MN.pilha=[];});
 $("#mnOv").addEventListener("click",e=>{if(e.target.id==="mnOv"){$("#mnOv").hidden=true;MN.pilha=[];}});
@@ -1952,7 +2129,7 @@ function mnRelDados(){mnCalc();
     return {fr,nome:fr.trim().toUpperCase(),tot:C.tot,rpm,oc,n:eqs.length};}).filter(f=>f.tot.lig>0);
   const de=$("#mnDe").selectedOptions[0]?.textContent,ate=$("#mnAte").selectedOptions[0]?.textContent,hi=$("#mnHi").value||"00:00",hf=$("#mnHf").value||"23:59";
   const diaTodo=hi==="00:00"&&hf==="23:59",umDia=de===ate,periodo=umDia?de:de+" a "+ate,horario=diaTodo?"dia todo":"das "+hi+" às "+hf;
-  const nums=frentes.map(g=>mnFrNum(g)??g).join(", ").replace(/, ([^,]*)$/," e $1"),tipos=R.tipos.map(t=>mnTipoTxt(t)+" "+mnNum(mnLims()[t]||2000)).join(" · ");
+  const nums=frentes.map(g=>mnFrNum(g)??g).join(", ").replace(/, ([^,]*)$/," e $1"),tipos=R.tipos.map(t=>mnTipoTxt(t)+" "+mnLimRot(new Set([...R.EQ.values()].filter(e=>e.tipo===t).flatMap(e=>[...(e.ls||[])])))).join(" · ")+(mnLimModo()==="par"?", pelos Parâmetros do turno":"");
   const quando=diaTodo?(umDia?"em "+de:"de "+de+" a "+ate):horario+(umDia?" de "+de:", de "+de+" a "+ate);
   return {R,F,excL,ocl,varios:tiposVistos.size>1,nTodos:todos.size,nExc:comExc.size,nOc:comOc.size,periodo,horario,tipos,
     titulo:diaTodo?(umDia?"Relatório do dia "+de:"Relatório de "+de+" a "+ate):"Relatório "+horario,
@@ -2456,7 +2633,7 @@ $("#parExportar").addEventListener("click",()=>{const L=parFiltrados(),cab=["Dat
   const linhas=L.map(x=>[parDataBR(x.data),x.frente,x.turno,x.fazenda,parN(x.extr_primario),parN(x.rpm_colhedora),parVel(x.vel_colhedora),x.obs_colhedora,parN(x.rpm_basculhando),parN(x.rpm_trator),parVel(x.vel_trator),x.obs_trator,x.monitor,x.responsavel].map(q).join(";"));
   baixarArquivo(new Blob(["﻿"+[cab.join(";")].concat(linhas).join("\r\n")],{type:"text/csv;charset=utf-8"}),"Parametros_Operacionais.csv");});
 function allowed(){const v=["painel","historico","monit"];if(relPode("consumo"))v.push("consumo-colhedoras","consumo-transbordos","consumo-caminhoes");if(relPode("excessos"))v.push("excessos");if(relPode("abastecimento"))v.push("abastecimento");if(relPode("parametros"))v.push("parametros");if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
-function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";
+function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";if(v==="monit"&&token)mnRestaurar();
   ["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias"].forEach(x=>$("#v-"+x).hidden=x!==v);$("#v-parametros").hidden=v!=="parametros";
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));lyPagina(v);
   if(v!=="cadastros"&&editando){editando=null;renderCadastros();}if(v!=="cadastros"&&camEdit){camEdit=null;renderCamCadastros();}if(v!=="trelas"&&(trRes||socEdit)){trRes=null;socEdit=null;renderTrelas();}if(v!=="historico"&&editMol){editMol=null;renderHistorico();}
