@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `12_abastecimento.py` (04/12/2026): Frota › Abastecimento abre dentro da Central COA o projeto "Abastecimento da Frota" (https://juliagusmao-crv.github.io/abastecimento/, GitHub e Firebase de juliagusmao-crv, que continuam dela; login próprio). Liberação por usuário na coluna Relatórios (caixa Abastecimento; `molh_usuarios.rel_abastecimento`).
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).

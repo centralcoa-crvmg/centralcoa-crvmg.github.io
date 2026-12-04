@@ -35,3 +35,8 @@ begin
   if not found then raise exception 'NAO_ENCONTRADO'; end if;
 end $$;
 grant execute on function public.molh_rel_acesso(text,bigint,text,boolean) to anon, authenticated;
+
+-- 04/12/2026, migração "molh_relatorios_acesso_abastecimento": coluna rel_abastecimento (projeto de abastecimento da frota,
+-- de juliagusmao-crv, aberto dentro da Central COA em Frota › Abastecimento). molh__perfil, molh_usuarios_lista e
+-- molh_rel_acesso (p_tipo 'abastecimento') foram refeitas com essa coluna.
+alter table public.molh_usuarios add column if not exists rel_abastecimento boolean not null default false;
