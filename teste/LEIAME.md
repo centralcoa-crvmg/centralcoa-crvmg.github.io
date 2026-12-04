@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- `14_parametros_cores_frentes.py` (04/12/2026): Parâmetros — na imagem única do turno, cada célula "Frente N" com uma cor fixa (1 azul, 2 verde, 3 laranja, 4 roxo, 5 vinho, 6 azul-petróleo) e linhas verticais mais grossas entre as frentes; na imagem de uma frente só, a célula "Frente" usa a mesma cor.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
