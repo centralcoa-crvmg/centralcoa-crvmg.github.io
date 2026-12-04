@@ -4,7 +4,7 @@ Acompanhamento da molhagem das estradas: cada molhagem registrada por ponto e fr
 
 Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (registra molhagens) e **Consulta** (apenas acompanha).
 
-- Site: https://joaovitor-crv.github.io/registro-de-molhagem
+- Site: https://centralcoa-crvmg.github.io (desde 04/12/2026; repositório `centralcoa-crvmg/centralcoa-crvmg.github.io`). O endereço antigo, joaovitor-crv.github.io/registro-de-molhagem, leva para cá na mesma tela (o repositório antigo ficou só com as páginas de redirecionamento).
 - Banco de dados e login: Supabase, no mesmo projeto do sistema fadiga (tabelas `molh_`). Este repositório contém só a página.
 - Estrutura do banco: `supabase/molhagem.sql` (rodar uma vez no SQL Editor do Supabase).
 - Informativo de chuva: `supabase/chuva.sql`. No painel, **Informar chuva** abre a lista de pontos; o operador marca onde choveu e confirma. Os pontos marcados ficam **dispensados por 12 horas** (aparecem em azul no painel e nas imagens exportadas, e não contam como atrasados). Depois das 12 h o prazo de molhagem volta a contar a partir do fim da dispensa. A dispensa pode ser encerrada antes, e o informativo lançado por engano pode ser excluído no Histórico.
@@ -46,7 +46,7 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - 04/12/2026: forma padrão do quadro agora é **"Gráfico por frente (frotas principais)"**: uma seção por frente com o gráfico do total da frente e das 4 frotas com mais tempo acima do limite ("Mostrar todas" abre as outras). Em cada frota, gráfico hora a hora: barra azul = minutos operando, parte vermelha = minutos acima do limite, número em cima = RPM máximo da hora (vermelho se passou do limite). A tabela hora a hora continua no seletor "Ver".
 
 ## Aba Ocorrências (03/12/2026)
-- Ocorrências vistas nos vídeos do cartão de memória das frotas, fora do sistema de fadiga. Endereço direto: https://joaovitor-crv.github.io/registro-de-molhagem/#ocorrencias
+- Ocorrências vistas nos vídeos do cartão de memória das frotas, fora do sistema de fadiga. Endereço direto: https://centralcoa-crvmg.github.io/#ocorrencias
 - **Acesso só por liberação**: a aba aparece apenas para quem tiver "Ocorrências" marcado na tela Usuários (coluna nova, a marcação vale na hora). Ninguém tem acesso automático, nem o administrador; o administrador libera ou tira, inclusive de si mesmo. Quem é liberado registra e trata sem virar administrador (o resto segue o perfil dele). No banco: `molh_usuarios.ocorrencias`, conferido em todas as funções `molh_oc_*` (`supabase/ocorrencias_acesso.sql`).
 - Registro: frota, data e hora do fato, frente, tipo de infração ("Outro" deixa digitar), operador (sugerido pelo monit carregado na aba Monit, até 15 min), data da leitura do cartão, o que aparece no vídeo e o vídeo. Número `OC-AAAA-NNNN`.
 - Situações: **Aguardando tratativa** (atrasada depois de 2 dias) → **Tratada** ao salvar a tratativa: orientação / feedback, advertência escrita, suspensão (pede os dias, 1 a 365) ou demissão por justa causa. Alterar a tratativa fica no histórico. Descartar pede o motivo.
@@ -60,4 +60,4 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Tema escuro por padrão; cada pessoa pode trocar para o claro no menu do usuário (fica guardado no navegador). A "Imagem do painel (PNG)" não muda com o tema.
 
 ## Base de teste
-- https://joaovitor-crv.github.io/registro-de-molhagem/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).
+- https://centralcoa-crvmg.github.io/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).
