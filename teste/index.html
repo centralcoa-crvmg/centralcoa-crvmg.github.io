@@ -386,8 +386,9 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
   #uTable tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;padding:12px;border-bottom:1px solid var(--line)}
   #uTable td{display:block;padding:0!important;border:0!important;white-space:normal}#uTable td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;margin-bottom:4px;min-height:13px}
   #uTable td:first-child input,#uTable input[data-f="senha"],#uTable select{width:100%}#uTable td[colspan]{grid-column:1/-1}}#uTable td{padding:9px 6px}#uTable th{padding:9px 6px}
-#consFrame{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sombra,none)}
-#v-consumo .sec-head{align-items:center}
+#relFrame{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sombra,none)}
+#v-relatorio .sec-head{align-items:center}
+.navsub{font-size:12px;font-weight:600;color:var(--muted);padding:6px 10px 2px 12px}
 </style>
 </head>
 <body>
@@ -414,10 +415,13 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <div class="navgrp"><div class="navlbl">Frota</div>
       <button data-v="monit" id="tabMonit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1.2"/></svg><span>Monit RPM</span></button>
     </div>
-    <div class="navgrp"><div class="navlbl">Consumo</div>
-      <button data-v="consumo-colhedoras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Colhedoras</span></button>
-      <button data-v="consumo-transbordos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Transbordos</span></button>
-      <button data-v="consumo-caminhoes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Caminhões</span></button>
+    <div class="navgrp"><div class="navlbl">Relatórios</div>
+      <div class="navsub" id="navSubCons">Consumo</div>
+      <button data-v="consumo-colhedoras" id="tabConsCol" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Colhedoras</span></button>
+      <button data-v="consumo-transbordos" id="tabConsTra" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Transbordos</span></button>
+      <button data-v="consumo-caminhoes" id="tabConsCam" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M6 9h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Caminhões</span></button>
+      <div class="navsub" id="navSubExc">Excessos</div>
+      <button data-v="excessos" id="tabExc" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/><path d="M12 13l4-5"/><circle cx="12" cy="13" r="1.2"/><path d="M7 13h1M16 13h1M12 7v1"/></svg><span>Velocidade</span></button>
     </div>
     <div class="navgrp"><div class="navlbl">Fadiga</div>
       <button data-v="ocorrencias" id="tabOc" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l5-3v10l-5-3z"/></svg><span>Ocorrências</span></button>
@@ -750,9 +754,9 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <div class="actions"><button class="btn" type="button" id="ocOvFechar">Fechar</button></div>
   </div></div>
 
-  <section id="v-consumo" class="sec" hidden>
-    <div class="sec-head"><span class="note" id="consNota">Relatório semanal de consumo de combustível. Escolha a semana no topo do relatório.</span><a class="btn ghost small" id="consAbrir" target="_blank" rel="noopener" style="margin-left:auto">Abrir em tela cheia</a></div>
-    <iframe id="consFrame" title="Relatório de consumo" loading="lazy"></iframe>
+  <section id="v-relatorio" class="sec" hidden>
+    <div class="sec-head"><span class="note" id="relNota"></span><a class="btn ghost small" id="relAbrir" target="_blank" rel="noopener" style="margin-left:auto">Abrir em tela cheia</a></div>
+    <iframe id="relFrame" title="Relatório" loading="lazy"></iframe>
   </section>
 
   <section id="v-usuarios" class="sec" hidden>
@@ -848,7 +852,7 @@ const CHUVA_OPCOES=[0,6,12]; // 0 = zera o relógio (conta como molhagem); 6/12 
 let chAberto=false; const chSel=new Set(); let chHoras=0; // padrão: chuva já zera as horas
 
 const RPC_LEITURA=new Set(["molh_login","molh_dados","molh_cam_dados","molh_usuarios_lista","molh_sair"]);
-async function rpc(fn,args){if(!RPC_LEITURA.has(fn)&&!(fn.startsWith("molh_oc_")&&args&&args.p_ambiente==="teste"))throw new Error("BASE_TESTE");return rpcOficial(fn,args);}
+async function rpc(fn,args){if(!RPC_LEITURA.has(fn)&&fn!=="molh_rel_acesso"&&!(fn.startsWith("molh_oc_")&&args&&args.p_ambiente==="teste"))throw new Error("BASE_TESTE");return rpcOficial(fn,args);}
 async function rpcOficial(fn,args){
   const h={"Content-Type":"application/json","apikey":KEY};
   if(KEY.startsWith("eyJ"))h.Authorization="Bearer "+KEY;
@@ -1553,13 +1557,14 @@ function horEditor(u){const ds=u.acesso_dias||[0,1,2,3,4,5,6];
   </td></tr>`;}
 function renderUsuarios(){
   if(!canAdmin())return;
-  $("#uTable").innerHTML=`<thead><tr><th>Nome e usuário</th><th>Perfil</th><th>Situação</th><th>Horário de acesso</th><th>Ocorrências</th><th>Nova senha provisória</th><th></th></tr></thead><tbody>`+
+  $("#uTable").innerHTML=`<thead><tr><th>Nome e usuário</th><th>Perfil</th><th>Situação</th><th>Horário de acesso</th><th>Ocorrências</th><th>Relatórios</th><th>Nova senha provisória</th><th></th></tr></thead><tbody>`+
     usuarios.map(u=>{const me=String(u.id)===String(perfil.id);
       return `<tr class="${u.ativo?"":"off"}" data-uid="${u.id}"><td data-l="Nome e usuário"><input data-f="nome" maxlength="80" value="${esc(u.nome)}" aria-label="Nome">${me?' <span class="tag">você</span>':""}<span class="mono" style="display:block;font-size:12px;color:var(--muted);margin-top:3px">${esc(u.usuario)}</span></td>
       <td data-l="Perfil"><select data-f="papel" aria-label="Perfil" ${me?"disabled":""}>${Object.keys(PAPEL).map(k=>`<option value="${k}"${u.papel===k?" selected":""}>${PAPEL[k]}</option>`).join("")}</select></td>
       <td data-l="Situação"><select data-f="ativo" aria-label="Situação" ${me?"disabled":""}><option value="1"${u.ativo?" selected":""}>Ativo</option><option value="0"${u.ativo?"":" selected"}>Desativado</option></select>${u.troca_senha&&u.ativo?'<span class="meta" style="display:block;font-size:12px;color:var(--muted)">aguardando 1º acesso</span>':""}</td>
       <td data-l="Horário de acesso">${u.papel==="admin"?'<span style="color:var(--muted)">Livre (administrador)</span>':`<span class="ucell"><span>${u.horario?esc(u.horario):'<span style="color:var(--muted)">Livre</span>'}</span><button class="btn ghost small" data-hor="${u.id}">${horEdit===u.id?"Fechar":"Definir"}</button></span>`}</td>
       <td data-l="Ocorrências">${`<label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0;font-weight:500"><input type="checkbox" data-ocac="${u.id}"${u.ocorrencias?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> Liberada</label>`}</td>
+      <td data-l="Relatórios">${["consumo","excessos"].map(t=>`<label style="display:flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;margin:0 0 4px;font-weight:500"><input type="checkbox" data-relac="${u.id}:${t}"${u["rel_"+t]?" checked":""} style="width:auto;min-width:0;margin:0;flex:none"> ${t==="consumo"?"Consumo":"Excessos"}</label>`).join("")}</td>
       <td data-l="Nova senha provisória"><input data-f="senha" type="text" autocomplete="off" placeholder="(manter)" title="Deixe vazio para manter a senha atual"></td>
       <td data-l=""><span class="ucell"><button class="btn small" data-usave="${u.id}">Salvar</button>${me?"":`<button class="btn danger small" data-del="usu:${u.id}">Excluir</button>`}</span></td></tr>`+(horEdit===u.id&&u.papel!=="admin"?horEditor(u):"");}).join("")+"</tbody>";
 }
@@ -2258,7 +2263,7 @@ $("#ocOvFechar").addEventListener("click",()=>{$("#ocOv").hidden=true;OC.atual=n
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ocFormOv").hidden)$("#ocFormOv").hidden=true;else if(!$("#ocOv").hidden){$("#ocOv").hidden=true;OC.atual=null;}});
 
 /* ===== layout (etapa 1): menu lateral, cabeçalho da página e menu do usuário ===== */
-const LY_PAG={"consumo-colhedoras":["Consumo","Consumo das colhedoras"],"consumo-transbordos":["Consumo","Consumo dos transbordos"],"consumo-caminhoes":["Consumo","Consumo dos caminhões"],painel:["Poeira","Painel de molhagem"],registrar:["Poeira","Registrar saída de frota"],historico:["Poeira","Histórico de molhagens"],
+const LY_PAG={"consumo-colhedoras":["Relatórios · Consumo","Consumo das colhedoras"],"consumo-transbordos":["Relatórios · Consumo","Consumo dos transbordos"],"consumo-caminhoes":["Relatórios · Consumo","Consumo dos caminhões"],excessos:["Relatórios · Excessos","Excessos de velocidade"],painel:["Poeira","Painel de molhagem"],registrar:["Poeira","Registrar saída de frota"],historico:["Poeira","Histórico de molhagens"],
   monit:["Frota","Monit: RPM e motor ocioso"],ocorrencias:["Fadiga","Ocorrências de vídeo"],cadastros:["Configuração","Cadastros"],usuarios:["Configuração","Usuários"]};
 const LY_TIT=document.title;
 function lyPagina(v){const p=LY_PAG[v]||["",""];$("#pgGrupo").textContent=p[0];$("#pgTit").textContent=p[1];document.title=p[1]?p[1]+" · "+LY_TIT:LY_TIT;}
@@ -2278,17 +2283,24 @@ $("#navBtn").addEventListener("click",()=>{const ab=!document.body.classList.con
 $("#sideBg").addEventListener("click",lyNavFechar);
 $("#tabs").addEventListener("click",e=>{if(e.target.closest("button[data-v]")){lyNavFechar();window.scrollTo(0,0);}});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#uMenu").hidden)lyMenu(false);if(document.body.classList.contains("navaberta"))lyNavFechar();});
-/* ===== Consumo: relatórios semanais (colhedoras, transbordos, caminhões) dentro da Central COA ===== */
-const CONS_BASE=(location.pathname.includes("/teste/")?"../":"")+"consumo/";
-function consAbrir(t){const url=CONS_BASE+t+"/",f=$("#consFrame");$("#consAbrir").href=url;
+/* ===== Relatórios (consumo e excessos de velocidade) dentro da Central COA, por liberação de usuário ===== */
+const REL_BASE=(location.pathname.includes("/teste/")?"../":"")+"consumo/";
+const REL_NOTA={colhedoras:"Relatório semanal de consumo de combustível. Escolha a semana no topo do relatório.",transbordos:"Relatório semanal de consumo de combustível. Escolha a semana no topo do relatório.",caminhoes:"Relatório semanal de consumo de combustível. Escolha a semana no topo do relatório.",excessos:"Painel de excessos de velocidade, com filtros de período, grupo e turno. A evolução semana a semana abre pelo botão do painel."};
+function relPode(t){return !!perfil&&!!perfil["rel_"+t];}
+function relAbrir(t){const url=REL_BASE+t+"/",f=$("#relFrame");$("#relAbrir").href=url;$("#relNota").textContent=REL_NOTA[t]||"";
   if(f.dataset.tipo!==t){f.dataset.tipo=t;f.src=url;}}
-function allowed(){const v=["painel","historico","monit","consumo-colhedoras","consumo-transbordos","consumo-caminhoes"];if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
+$("#uTable").addEventListener("change",async e=>{const c=e.target.closest("[data-relac]");if(!c)return;const [id,t]=c.dataset.relac.split(":"),lib=c.checked,u=usuarios.find(x=>String(x.id)===id);c.disabled=true;
+  try{await rpc("molh_rel_acesso",{p_token:token,p_usuario_id:+id,p_tipo:t,p_liberar:lib});if(u)u["rel_"+t]=lib;const eu=u&&String(u.id)===String(perfil.id),nome=t==="consumo"?"Consumo":"Excessos";
+    if(eu){perfil["rel_"+t]=lib;["#tabConsCol","#tabConsTra","#tabConsCam","#navSubCons"].forEach(x=>$(x).hidden=!relPode("consumo"));["#tabExc","#navSubExc"].forEach(x=>$(x).hidden=!relPode("excessos"));lyGrupos();}
+    setMsg("#uMsg",(lib?"Relatório de "+nome+" liberado para ":"Relatório de "+nome+" retirado de ")+(u?u.nome:"usuário")+(lib?(eu?". Já aparece para você.":". Aparece no próximo acesso."):"."));}
+  catch(err){c.checked=!lib;setMsg("#uMsg",msgErr(err),true);}finally{c.disabled=false;}});
+function allowed(){const v=["painel","historico","monit"];if(relPode("consumo"))v.push("consumo-colhedoras","consumo-transbordos","consumo-caminhoes");if(relPode("excessos"))v.push("excessos");if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
 function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";
   ["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias"].forEach(x=>$("#v-"+x).hidden=x!==v);
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));lyPagina(v);
   if(v!=="cadastros"&&editando){editando=null;renderCadastros();}if(v!=="cadastros"&&camEdit){camEdit=null;renderCamCadastros();}if(v!=="trelas"&&(trRes||socEdit)){trRes=null;socEdit=null;renderTrelas();}if(v!=="historico"&&editMol){editMol=null;renderHistorico();}
   if(v==="usuarios")carregarUsuarios();if(v==="ocorrencias")ocCarregar();
-  $("#v-consumo").hidden=!v.startsWith("consumo-");if(v.startsWith("consumo-"))consAbrir(v.slice(8));}
+  const rel=v.startsWith("consumo-")?v.slice(8):v==="excessos"?"excessos":null;$("#v-relatorio").hidden=!rel;if(rel)relAbrir(rel);}
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;history.replaceState(null,"","#"+b.dataset.v);aba(b.dataset.v);});
 addEventListener("hashchange",()=>{if(perfil)aba(location.hash.slice(1));});
 
@@ -2299,7 +2311,7 @@ async function entrar(){
   try{await carregar();}catch(e){if(e.message!=="SESSAO_EXPIRADA"){tela("vLogin");setMsg("#lMsg",msgErr(e),true);}return;}
   if(perfil.troca_senha){abrirSenha(true);return;}
   $("#whoName").textContent=perfil.nome;$("#whoRole").textContent=PAPEL[perfil.papel]||perfil.papel;lyQuem();
-  $("#tabReg").hidden=!canReg();$("#tabCad").hidden=!canReg();$("#tabUsr").hidden=!canAdmin();$("#tabOc").hidden=!ocPode();
+  $("#tabReg").hidden=!canReg();$("#tabCad").hidden=!canReg();$("#tabUsr").hidden=!canAdmin();$("#tabOc").hidden=!ocPode();["#tabConsCol","#tabConsTra","#tabConsCam","#navSubCons"].forEach(x=>$(x).hidden=!relPode("consumo"));["#tabExc","#navSubExc"].forEach(x=>$(x).hidden=!relPode("excessos"));
   $("#mQuando").value=toLocalInput(new Date());$("#tSaida").value=toLocalInput(new Date());$("#trQuando").value=toLocalInput(new Date());
   lyGrupos();tela("vApp");aba(location.hash.slice(1));
   if(perfil.papel==="consulta")banner("Seu acesso é de <b>consulta</b>: você acompanha o painel e o histórico, sem registrar molhagens.");
