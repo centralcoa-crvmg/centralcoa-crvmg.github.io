@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#061a2e">
 <script>/* tema escuro por padrão; o claro fica no menu do usuário */try{document.documentElement.dataset.theme=localStorage.getItem("molh_tema")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Carlito:wght@700&display=swap">
 <script>
   /* ============ CONFIGURAÇÃO — mesmo projeto Supabase do sistema fadiga ============ */
   window.SUPABASE_URL = "https://xafbnwjxypdzizntkboh.supabase.co";
@@ -442,8 +442,8 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 .ct-fontes{margin:0;font-size:13px;color:var(--muted)}.ct-fontes .av{color:var(--warn)}.ct-fontes .er{color:var(--late)}
 .ct-res{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sombra,none);display:flex;flex-direction:column;gap:10px}
 .ct-res-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ct-res-h .spacer{flex:1}
-.ct-res-c{display:grid;grid-template-columns:minmax(0,640px) minmax(240px,1fr);gap:12px;align-items:start}
-.ct-res-c canvas{width:100%;height:auto;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.ct-res-c{display:grid;grid-template-columns:minmax(0,374px) minmax(240px,1fr);gap:12px;align-items:start}
+.ct-res-c canvas{width:100%;max-width:374px;height:auto;background:#fff;border-radius:4px}
 .ct-res-c textarea{font:400 13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:260px}
 @media (max-width:900px){.ct-res-c{grid-template-columns:1fr}}
 .ct-chk span{display:flex;align-items:center;gap:6px;min-height:40px;color:var(--fg)}.ct-chk input{width:18px;height:18px}
@@ -2993,31 +2993,33 @@ $("#ctGerar").addEventListener("click",async()=>{const F=CT.frente;if(!F)return 
 $("#ctCam").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ctMot").focus();}});
 $("#ctMot").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ctGerar").click();}});
 /* imagem no modelo da planilha (CONTINGÊNCIA DE CARGAS) */
-function ctDesenhar(cv,x,k){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora"),tra=MQ.filter(m=>m.tipo!=="Colhedora"),temTurno=MQ.some(m=>m.fonte==="turno"),temUlt=MQ.some(m=>m.fonte==="ultimo");
-  const info=[["Nº contingência",String(x.numero)],["Data",ctDataBR(x.dia)],["Turno",x.turno?`${x.turno}${x.turno_ini?` (${ctHM(x.turno_ini)}–${ctHM(new Date(x.turno_ini).getTime()+8*36e5)})`:""}`:"—"],
-    ["Nº ordem de corte",x.ordem_corte||"—"],["Frente",String(x.frente)],["Fazenda",x.fazenda||"—"],["Caminhão",x.caminhao||"—"],["Cód. do motorista",x.motorista||"—"]];
-  const W=680,rh=30,top=10,cab=74,x0=12,x1=W-12,xl=x0+170,xf=xl+80,xc=xf+96,secs=(col.length?col.length+1:0)+(tra.length?tra.length+1:0),H=top+cab+rh*(info.length+secs)+40+(temTurno?15:0)+(temUlt?15:0);k=k||2;
-  cv.width=W*k;cv.height=H*k;const c=cv.getContext("2d");c.setTransform(k,0,0,k,0,0);c.fillStyle="#fff";c.fillRect(0,0,W,H);c.textBaseline="middle";
-  const F=(w,sz)=>`${w} ${sz}px 'IBM Plex Sans',Arial,sans-serif`,fit=(t,max,w,sz)=>{let f=sz;c.font=F(w,f);while(c.measureText(t).width>max&&f>9){f--;c.font=F(w,f);}};
-  const L=typeof PAR_IMGS!=="undefined"&&PAR_IMGS["logo-crv"];if(L&&L.complete&&L.naturalWidth){const lw=104;c.drawImage(L,x0+2,top+(cab-lw*L.naturalHeight/L.naturalWidth)/2,lw,lw*L.naturalHeight/L.naturalWidth);}
-  c.fillStyle="#1f3864";c.textAlign="center";c.font=F(700,21);c.fillText("CONTINGÊNCIA DE CARGAS",W/2+10,top+24);c.font=F(500,13);c.fillStyle="#44546a";c.fillText("C.O.A · Centro de Operações Agrícolas",W/2+10,top+48);
-  c.fillStyle="#1f3864";c.fillRect(x1-92,top+6,92,cab-14);c.fillStyle="#fff";fit(String(x.numero),80,700,38);c.fillText(String(x.numero),x1-46,top+6+(cab-14)/2+2);
-  let y=top+cab;const linha=(a,b,bg)=>{c.fillStyle=bg;c.fillRect(x0,y,x1-x0,rh);c.fillStyle="#111";c.textAlign="left";c.font=F(500,14);c.fillText(a,x0+8,y+rh/2+1);
-    fit(b,x1-xl-14,600,15);c.fillText(b,xl+8,y+rh/2+1);y+=rh;};
-  const y0=y;info.forEach(([a,b])=>linha(a,b,"#f2f2f2"));
-  const sec=(tit,L2,bg,nome)=>{if(!L2.length)return;c.fillStyle=bg;c.fillRect(x0,y,x1-x0,rh);c.fillStyle="#1f3864";c.textAlign="left";c.font=F(700,14);c.fillText(tit,x0+8,y+rh/2+1);
-    c.font=F(600,12);c.fillText("FROTA",xl+8,y+rh/2+1);c.fillText("CÓDIGO",xf+8,y+rh/2+1);c.fillText("OPERADOR",xc+8,y+rh/2+1);y+=rh;
-    L2.forEach((m,i)=>{c.fillStyle="#fff";c.fillRect(x0,y,x1-x0,rh);c.fillStyle="#111";c.font=F(500,14);c.fillText(`${nome} ${String(i+1).padStart(2,"0")}`,x0+8,y+rh/2+1);
-      c.font=F(700,15);c.fillText(String(m.frota),xl+8,y+rh/2+1);const cod=m.operador?ctCod(m):"";fit(cod||"—",xc-xf-14,700,15);c.fillText(cod||"—",xf+8,y+rh/2+1);
-      const op=(m.operador||"—").toUpperCase()+(m.fonte==="turno"?" *":m.fonte==="ultimo"?" **":"");fit(op,x1-xc-14,500,14);c.fillText(op,xc+8,y+rh/2+1);y+=rh;});};
-  sec("COLHEDORAS",col,"#e2efda","Colhedora");sec("TRANSBORDOS",tra,"#dae3f3","Transbordo");
-  c.strokeStyle="#1b1b1b";c.lineWidth=1.2;c.strokeRect(x0,y0,x1-x0,y-y0);c.beginPath();for(let yy=y0+rh;yy<y;yy+=rh){c.moveTo(x0,yy);c.lineTo(x1,yy);}c.moveTo(xl,y0);c.lineTo(xl,y);
-  let ys=y0+rh*info.length;const vl=n=>{for(const xx of [xf,xc]){c.moveTo(xx,ys+rh);c.lineTo(xx,ys+rh*(n+1));}ys+=rh*(n+1);};if(col.length)vl(col.length);if(tra.length)vl(tra.length);c.stroke();
-  c.lineWidth=2.4;c.beginPath();c.moveTo(x0,y0+rh*info.length);c.lineTo(x1,y0+rh*info.length);if(col.length&&tra.length){const yt=y0+rh*(info.length+col.length+1);c.moveTo(x0,yt);c.lineTo(x1,yt);}c.stroke();
-  c.fillStyle="#6b7280";c.font=F(400,11);c.textAlign="left";const mo=x.monit&&x.monit.importado_em?` · operadores pelo monit (importado ${ctDM(x.monit.importado_em)} ${ctHM(x.monit.importado_em)})`:x.monit?" · operadores pelo monit":"";
-  let yr=y+20;if(temTurno){c.fillText("* operador do turno (sem leitura no monit na hora da carga)",x0,yr);yr+=15;}
-  if(temUlt){c.fillText("** último operador que rodou na frota (sem operador no monit no turno)",x0,yr);yr+=15;}
-  c.fillText(`Gerado na Central COA por ${x.criado_por_nome||"—"} em ${ctDM(x.criado_em)} ${ctHM(x.criado_em)}${mo}`,x0,yr);}
+/* imagem IGUAL à aba de contingência da planilha ENTRADA DE CANA (pedido do usuário, 07/12/2026): mesmas medidas em pixels
+   (tirada da imagem da planilha, 299 x 511 com 4+4 máquinas), mesmas cores, textos e fonte (Calibri negrito; sem Calibri no
+   aparelho, Carlito, que tem as mesmas medidas). Gerada em 3x para ficar nítida. Operador: só o código (sem código na lista, o nome). */
+const CT_FONTE="Calibri, Carlito, Arial, sans-serif";
+async function ctFonte(){try{if(document.fonts&&document.fonts.load)await Promise.race([document.fonts.load("700 12px Carlito"),new Promise(r=>setTimeout(r,2500))]);}catch(e){}}
+const ctOpCel=m=>m.operador?(ctCod(m)||String(m.operador).toUpperCase()):"";
+function ctDesenhar(cv,x,k){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora"),tra=MQ.filter(m=>m.tipo!=="Colhedora"),L=[];
+  col.forEach((m,i)=>{const n=String(i+1).padStart(2,"0");L.push({a:`Colhedora ${n}:`,b:String(m.frota),bg:"#FFF2CC",c:1},{a:`Operador Colhedora ${n}:`,b:ctOpCel(m),bg:"#FFFFFF",c:1});});
+  tra.forEach((m,i)=>{const n=String(i+1).padStart(2,"0");L.push({a:`Transbordo ${n}:`,b:String(m.frota),bg:"#DDEBF7"},{a:`Operador Transbordo ${n}:`,b:ctOpCel(m),bg:"#FFFFFF"});});
+  const N=L.length,W=299,H=239+17*N;k=k||3;cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext("2d");c.setTransform(k,0,0,k,0,0);
+  const PR="#000000",AZ="#002060",ret=(x0,y0,w,h,cor)=>{c.fillStyle=cor;c.fillRect(x0,y0,w,h);};
+  const txt=(t,cx,y,sz,cor,max)=>{t=String(t??"");if(!t)return;let f=sz;c.font=`700 ${f}px ${CT_FONTE}`;if(max)while(c.measureText(t).width>max&&f>6){f-=.5;c.font=`700 ${f}px ${CT_FONTE}`;}
+    c.fillStyle=cor;c.textAlign="center";c.textBaseline="alphabetic";c.fillText(t,cx,y);};
+  ret(0,0,W,H,"#FFFFFF");
+  /* cabeçalho */
+  txt("CONTIGÊNCIA DE CARGAS",149.5,20,16.2,AZ);txt("C.O.A",150,66,26.2,AZ);txt("Centro de operações agrícolas",148.5,86,13.7,AZ);
+  /* dados (linhas de 14 px + 2 px de grade) */
+  const info=[["Nº Contingencia",x.numero],["DATA",ctDataBR(x.dia)],["Nº Ordem de Corte:",x.ordem_corte||""],["Frente:",x.frente],["Fazenda:",x.fazenda||""],["Cód do Motorista",x.motorista||""]];
+  info.forEach(([a,b],i)=>{const y=90+16*i;if(i===2)ret(176,y,88,14,"#FFFF00");txt(a,105.5,y+12,11.7,PR,136);txt(b,221,y+12,11.7,PR,84);});
+  /* máquinas (linhas de 15 px + 2 px de grade) */
+  L.forEach((r,j)=>{const y=218+17*j;ret(35,y,139,15,r.bg);ret(176,y,88,15,r.bg);txt(r.a,105.5,y+12,11.7,PR,136);txt(r.b,221,y+12,11.7,PR,84);});
+  /* grade: preta, 2 px; no bloco das colhedoras a linha da coluna de valores é cinza-azulada, como na planilha */
+  for(let i=0;i<=6;i++)ret(33,88+16*i,233,2,PR);ret(33,216,233,2,PR);
+  L.forEach((r,j)=>{const y=233+17*j;ret(33,y,233,2,PR);if(r.c)ret(176,y,88,2,"#44546A");});
+  const yF=218+17*N;ret(33,88,2,yF-88,PR);ret(264,88,2,yF-88,PR);ret(174,88,2,98,PR);if(N)ret(174,216,2,yF-216,PR);
+  /* moldura */
+  ret(3,3,293,2,PR);ret(3,H-4,293,2,PR);ret(3,3,2,H-5,PR);ret(294,3,2,H-5,PR);}
 const ctFonteTxt=m=>m.fonte==="turno"?" (turno)":m.fonte==="ultimo"?` (último${m.ult_em?` ${ctDM(m.ult_em)} ${ctHM(m.ult_em)}`:""})`:"";
 function ctTexto(x){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora"),tra=MQ.filter(m=>m.tipo!=="Colhedora"),l=[];
   const op=m=>{if(!m.operador)return `${m.frota} – sem operador`;const cod=ctCod(m);return `${m.frota} – ${cod?"cód. "+cod:"sem cód."} – ${m.operador}${ctFonteTxt(m)}`;};
@@ -3026,7 +3028,7 @@ function ctTexto(x){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora
   if(col.length){l.push("");l.push("*COLHEDORAS*");col.forEach(m=>l.push(op(m)));}
   if(tra.length){l.push("");l.push("*TRANSBORDOS*");tra.forEach(m=>l.push(op(m)));}
   return l.join("\n").toUpperCase();}
-async function ctMostrar(x,nota){if(document.fonts&&document.fonts.ready)await document.fonts.ready;CT.atual=x;const cv=$("#ctCanvas");ctDesenhar(cv,x,2.5);
+async function ctMostrar(x,nota){if(document.fonts&&document.fonts.ready)await document.fonts.ready;await ctFonte();CT.atual=x;const cv=$("#ctCanvas");ctDesenhar(cv,x,3);
   CT.blob=await new Promise(r=>cv.toBlob(r,"image/png"));$("#ctTexto").value=ctTexto(x);$("#ctResTit").textContent=`Contingência nº ${x.numero} · Frente ${x.frente} · ${ctDataBR(x.dia)}${x.turno?" · turno "+x.turno:""}${x.excluido_em?" (excluída)":""}`;
   $("#ctResNota").textContent=nota||"";$("#ctDesfazer").hidden=true;
   const f=new File([CT.blob],ctNomeArq(x),{type:"image/png"});$("#ctComp").hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));$("#ctRes").hidden=false;$("#ctRes").scrollIntoView({behavior:"smooth",block:"nearest"});}
