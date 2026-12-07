@@ -1,0 +1,176 @@
+-- Contingência de cargas (07/12/2026). Migração "molh_contingencias".
+-- Quando o sistema da cana fica sem a informação de quem carregou o caminhão, a Central gera a contingência:
+-- escolhe 2 colhedoras e 4 transbordos da frente por rateio (quem foi menos usado no dia primeiro), tirando as frotas
+-- em manutenção no intervalo (planilha de disponibilidade do Google Drive, lida a cada 5 min pela função disp-coleta)
+-- e traz o operador de cada uma pelo monit. O número da contingência é do dia e zera à meia-noite (horário de Brasília).
+-- ambiente separa o oficial da base de teste.
+
+-- ===== histórico da situação de cada máquina (planilha de disponibilidade) =====
+-- A coleta de 5 em 5 minutos apaga e regrava disp_maquina_atual. Este gatilho guarda as mudanças de situação
+-- (OK, MAN, PREV, REF, OPE) com o início e o fim, para saber se a frota estava em manutenção num intervalo passado.
+create table if not exists public.disp_maquina_hist (
+  id bigserial primary key,
+  tipo text not null, frota int not null, frente int,
+  status text not null, motivo text,
+  desde timestamptz not null, ate timestamptz,
+  visto_em timestamptz not null default now());
+create index if not exists disp_maquina_hist_frota on public.disp_maquina_hist (frota, desde desc);
+create unique index if not exists disp_maquina_hist_aberto on public.disp_maquina_hist (tipo, frota, coalesce(frente, -1)) where ate is null;
+alter table public.disp_maquina_hist enable row level security;
+
+create or replace function public.disp__hist_lote()
+returns trigger language plpgsql security definer set search_path to 'public' as $$
+declare agora timestamptz;
+begin
+  select max(atualizado_em) into agora from novos;
+  if agora is null then return null; end if;
+  -- fecha a situação que mudou ou a frota que saiu da planilha (a parada nova começa no "parada desde", se houver)
+  update disp_maquina_hist h set ate = greatest(h.desde, least(agora, coalesce(
+      (select case when n.status <> 'OK' and n.parada_desde is not null then n.parada_desde end
+         from novos n where n.tipo = h.tipo and n.frota = h.frota and n.frente is not distinct from h.frente limit 1), agora)))
+   where h.ate is null
+     and not exists (select 1 from novos n where n.tipo = h.tipo and n.frota = h.frota
+                       and n.frente is not distinct from h.frente and n.status = h.status);
+  -- abre a situação nova
+  insert into disp_maquina_hist (tipo, frota, frente, status, motivo, desde, visto_em)
+  select distinct on (n.tipo, n.frota, n.frente) n.tipo, n.frota, n.frente, n.status, n.motivo,
+         case when n.status <> 'OK' and n.parada_desde is not null and n.parada_desde < n.atualizado_em
+              then greatest(n.parada_desde, coalesce((select max(h.ate) from disp_maquina_hist h
+                     where h.tipo = n.tipo and h.frota = n.frota and h.frente is not distinct from n.frente), n.parada_desde))
+              else n.atualizado_em end,
+         n.atualizado_em
+    from novos n
+   where not exists (select 1 from disp_maquina_hist h where h.ate is null and h.tipo = n.tipo and h.frota = n.frota
+                       and h.frente is not distinct from n.frente);
+  -- mesma situação: só acompanha o motivo
+  update disp_maquina_hist h set motivo = n.motivo, visto_em = n.atualizado_em
+    from novos n
+   where h.ate is null and h.tipo = n.tipo and h.frota = n.frota and h.frente is not distinct from n.frente
+     and h.status = n.status and h.motivo is distinct from n.motivo;
+  return null;
+exception when others then
+  -- nunca derruba a coleta por causa do histórico
+  raise warning 'disp__hist_lote: %', sqlerrm;
+  return null;
+end $$;
+revoke all on function public.disp__hist_lote() from public, anon, authenticated;
+
+drop trigger if exists disp_maquina_atual_hist on public.disp_maquina_atual;
+create trigger disp_maquina_atual_hist after insert on public.disp_maquina_atual
+  referencing new table as novos for each statement execute function public.disp__hist_lote();
+
+-- ponto de partida do histórico: a situação atual (a parada começa no "parada desde" da planilha)
+insert into public.disp_maquina_hist (tipo, frota, frente, status, motivo, desde, visto_em)
+select a.tipo, a.frota, a.frente, a.status, a.motivo,
+       case when a.status <> 'OK' and a.parada_desde is not null and a.parada_desde < a.atualizado_em then a.parada_desde else a.atualizado_em end,
+       a.atualizado_em
+  from public.disp_maquina_atual a
+ where not exists (select 1 from public.disp_maquina_hist h where h.ate is null and h.tipo = a.tipo and h.frota = a.frota
+                     and h.frente is not distinct from a.frente);
+
+-- ===== contingências =====
+create table if not exists public.molh_contingencias (
+  id bigserial primary key,
+  ambiente text not null default 'oficial' check (ambiente in ('oficial','teste')),
+  dia date not null,                       -- dia (Brasília) em que foi gerada: o contador zera à meia-noite
+  frente int not null,
+  numero int not null,                     -- nº da contingência no dia, na frente
+  numero_dia int not null,                 -- nº no dia, todas as frentes
+  carga_ini timestamptz not null, carga_fim timestamptz not null,
+  caminhao text not null default '', motorista text not null default '', ordem_corte text not null default '',
+  fazenda text not null default '', motivo text not null default '', obs text not null default '',
+  maquinas jsonb not null default '[]',    -- [{tipo:"Colhedora"|"Transbordo", frota, operador, minutos}]
+  descartadas jsonb not null default '[]', -- [{tipo, frota, motivo}]
+  monit jsonb,                             -- de onde vieram os operadores: {arqs, t0, t1, importado_por, importado_em}
+  criado_em timestamptz not null default now(), criado_por bigint, criado_por_nome text not null default '',
+  excluido_em timestamptz, excluido_por text,
+  unique (ambiente, dia, frente, numero),
+  unique (ambiente, dia, numero_dia));
+create index if not exists molh_contingencias_amb_dia on public.molh_contingencias (ambiente, dia desc, frente);
+alter table public.molh_contingencias enable row level security;
+
+create or replace function public.molh__cont_usuario(p_token text, p_ambiente text, p_gravar boolean)
+returns molh_usuarios language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios;
+begin
+  u := molh__sessao(p_token);
+  if p_ambiente not in ('oficial','teste') then raise exception 'AMBIENTE_INVALIDO'; end if;
+  if p_gravar and u.papel not in ('operador','admin') then raise exception 'SEM_PERMISSAO'; end if;
+  return u;
+end $$;
+revoke all on function public.molh__cont_usuario(text,text,boolean) from public, anon, authenticated;
+
+-- lista: contingências entre p_de e p_ate (padrão: últimos 30 dias) e o dia de hoje no horário de Brasília
+create or replace function public.molh_cont_lista(p_token text, p_ambiente text, p_de date default null, p_ate date default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, false);
+  return jsonb_build_object('hoje', hoje, 'agora', now(),
+    'registros', coalesce((select jsonb_agg(to_jsonb(c) - 'ambiente' order by c.dia desc, c.numero_dia desc)
+      from molh_contingencias c where c.ambiente = p_ambiente
+       and c.dia between coalesce(p_de, hoje - 30) and coalesce(p_ate, hoje)), '[]'));
+end $$;
+
+-- grava: o número sai aqui, dentro de uma trava por dia, para duas pessoas ao mesmo tempo não pegarem o mesmo
+create or replace function public.molh_cont_salvar(p_token text, p_ambiente text, p_dados jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; d jsonb := coalesce(p_dados,'{}'::jsonb); hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  v_fr int; v_ini timestamptz; v_fim timestamptz; v_n int; v_nd int; r molh_contingencias;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  v_fr := nullif(d->>'frente','')::int;
+  if v_fr is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  v_ini := nullif(d->>'carga_ini','')::timestamptz; v_fim := nullif(d->>'carga_fim','')::timestamptz;
+  if v_ini is null or v_fim is null or v_fim < v_ini then raise exception 'CONT_SEM_HORARIO'; end if;
+  if jsonb_typeof(d->'maquinas') <> 'array' or jsonb_array_length(d->'maquinas') = 0 then raise exception 'CONT_SEM_MAQUINAS'; end if;
+  perform pg_advisory_xact_lock(hashtext('molh_contingencias|' || p_ambiente || '|' || hoje));
+  select coalesce(max(numero),0) + 1 into v_n from molh_contingencias where ambiente = p_ambiente and dia = hoje and frente = v_fr;
+  select coalesce(max(numero_dia),0) + 1 into v_nd from molh_contingencias where ambiente = p_ambiente and dia = hoje;
+  insert into molh_contingencias (ambiente, dia, frente, numero, numero_dia, carga_ini, carga_fim, caminhao, motorista, ordem_corte,
+      fazenda, motivo, obs, maquinas, descartadas, monit, criado_por, criado_por_nome)
+  values (p_ambiente, hoje, v_fr, v_n, v_nd, v_ini, v_fim, left(coalesce(d->>'caminhao',''),20), left(coalesce(d->>'motorista',''),30),
+      left(coalesce(d->>'ordem_corte',''),30), left(coalesce(d->>'fazenda',''),40), left(coalesce(d->>'motivo',''),120), left(coalesce(d->>'obs',''),300),
+      d->'maquinas', coalesce(d->'descartadas','[]'::jsonb), d->'monit', u.id, coalesce(u.nome, u.usuario))
+  returning * into r;
+  return to_jsonb(r) - 'ambiente';
+end $$;
+
+-- exclui (fica marcada e sai do contador; o número não é reaproveitado)
+create or replace function public.molh_cont_excluir(p_token text, p_ambiente text, p_id bigint)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  update molh_contingencias set excluido_em = now(), excluido_por = coalesce(u.nome, u.usuario)
+   where id = p_id and ambiente = p_ambiente and excluido_em is null;
+  if not found then raise exception 'NAO_ENCONTRADO'; end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- situação das máquinas na planilha de disponibilidade: a atual e a manutenção (MAN, PREV ou REF) no intervalo
+create or replace function public.molh_cont_disp(p_token text, p_ambiente text, p_ini timestamptz, p_fim timestamptz)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, false);
+  return jsonb_build_object(
+    'atualizado_em', (select max(atualizado_em) from disp_maquina_atual),
+    'ultima_coleta', (select jsonb_build_object('em', executado_em, 'ok', ok, 'arquivo_modificado', arquivo_modificado)
+                        from disp_coleta_log order by executado_em desc limit 1),
+    'maquinas', coalesce((select jsonb_agg(jsonb_build_object('tipo', a.tipo, 'frota', a.frota, 'frente', a.frente, 'status', a.status,
+        'parada_desde', a.parada_desde, 'motivo', a.motivo) order by a.frente, a.tipo, a.frota) from disp_maquina_atual a), '[]'),
+    'manutencao', coalesce((select jsonb_agg(jsonb_build_object('tipo', h.tipo, 'frota', h.frota, 'frente', h.frente, 'status', h.status,
+        'motivo', h.motivo, 'desde', h.desde, 'ate', h.ate) order by h.frota, h.desde)
+      from disp_maquina_hist h
+     where h.status in ('MAN','PREV','REF') and h.desde <= p_fim and coalesce(h.ate, 'infinity'::timestamptz) >= p_ini), '[]'));
+end $$;
+
+revoke all on function public.molh_cont_lista(text,text,date,date) from public;
+revoke all on function public.molh_cont_salvar(text,text,jsonb) from public;
+revoke all on function public.molh_cont_excluir(text,text,bigint) from public;
+revoke all on function public.molh_cont_disp(text,text,timestamptz,timestamptz) from public;
+grant execute on function public.molh_cont_lista(text,text,date,date) to anon, authenticated;
+grant execute on function public.molh_cont_salvar(text,text,jsonb) to anon, authenticated;
+grant execute on function public.molh_cont_excluir(text,text,bigint) to anon, authenticated;
+grant execute on function public.molh_cont_disp(text,text,timestamptz,timestamptz) to anon, authenticated;

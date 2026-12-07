@@ -76,5 +76,17 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Frota › **Abastecimento** (04/12/2026): abre dentro da Central COA o projeto "Abastecimento da Frota" (https://juliagusmao-crv.github.io/abastecimento/, GitHub e Firebase de juliagusmao-crv, login próprio). Liberação na coluna Relatórios, caixa Abastecimento (`rel_abastecimento`).
 - Acesso por liberação de usuário, separado para Consumo e Excessos (tela Usuários, coluna Relatórios; `molh_usuarios.rel_consumo`/`rel_excessos`, `supabase/relatorios_acesso.sql`). Ninguém tem acesso automático.
 
+## Contingência de cargas (07/12/2026, em teste)
+- Frota › **Contingência**: quando o sistema da cana fica sem a informação de quem carregou, a Central gera a contingência no lugar das abas "CONTIG FRENTE N" da planilha ENTRADA DE CANA.
+- Preenche frente, data e horário da carga (de/até), caminhão, código do motorista, ordem de corte, fazenda e motivo (lista da planilha). Fazenda e ordem de corte ficam lembradas por frente no navegador.
+- **Rateio**: 2 colhedoras e 4 transbordos da frente (quantidades editáveis), primeiro as menos usadas em contingências no dia; empate: a usada há mais tempo e depois a com mais motor ligado no intervalo.
+- **Fora do rateio**: frota em manutenção no intervalo (MAN, PREV ou REF na planilha de disponibilidade "Plantio-Colheita-Preparo.xlsm" do Drive de disponibilidade.crv@gmail.com, lida a cada 5 min pela função `disp-coleta`; ou grupo de manutenção/reforma no monit). Ficam desmarcadas, mas dá para marcar, as que estavam com o motor desligado ou sem leitura no monit. Antes de salvar dá para marcar, desmarcar e incluir outra frota.
+- **Operador**: pelo monit salvo para todos no Monit RPM (quem mais operou a frota no intervalo, com 10 min de folga). Se o monit não cobrir o horário, avisa para importar um mais novo; sem monit, as frotas vêm da planilha, sem operador.
+- **Número e contador**: nº do dia na frente (como nas abas da planilha) e nº do dia geral; o contador do topo mostra as do dia, total e por frente, e zera à meia-noite (horário de Brasília). Excluir tira do contador; o número não é reaproveitado.
+- Saída: imagem no modelo da planilha (Copiar, Baixar, Compartilhar) e texto para o WhatsApp. Histórico com filtro, ver de novo, excluir e exportar CSV.
+- Acesso: todos os perfis veem; gerar e excluir, operador e administrador.
+- Banco: `supabase/contingencia.sql` (`molh_contingencias` com `ambiente`, funções `molh_cont_lista`, `molh_cont_salvar`, `molh_cont_excluir`, `molh_cont_disp`). Histórico da disponibilidade: `disp_maquina_hist`, gravado por um gatilho em `disp_maquina_atual` a cada leitura da planilha (começou em 07/12/2026; antes disso vale o "parada desde" da planilha).
+- A leitura de 5 em 5 minutos da planilha de disponibilidade (agendamento `disp-coleta-5min` no pg_cron, chave no cofre `disp_coleta_chave`) foi religada em 07/12/2026; estava parada desde 03/11/2026.
+
 ## Base de teste
 - https://centralcoa-crvmg.github.io/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).

@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nenhuma no momento.
+- 07/12/2026: `20_contingencia.py` Frota › **Contingência** (contingência de cargas, no lugar das abas CONTIG FRENTE da planilha ENTRADA DE CANA): frente, data e horário da carga, caminhão, motorista, ordem de corte, fazenda e motivo; "Gerar contingência" faz o rateio de 2 colhedoras e 4 transbordos da frente (quem foi menos usado no dia primeiro), tira as frotas em manutenção no intervalo (MAN, PREV ou REF na planilha de disponibilidade do Drive, ou grupo de manutenção no monit) e traz o operador de cada uma pelo monit salvo no Monit RPM. Dá para trocar as frotas antes de salvar. Salvar dá o número do dia (por frente e geral), a imagem e o texto. Contador do dia no topo, zera à meia-noite. Histórico com ver, excluir e CSV. Na base de teste grava na área "teste" (`molh_cont_*` com `p_ambiente` teste liberado em `gerar_teste.py`).
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
