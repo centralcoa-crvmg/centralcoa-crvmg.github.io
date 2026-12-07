@@ -414,3 +414,39 @@ revoke all on function public.molh_cont_ultimos(text,text,jsonb) from public;
 grant execute on function public.molh_cont_oper_lista(text,text) to anon, authenticated;
 grant execute on function public.molh_cont_oper_importar(text,text,jsonb,text) to anon, authenticated;
 grant execute on function public.molh_cont_ultimos(text,text,jsonb) to anon, authenticated;
+
+-- ===== máquinas fixas por frente (07/12/2026) =====
+-- Pedido do usuário: frentes 11 e 20 usam sempre as mesmas máquinas e operadores (conforme as abas CONTIG FRENTE 11/20 da
+-- planilha ENTRADA DE CANA). Frente com "fixas" não sorteia: a contingência sai com essas máquinas e códigos, na ordem.
+alter table public.molh_cont_frentes add column if not exists fixas jsonb not null default '[]'::jsonb;
+
+create or replace function public.molh_cont_frente_fixas(p_token text, p_ambiente text, p_frente int, p_fixas jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; v jsonb := coalesce(p_fixas, '[]'::jsonb);
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  if p_frente is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  if jsonb_typeof(v) <> 'array' or jsonb_array_length(v) > 24 then raise exception 'CONT_FIXAS_INVALIDAS'; end if;
+  if exists (select 1 from jsonb_array_elements(v) e
+             where coalesce(e->>'tipo','') not in ('Colhedora','Transbordo') or coalesce(trim(e->>'frota'),'') !~ '^[0-9]{1,10}$'
+                or coalesce(trim(e->>'codigo'),'') !~ '^[0-9]{0,12}$') then raise exception 'CONT_FIXAS_INVALIDAS'; end if;
+  v := coalesce((select jsonb_agg(jsonb_build_object('tipo', e->>'tipo', 'frota', trim(e->>'frota'), 'codigo', coalesce(trim(e->>'codigo'),'')) order by o)
+                   from jsonb_array_elements(v) with ordinality x(e, o)), '[]'::jsonb);
+  insert into molh_cont_frentes (ambiente, frente, fixas, atualizado_em, atualizado_por)
+    values (p_ambiente, p_frente, v, now(), coalesce(u.nome, u.usuario))
+    on conflict (ambiente, frente) do update set fixas = excluded.fixas, atualizado_em = now(), atualizado_por = excluded.atualizado_por;
+  return (select to_jsonb(f) - 'ambiente' from molh_cont_frentes f where f.ambiente = p_ambiente and f.frente = p_frente);
+end $$;
+revoke all on function public.molh_cont_frente_fixas(text,text,int,jsonb) from public;
+grant execute on function public.molh_cont_frente_fixas(text,text,int,jsonb) to anon, authenticated;
+
+-- padrão da planilha (abas CONTIG FRENTE 11 e 20, linhas visíveis; turno 07:00 - 15:20 / 15:00 - 23:20 / 23:00 - 07:00)
+insert into public.molh_cont_frentes (ambiente, frente, ordem_corte, fazenda, troca_turno, fixas, atualizado_por)
+select a.amb, f.frente, f.oc, f.faz, '07:00', f.fixas, 'Planilha ENTRADA DE CANA'
+from (values ('oficial'),('teste')) a(amb),
+     (values (11, '2594', '9398', '[{"tipo":"Colhedora","frota":"46526","codigo":"6025360"},{"tipo":"Transbordo","frota":"46545","codigo":"6025359"},{"tipo":"Transbordo","frota":"46547","codigo":"6025359"},{"tipo":"Transbordo","frota":"46548","codigo":"6025359"}]'::jsonb),
+             (20, '2588', '9379', '[{"tipo":"Colhedora","frota":"22510","codigo":"6025447"},{"tipo":"Colhedora","frota":"22525","codigo":"6024799"},{"tipo":"Transbordo","frota":"22271","codigo":"6025454"},{"tipo":"Transbordo","frota":"22270","codigo":"6024798"},{"tipo":"Transbordo","frota":"22220","codigo":"6024807"}]'::jsonb)) f(frente, oc, faz, fixas)
+on conflict (ambiente, frente) do update set fixas = excluded.fixas, troca_turno = excluded.troca_turno,
+  ordem_corte = case when public.molh_cont_frentes.ordem_corte = '' then excluded.ordem_corte else public.molh_cont_frentes.ordem_corte end,
+  fazenda = case when public.molh_cont_frentes.fazenda = '' then excluded.fazenda else public.molh_cont_frentes.fazenda end,
+  atualizado_em = now(), atualizado_por = excluded.atualizado_por;

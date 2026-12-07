@@ -428,7 +428,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 .ct-padroes summary{cursor:pointer;font-weight:600;font-size:14px}.ct-padroes summary .note{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
 .ct-padroes .tablebox{margin-top:10px}.ct-padroes td{padding:6px 8px;vertical-align:middle}.ct-padroes td input{max-width:200px;padding:7px 8px}.ct-padroes td input[type=time]{max-width:130px}
 .ct-padroes td.fr{font-weight:700;white-space:nowrap}.ct-padroes td small{color:var(--muted)}.ct-padroes input.mudou{background:color-mix(in srgb,#f1c232 30%,var(--bg));border-color:#d6a400}
-.ct-padroes td.sem small{color:var(--warn)}
+.ct-padroes td.sem small{color:var(--warn)}.ct-padroes input.ct-fixas{min-width:260px}
 .ct-opsinfo{margin:10px 0 6px;line-height:2}.ct-opscol{width:auto;max-width:260px;padding:3px 6px;margin:0 4px}.ct-opsbusca{max-width:260px}#ctOpsRes:empty{display:none}#ctOpsRes{margin-top:8px;max-height:320px;overflow:auto}
 .ct-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sombra,none)}
 .ct-form[hidden]{display:none}.ct-form .ct-frentes{grid-column:1/-1}.ct-form .ct-mot{grid-column:span 2}
@@ -943,7 +943,7 @@ const ERROS={
   OC_SEM_MOTIVO_DESCARTE:"Informe o motivo do descarte.",
   OC_SEM_MEDIDA:"Escolha a medida.",
   PAR_SEM_DATA:"Informe a data.",
-  CONT_SEM_FRENTE:"Escolha a frente.",CONT_SEM_HORARIO:"Informe o horário da carga (de e até).",CONT_SEM_MAQUINAS:"Nenhuma frota disponível nessa frente.",CONT_TURNO_INVALIDO:"Troca de turno inválida: use HH:MM (ex.: 05:20).",CONT_FRENTE_SEM_FROTAS:"A planilha de disponibilidade não tem colhedoras nem transbordos nessa frente.",CONT_LISTA_INVALIDA:"Lista inválida: cada linha precisa do código (só números) e do nome.",PAR_SEM_FRENTE:"Escolha a frente.",PAR_SEM_TURNO:"Escolha o turno.",
+  CONT_SEM_FRENTE:"Escolha a frente.",CONT_SEM_HORARIO:"Informe o horário da carga (de e até).",CONT_SEM_MAQUINAS:"Nenhuma frota disponível nessa frente.",CONT_TURNO_INVALIDO:"Troca de turno inválida: use HH:MM (ex.: 05:20).",CONT_FRENTE_SEM_FROTAS:"A planilha de disponibilidade não tem colhedoras nem transbordos nessa frente.",CONT_FIXAS_INVALIDAS:"Máquinas fixas inválidas: use C ou T, a frota e o código (ex.: C 46526 6025360; T 46545 6025359).",CONT_LISTA_INVALIDA:"Lista inválida: cada linha precisa do código (só números) e do nome.",PAR_SEM_FRENTE:"Escolha a frente.",PAR_SEM_TURNO:"Escolha o turno.",
   OC_SEM_DIAS_SUSPENSAO:"Informe quantos dias de suspensão.",
   OC_DIAS_SUSPENSAO_INVALIDO:"Dias de suspensão: use um número de 1 a 365.",
   SO_TESTE:"Só dá para excluir ocorrências na base de teste. No sistema oficial, use a etapa Descartada.",
@@ -2805,7 +2805,8 @@ const ctNomeK=t=>ctNorm(t).replace(/[^A-Z ]/g," ").replace(/\s+/g," ").trim();
 const ctNomeK2=t=>ctNomeK(t).split(" ").filter(w=>!["DA","DE","DO","DAS","DOS","E"].includes(w)).join(" ");
 function ctOpsMontar(r){const L=(r&&r.lista)||[],m1=new Map(),m2=new Map(),put=(m,k,c)=>{if(k)(m.get(k)||m.set(k,new Set()).get(k)).add(c);};
   for(const [c,n] of L){put(m1,ctNomeK(n),String(c));put(m2,ctNomeK2(n),String(c));}
-  CT.ops={ok:true,lista:L,m1,m2,info:(r&&r.info)||null};CT.codCache=new Map();ctOpsRender();}
+  CT.ops={ok:true,lista:L,m1,m2,porCod:new Map(L.map(([c,n])=>[String(c),n])),info:(r&&r.info)||null};CT.codCache=new Map();ctOpsRender();}
+const ctNomeCod=c=>(c&&CT.ops.porCod&&CT.ops.porCod.get(String(c)))||"";
 function ctCodigo(nome){if(!nome||!CT.ops.lista.length)return "";const k=ctNomeK(nome);if(!k)return "";if(CT.codCache.has(k))return CT.codCache.get(k);
   const um=st=>st&&st.size===1?[...st][0]:"";let c="";const a=CT.ops.m1.get(k),b=a?null:CT.ops.m2.get(ctNomeK2(nome));
   if(a)c=um(a);else if(b)c=um(b);
@@ -2888,14 +2889,21 @@ $("#ctAgora").addEventListener("click",()=>{CT.horaManual=false;ctHoraAuto();ctC
 function ctPadRender(){const pode=canReg(),F=CT.frentes||[],setadas=F.filter(x=>x.ordem_corte||x.fazenda).length,semT=CT_FRENTES.filter(f=>!(ctPad(f)||{}).troca_turno);
   $("#ctPadNota").textContent=`${setadas} de ${CT_FRENTES.length} com ordem de corte/fazenda${semT.length?` · sem troca de turno: F${semT.join(", F")} (usando ${CT_TROCA_PADRAO})`:""}`;
   if((!setadas||semT.length)&&pode&&!CT.padAberto){CT.padAberto=true;$("#ctPadroes").open=true;}
+  const fxt=P=>(P.fixas||[]).map(x=>`${x.tipo==="Colhedora"?"C":"T"} ${x.frota}${x.codigo?" "+x.codigo:""}`).join("; ");
   const tt=t=>{if(!t)return "";const [h,m]=t.split(":").map(Number);return [0,8,16].map(k=>String((h+k)%24).padStart(2,"0")+":"+String(m).padStart(2,"0")).join(" / ");};
-  $("#ctPadTab").innerHTML=`<thead><tr><th>Frente</th><th>Troca de turno (A)</th><th>Turnos A / B / C</th><th>Nº ordem de corte</th><th>Fazenda</th><th>Atualizado</th>${pode?"<th></th>":""}</tr></thead><tbody>${CT_FRENTES.map(f=>{const P=ctPad(f)||{};
-    return `<tr data-padf="${f}"><td class="fr">Frente ${f}</td><td>${pode?`<input type="time" data-padk="troca_turno" value="${esc(P.troca_turno||"")}" aria-label="Troca de turno da frente ${f}">`:esc(P.troca_turno||"—")}</td><td class="${P.troca_turno?"":"sem"}"><small>${P.troca_turno?tt(P.troca_turno):`não informado (usando ${tt(CT_TROCA_PADRAO)})`}</small></td><td>${pode?`<input data-padk="ordem_corte" value="${esc(P.ordem_corte||"")}" inputmode="numeric" maxlength="14" aria-label="Ordem de corte da frente ${f}">`:esc(P.ordem_corte||"—")}</td><td>${pode?`<input data-padk="fazenda" value="${esc(P.fazenda||"")}" maxlength="30" aria-label="Fazenda da frente ${f}">`:esc(P.fazenda||"—")}</td><td><small>${P.atualizado_em?`${esc(P.atualizado_por||"—")} ${ctDM(P.atualizado_em)} ${ctHM(P.atualizado_em)}`:"—"}</small></td>${pode?`<td><button class="btn small" type="button" data-padsalvar="${f}" hidden>Salvar</button></td>`:""}</tr>`;}).join("")}</tbody>`;}
+  $("#ctPadTab").innerHTML=`<thead><tr><th>Frente</th><th>Troca de turno (A)</th><th>Turnos A / B / C</th><th>Nº ordem de corte</th><th>Fazenda</th><th>Máquinas fixas <small>(C/T frota código)</small></th><th>Atualizado</th>${pode?"<th></th>":""}</tr></thead><tbody>${CT_FRENTES.map(f=>{const P=ctPad(f)||{};
+    return `<tr data-padf="${f}"><td class="fr">Frente ${f}</td><td>${pode?`<input type="time" data-padk="troca_turno" value="${esc(P.troca_turno||"")}" aria-label="Troca de turno da frente ${f}">`:esc(P.troca_turno||"—")}</td><td class="${P.troca_turno?"":"sem"}"><small>${P.troca_turno?tt(P.troca_turno):`não informado (usando ${tt(CT_TROCA_PADRAO)})`}</small></td><td>${pode?`<input data-padk="ordem_corte" value="${esc(P.ordem_corte||"")}" inputmode="numeric" maxlength="14" aria-label="Ordem de corte da frente ${f}">`:esc(P.ordem_corte||"—")}</td><td>${pode?`<input data-padk="fazenda" value="${esc(P.fazenda||"")}" maxlength="30" aria-label="Fazenda da frente ${f}">`:esc(P.fazenda||"—")}</td><td>${pode?`<input class="ct-fixas" data-padk="fixas" value="${esc(fxt(P))}" placeholder="sorteio (sem fixas)" aria-label="Máquinas fixas da frente ${f}">`:esc(fxt(P)||"sorteio")}</td><td><small>${P.atualizado_em?`${esc(P.atualizado_por||"—")} ${ctDM(P.atualizado_em)} ${ctHM(P.atualizado_em)}`:"—"}</small></td>${pode?`<td><button class="btn small" type="button" data-padsalvar="${f}" hidden>Salvar</button></td>`:""}</tr>`;}).join("")}</tbody>`;}
+/* máquinas fixas: "C 46526 6025360; T 46545 6025359" (C = colhedora, T = transbordo, frota, código do operador) */
+function ctFixasLer(t){const L=[];for(const p of String(t||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean)){const m=p.match(/^([CT])\s*[-:]?\s*(\d{1,10})(?:\s*[-:\/ ]\s*(\d{1,12}))?$/i);if(!m)return null;
+  L.push({tipo:m[1].toUpperCase()==="C"?"Colhedora":"Transbordo",frota:m[2],codigo:m[3]||""});}return L;}
+const ctFixasTxt=t=>{const L=ctFixasLer(t);return L?JSON.stringify(L):"?"+t;};
 $("#ctPadTab").addEventListener("input",e=>{const tr=e.target.closest("tr[data-padf]");if(!tr)return;const P=ctPad(+tr.dataset.padf)||{};let mud=false;
-  tr.querySelectorAll("input[data-padk]").forEach(i=>{const m=i.value.trim()!==(P[i.dataset.padk]||"");i.classList.toggle("mudou",m);mud=mud||m;});tr.querySelector("[data-padsalvar]").hidden=!mud;});
+  tr.querySelectorAll("input[data-padk]").forEach(i=>{const m=i.dataset.padk==="fixas"?ctFixasTxt(i.value)!==ctFixasTxt((P.fixas||[]).map(x=>`${x.tipo==="Colhedora"?"C":"T"} ${x.frota}${x.codigo?" "+x.codigo:""}`).join("; ")):i.value.trim()!==(P[i.dataset.padk]||"");i.classList.toggle("mudou",m);mud=mud||m;});tr.querySelector("[data-padsalvar]").hidden=!mud;});
 $("#ctPadTab").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=e.target.closest("tr")&&e.target.closest("tr").querySelector("[data-padsalvar]");if(b&&!b.hidden)b.click();}});
 $("#ctPadTab").addEventListener("click",async e=>{const b=e.target.closest("[data-padsalvar]");if(!b)return;const f=+b.dataset.padsalvar,tr=b.closest("tr"),v=k=>tr.querySelector(`input[data-padk="${k}"]`).value.trim();
-  b.disabled=true;try{CT.frentes=await rpc("molh_cont_frente_salvar",{p_token:token,p_ambiente:OC_AMBIENTE,p_frente:f,p_ordem_corte:v("ordem_corte"),p_fazenda:v("fazenda"),p_troca_turno:v("troca_turno")})||[];
+  const P0=ctPad(f)||{},fxEl=tr.querySelector('input[data-padk="fixas"]'),fx=fxEl?ctFixasLer(fxEl.value):null;if(fxEl&&!fx)return setMsg("#ctPadMsg",ERROS.CONT_FIXAS_INVALIDAS,true);
+  b.disabled=true;try{if(fxEl&&JSON.stringify(fx)!==JSON.stringify((P0.fixas||[]).map(x=>({tipo:x.tipo,frota:String(x.frota),codigo:String(x.codigo||"")}))))await rpc("molh_cont_frente_fixas",{p_token:token,p_ambiente:OC_AMBIENTE,p_frente:f,p_fixas:fx});
+    CT.frentes=await rpc("molh_cont_frente_salvar",{p_token:token,p_ambiente:OC_AMBIENTE,p_frente:f,p_ordem_corte:v("ordem_corte"),p_fazenda:v("fazenda"),p_troca_turno:v("troca_turno")})||[];
     ctPadRender();if(CT.frente===f)ctPreencher();ctContador();setMsg("#ctPadMsg",`Frente ${f} salva: a contingência já usa esses dados.`);}catch(err){setMsg("#ctPadMsg",msgErr(err),true);b.disabled=false;}});
 async function ctCarregar(){if(!CT.carregado){CT.carregado=true;ctHoraAuto();const h=ctHojeLocal();$("#ctfDe").value=h;$("#ctfAte").value=h;
     $("#ctGerar").hidden=!canReg();$("#ctForm").hidden=!canReg();if(!canReg())setMsg("#ctMsg","Seu perfil só consulta: gerar contingência é para operador e administrador.",true);}
@@ -2975,7 +2983,8 @@ $("#ctGerar").addEventListener("click",async()=>{const F=CT.frente;if(!F)return 
   const cam=$("#ctCam").value.trim(),mot=$("#ctMot").value.trim();if(!cam){$("#ctCam").focus();return setMsg("#ctMsg","Digite o caminhão.",true);}if(!mot){$("#ctMot").focus();return setMsg("#ctMsg","Digite o código do motorista.",true);}
   ctHoraAuto();const iv=ctIntervalo();if(!iv)return setMsg("#ctMsg",ERROS.CONT_SEM_HORARIO,true);if(iv.fim-iv.ini>12*36e5)return setMsg("#ctMsg","O intervalo passa de 12 horas. Confira o de/até.",true);
   const b=$("#ctGerar");b.disabled=true;setMsg("#ctMsg","Gerando…");
-  try{await ctMonit();await ctUltimosSync();CT.disp=await rpc("molh_cont_disp",{p_token:token,p_ambiente:OC_AMBIENTE,p_ini:new Date(iv.ini).toISOString(),p_fim:new Date(iv.fim).toISOString()});
+  try{const FX=((ctPad(F)||{}).fixas)||[];if(FX.length){await ctGerarFixa(F,iv,cam,mot,FX);return;}
+    await ctMonit();await ctUltimosSync();CT.disp=await rpc("molh_cont_disp",{p_token:token,p_ambiente:OC_AMBIENTE,p_ini:new Date(iv.ini).toISOString(),p_fim:new Date(iv.fim).toISOString()});
     await ctCarregarLista(true);const T=ctTurnoDe(F,iv.fim),L=ctCandidatos(F,iv.ini,iv.fim,T),q={Colhedora:Math.max(0,+$("#ctQC").value||0),Transbordo:Math.max(0,+$("#ctQT").value||0)};
     if(!L.length)throw new Error("CONT_FRENTE_SEM_FROTAS");const sel=ctSortear(L,q),esc_=[...sel];if(!esc_.length)throw new Error("CONT_SEM_MAQUINAS");
     const I=ctMonitInfo();let av="";if(!I.n)av="Sem monit carregado: frotas da planilha de disponibilidade, sem operador.";else if(I.t1<iv.ini)av=`O monit vai só até ${ctDM(I.t1)} ${ctHM(I.t1)}: importe um mais novo no Monit RPM para trazer quem operou na hora.`;
@@ -2992,13 +3001,23 @@ $("#ctGerar").addEventListener("click",async()=>{const F=CT.frente;if(!F)return 
   catch(err){setMsg("#ctMsg",msgErr(err),true);}finally{b.disabled=false;}});
 $("#ctCam").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ctMot").focus();}});
 $("#ctMot").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ctGerar").click();}});
+/* frente com máquinas e operadores fixos (frentes 11 e 20, pedido do usuário em 07/12/2026): sem sorteio e sem monit */
+async function ctGerarFixa(F,iv,cam,mot,FX){const T=ctTurnoDe(F,iv.fim),ord=x=>(x.tipo==="Colhedora"?0:1);
+  const maq=FX.map(x=>({tipo:x.tipo==="Colhedora"?"Colhedora":"Transbordo",frota:String(x.frota),operador:ctNomeCod(x.codigo),codigo:String(x.codigo||""),fonte:"fixa",ult_em:null,operando:null,minutos:0})).sort((a,c)=>ord(a)-ord(c));
+  const d={frente:F,turno:T.letra,turno_ini:new Date(T.ini).toISOString(),carga_ini:new Date(iv.ini).toISOString(),carga_fim:new Date(iv.fim).toISOString(),caminhao:cam,motorista:mot,
+    ordem_corte:$("#ctOC").value.trim(),fazenda:$("#ctFaz").value.trim(),motivo:"",maquinas:maq,descartadas:[],monit:null};
+  const r=await rpc("molh_cont_salvar",{p_token:token,p_ambiente:OC_AMBIENTE,p_dados:d});
+  $("#ctCam").value="";$("#ctMot").value="";CT.horaManual=false;ctHoraAuto();await ctCarregarLista(true);ctPadRender();ctPreencher();
+  const nc=maq.filter(m=>m.tipo==="Colhedora").length,nt=maq.length-nc;
+  ctFontes("");await ctMostrar(r,`Frente ${F} com máquinas e operadores fixos (padrão da frente, quadro "Turno, ordem de corte e fazenda de cada frente"): ${nc} colhedora${nc!==1?"s":""} e ${nt} transbordo${nt!==1?"s":""}.`);
+  $("#ctDesfazer").hidden=false;setMsg("#ctMsg",`Contingência nº ${r.numero} gerada (Frente ${r.frente}).`);$("#ctCam").focus();}
 /* imagem no modelo da planilha (CONTINGÊNCIA DE CARGAS) */
 /* imagem IGUAL à aba de contingência da planilha ENTRADA DE CANA (pedido do usuário, 07/12/2026): mesmas medidas em pixels
    (tirada da imagem da planilha, 299 x 511 com 4+4 máquinas), mesmas cores, textos e fonte (Calibri negrito; sem Calibri no
    aparelho, Carlito, que tem as mesmas medidas). Gerada em 3x para ficar nítida. Operador: só o código (sem código na lista, o nome). */
 const CT_FONTE="Calibri, Carlito, Arial, sans-serif";
 async function ctFonte(){try{if(document.fonts&&document.fonts.load)await Promise.race([document.fonts.load("700 12px Carlito"),new Promise(r=>setTimeout(r,2500))]);}catch(e){}}
-const ctOpCel=m=>m.operador?(ctCod(m)||String(m.operador).toUpperCase()):"";
+const ctOpCel=m=>m.codigo||(m.operador?(ctCodigo(m.operador)||String(m.operador).toUpperCase()):"");
 function ctDesenhar(cv,x,k){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora"),tra=MQ.filter(m=>m.tipo!=="Colhedora"),L=[];
   col.forEach((m,i)=>{const n=String(i+1).padStart(2,"0");L.push({a:`Colhedora ${n}:`,b:String(m.frota),bg:"#FFF2CC",c:1},{a:`Operador Colhedora ${n}:`,b:ctOpCel(m),bg:"#FFFFFF",c:1});});
   tra.forEach((m,i)=>{const n=String(i+1).padStart(2,"0");L.push({a:`Transbordo ${n}:`,b:String(m.frota),bg:"#DDEBF7"},{a:`Operador Transbordo ${n}:`,b:ctOpCel(m),bg:"#FFFFFF"});});
@@ -3017,12 +3036,13 @@ function ctDesenhar(cv,x,k){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="C
   /* grade: preta, 2 px; no bloco das colhedoras a linha da coluna de valores é cinza-azulada, como na planilha */
   for(let i=0;i<=6;i++)ret(33,88+16*i,233,2,PR);ret(33,216,233,2,PR);
   L.forEach((r,j)=>{const y=233+17*j;ret(33,y,233,2,PR);if(r.c)ret(176,y,88,2,"#44546A");});
+  txt(x.caminhao||"",149.5,205,11.7,PR,224);
   const yF=218+17*N;ret(33,88,2,yF-88,PR);ret(264,88,2,yF-88,PR);ret(174,88,2,98,PR);if(N)ret(174,216,2,yF-216,PR);
   /* moldura */
   ret(3,3,293,2,PR);ret(3,H-4,293,2,PR);ret(3,3,2,H-5,PR);ret(294,3,2,H-5,PR);}
 const ctFonteTxt=m=>m.fonte==="turno"?" (turno)":m.fonte==="ultimo"?` (último${m.ult_em?` ${ctDM(m.ult_em)} ${ctHM(m.ult_em)}`:""})`:"";
 function ctTexto(x){const MQ=x.maquinas||[],col=MQ.filter(m=>m.tipo==="Colhedora"),tra=MQ.filter(m=>m.tipo!=="Colhedora"),l=[];
-  const op=m=>{if(!m.operador)return `${m.frota} – sem operador`;const cod=ctCod(m);return `${m.frota} – ${cod?"cód. "+cod:"sem cód."} – ${m.operador}${ctFonteTxt(m)}`;};
+  const op=m=>{if(!m.operador&&!m.codigo)return `${m.frota} – sem operador`;const cod=ctCod(m);return `${m.frota} – ${cod?"cód. "+cod:"sem cód."}${m.operador?" – "+m.operador:""}${ctFonteTxt(m)}`;};
   l.push(`*CONTINGÊNCIA DE CARGAS Nº ${x.numero}*`);l.push(`DATA: ${ctDataBR(x.dia)} · FRENTE ${x.frente} · TURNO ${x.turno||"—"}`);
   l.push(`ORDEM DE CORTE: ${x.ordem_corte||"—"} · FAZENDA: ${x.fazenda||"—"}`);l.push(`CAMINHÃO: ${x.caminhao||"—"} · MOTORISTA: ${x.motorista||"—"}`);
   if(col.length){l.push("");l.push("*COLHEDORAS*");col.forEach(m=>l.push(op(m)));}
@@ -3043,7 +3063,7 @@ $("#ctDesfazer").addEventListener("click",async e=>{const b=e.currentTarget,x=CT
 /* histórico */
 function ctFiltrados(){const de=$("#ctfDe").value,ate=$("#ctfAte").value,fr=$("#ctfFrente").value,tu=$("#ctfTurno").value,exc=$("#ctfExc").checked;
   return CT.lista.filter(x=>(!de||x.dia>=de)&&(!ate||x.dia<=ate)&&(!fr||String(x.frente)===fr)&&(!tu||x.turno===tu)&&(exc||!x.excluido_em));}
-const ctMaqTxt=(x,tp)=>(x.maquinas||[]).filter(m=>(m.tipo==="Colhedora")===(tp==="Colhedora")).map(m=>{const cod=m.operador?ctCod(m):"";return `${m.frota}${m.operador?` – ${cod?cod+" ":""}${m.operador}${m.fonte==="turno"?" (turno)":m.fonte==="ultimo"?" (último)":""}`:""}`;}).join(", ");
+const ctMaqTxt=(x,tp)=>(x.maquinas||[]).filter(m=>(m.tipo==="Colhedora")===(tp==="Colhedora")).map(m=>{const cod=m.codigo||(m.operador?ctCod(m):"");return `${m.frota}${cod||m.operador?` – ${[cod,m.operador].filter(Boolean).join(" ")}${m.fonte==="turno"?" (turno)":m.fonte==="ultimo"?" (último)":m.fonte==="fixa"?" (fixa)":""}`:""}`;}).join(", ");
 function ctHist(){const L=ctFiltrados();$("#ctHistNota").textContent=`${L.length} no filtro`;
   $("#ctHist").innerHTML=L.length?`<table><thead><tr><th></th><th>Nº</th><th>Dia</th><th>Frente</th><th>Turno</th><th>Carga</th><th>Caminhão</th><th>Motorista</th><th>Ordem de corte</th><th>Fazenda</th><th>Colhedoras</th><th>Transbordos</th><th>Gerado por</th></tr></thead><tbody>${L.map(x=>`<tr class="${x.excluido_em?"exc":""}"><td><button class="btn ghost small" type="button" data-ctver="${x.id}">Ver</button>${!x.excluido_em&&canReg()?` <button class="btn danger small" type="button" data-ctdel="${x.id}">Excluir</button>`:""}</td><td><b>${x.numero}</b></td><td>${ctDataBR(x.dia)}</td><td>${x.frente}</td><td>${esc(x.turno||"—")}</td><td>${ctDM(x.carga_ini)} ${ctHM(x.carga_ini)}–${ctHM(x.carga_fim)}</td><td>${esc(x.caminhao)}</td><td>${esc(x.motorista)}</td><td>${esc(x.ordem_corte)}</td><td>${esc(x.fazenda)}</td><td class="maq">${esc(ctMaqTxt(x,"Colhedora"))}</td><td class="maq">${esc(ctMaqTxt(x,"Transbordo"))}</td><td>${esc(x.criado_por_nome)} ${ctHM(x.criado_em)}${x.excluido_em?`<br><small>excluída por ${esc(x.excluido_por||"—")}</small>`:""}</td></tr>`).join("")}</tbody></table>`:'<p class="hint" style="padding:12px">Nenhuma contingência nesse filtro.</p>';}
 ["#ctfAte","#ctfFrente","#ctfTurno","#ctfExc"].forEach(id=>$(id).addEventListener("change",ctHist));
