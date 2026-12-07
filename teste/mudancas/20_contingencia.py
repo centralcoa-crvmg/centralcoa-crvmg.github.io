@@ -94,7 +94,7 @@ R('</style>\n</head>','''.ct-topo{display:flex;flex-wrap:wrap;gap:12px;align-ite
 .ct-padroes .tablebox{margin-top:10px}.ct-padroes td{padding:6px 8px;vertical-align:middle}.ct-padroes td input{max-width:200px;padding:7px 8px}.ct-padroes td input[type=time]{max-width:130px}
 .ct-padroes td.fr{font-weight:700;white-space:nowrap}.ct-padroes td small{color:var(--muted)}.ct-padroes input.mudou{background:color-mix(in srgb,#f1c232 30%,var(--bg));border-color:#d6a400}
 .ct-padroes td.sem small{color:var(--warn)}
-.ct-opsinfo{margin:10px 0 6px}.ct-opsbusca{max-width:260px}#ctOpsRes:empty{display:none}#ctOpsRes{margin-top:8px;max-height:320px;overflow:auto}
+.ct-opsinfo{margin:10px 0 6px;line-height:2}.ct-opscol{width:auto;max-width:260px;padding:3px 6px;margin:0 4px}.ct-opsbusca{max-width:260px}#ctOpsRes:empty{display:none}#ctOpsRes{margin-top:8px;max-height:320px;overflow:auto}
 .ct-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sombra,none)}
 .ct-form[hidden]{display:none}.ct-form .ct-frentes{grid-column:1/-1}.ct-form .ct-mot{grid-column:span 2}
 .ct-form .ct-obr input{border-color:var(--water);font-size:17px;font-weight:600}
@@ -153,30 +153,37 @@ function ctOpsBusca(){const v=$("#ctOpsBusca").value,q=ctNomeK(v),d=v.replace(/\
   const L=CT.ops.lista.filter(([c,n])=>(d&&String(c).includes(d))||(q.length>=2&&ctNomeK(n).includes(q))).slice(0,30);
   el.innerHTML=L.length?`<table><thead><tr><th>Código</th><th>Nome</th></tr></thead><tbody>${L.map(([c,n])=>`<tr><td><b>${esc(c)}</b></td><td>${esc(n)}</td></tr>`).join("")}</tbody></table>`:'<p class="hint" style="padding:8px">Nada encontrado na lista.</p>';}
 $("#ctOpsBusca").addEventListener("input",ctOpsBusca);
-/* lê a planilha: a coluna do código (números) e a do nome (texto), pelo cabeçalho e pelo conteúdo */
+/* lê a planilha: a coluna do código (números) e a do nome (texto), pelo cabeçalho e pelo conteúdo; o usuário confirma ou troca as colunas.
+   Na lista do RH (CÓDIGOS_CRV.xlsx, 07/12/2026) o código do sistema da cana é a coluna "Código Pessoa", não a "Matrícula". CPF nunca entra. */
 function ctOpsLer(R){const cod=v=>/^\d{3,12}$/.test(String(v).trim().replace(/\.0+$/,"")),nom=v=>{const t=String(v).trim();return /[A-Za-zÀ-ú]{2,}\s+[A-Za-zÀ-ú]{2,}/.test(t)&&!/\d{3}/.test(t);};
   let hi=-1;for(let i=0;i<Math.min(R.length,20);i++){const r=(R[i]||[]).map(v=>String(v).toLowerCase());if(r.some(v=>/c[oó]d|matr|crach|chapa/.test(v))&&r.some(v=>/nome|operador|funcion|colaborador/.test(v))){hi=i;break;}}
   const D=R.slice(hi+1).filter(r=>r&&r.some(v=>String(v).trim()!=="")),nc=Math.max(0,...R.map(r=>(r||[]).length)),H=hi>=0?R[hi].map(v=>String(v).trim()):[];if(!D.length)return null;
   const taxa=(j,f)=>{let ok=0,t=0;for(const r of D){const v=r[j];if(v===""||v==null)continue;t++;if(f(v))ok++;}return t?ok/t*(t/D.length):0;};
-  let jc=-1,jn=-1,bc=0,bn=0;
-  for(let j=0;j<nc;j++){const h=(H[j]||"").toLowerCase(),ruim=/fun[cç][aã]o|cargo|setor|depto|se[cç][aã]o|cpf|rg|pis|frente|equip|frota/.test(h)?.5:0;
-    const tc=taxa(j,cod)+(/c[oó]d|matr|crach|chapa/.test(h)?.3:0)+(/oper|func|colab/.test(h)?.1:0)-ruim,tn=taxa(j,nom)+(/nome/.test(h)?.3:0)+(/oper|func|colab/.test(h)?.1:0)-ruim;
+  let jc=-1,jn=-1,bc=0,bn=0;const candC=[],candN=[];
+  for(let j=0;j<nc;j++){const h=(H[j]||"").toLowerCase(),proib=/cpf|\brg\b|pis|nis|ctps|telefone|celular/.test(h),ruim=/fun[cç][aã]o|cargo|setor|depto|se[cç][aã]o|frente|equip|frota/.test(h)?.5:0;
+    const xc=taxa(j,cod),xn=taxa(j,nom);if(xc>=.5&&!proib)candC.push(j);if(xn>=.5&&!proib)candN.push(j);if(proib)continue;
+    const tc=xc+(/c[oó]d/.test(h)?.35:/matr|crach|chapa/.test(h)?.2:0)+(/pessoa|oper|func|colab/.test(h)?.1:0)-ruim,tn=xn+(/nome/.test(h)?.3:0)+(/oper|func|colab|pessoa/.test(h)?.1:0)-ruim;
     if(tc>bc){bc=tc;jc=j;}if(tn>bn){bn=tn;jn=j;}}
   if(jc<0||jn<0||jc===jn||bc<.5||bn<.5)return null;
-  const lista=[],vistos=new Set();
-  for(const r of D){const c=String(r[jc]??"").trim().replace(/\.0+$/,""),n=String(r[jn]??"").trim().replace(/\s+/g," ");if(!/^\d{1,12}$/.test(c)||!n||vistos.has(c))continue;vistos.add(c);lista.push([c,n]);}
-  return {lista,colC:H[jc]||`coluna ${jc+1}`,colN:H[jn]||`coluna ${jn+1}`};}
+  return {D,H,jc,jn,candC,candN};}
+function ctOpsLista(x){const lista=[],vistos=new Set();if(x.jc===x.jn)return lista;
+  for(const r of x.D){const c=String(r[x.jc]??"").trim().replace(/\.0+$/,""),n=String(r[x.jn]??"").trim().replace(/\s+/g," ");if(!/^\d{1,12}$/.test(c)||!n||vistos.has(c))continue;vistos.add(c);lista.push([c,n]);}
+  return lista;}
+const ctOpsCol=(x,j)=>x.H[j]||`coluna ${j+1}`;
+function ctOpsConf(){const x=CT.opsNova,el=$("#ctOpsInfo");x.lista=ctOpsLista(x);const L=x.lista,ex=x.D.find(r=>r[x.jc]!==""&&r[x.jc]!=null)||[];
+  const sel=(id,cand,j)=>`<select id="${id}" class="ct-opscol">${cand.map(k=>`<option value="${k}"${k===j?" selected":""}>${esc(ctOpsCol(x,k))} (ex.: ${esc(String(ex[k]??"").slice(0,30))})</option>`).join("")}</select>`;
+  el.innerHTML=`Arquivo <b>${esc(x.arquivo)}</b>: <b>${L.length.toLocaleString("pt-BR")}</b> pessoas. Código: ${sel("ctOpsC",x.candC,x.jc)} Nome: ${sel("ctOpsN",x.candN,x.jn)} Só o código e o nome entram no sistema. Isso troca a lista atual${CT.ops.lista.length?` (${CT.ops.lista.length.toLocaleString("pt-BR")})`:""}. <button class="btn small" type="button" id="ctOpsOk"${L.length?"":" disabled"}>Confirmar</button> <button class="btn ghost small" type="button" id="ctOpsNao">Cancelar</button>`;}
 $("#ctOpsArq").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const el=$("#ctOpsInfo");$("#ctOps").open=true;
   try{el.textContent="Lendo "+f.name+"…";await loadScript(XLSX_URL);const wb=window.XLSX.read(await f.arrayBuffer(),{type:"array"});let best=null;
-    for(const nm of wb.SheetNames){const x=ctOpsLer(window.XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:"",raw:true}));if(x&&(!best||x.lista.length>best.lista.length))best=x;}
-    if(!best||!best.lista.length)throw new Error("não achei uma coluna de código (números) e uma de nome");
-    CT.opsNova={lista:best.lista,arquivo:f.name};
-    el.innerHTML=`Arquivo <b>${esc(f.name)}</b>: <b>${best.lista.length.toLocaleString("pt-BR")}</b> operadores (código na coluna <b>${esc(best.colC)}</b>, nome na coluna <b>${esc(best.colN)}</b>; ex.: ${best.lista.slice(0,2).map(([c,n])=>esc(c+" – "+n)).join("; ")}). Isso troca a lista atual${CT.ops.lista.length?` (${CT.ops.lista.length.toLocaleString("pt-BR")})`:""}. <button class="btn small" type="button" id="ctOpsOk">Confirmar</button> <button class="btn ghost small" type="button" id="ctOpsNao">Cancelar</button>`;}
+    for(const nm of wb.SheetNames){const x=ctOpsLer(window.XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:"",raw:true}));if(x&&(!best||ctOpsLista(x).length>ctOpsLista(best).length))best=x;}
+    if(!best||!ctOpsLista(best).length)throw new Error("não achei uma coluna de código (números) e uma de nome");
+    best.arquivo=f.name;CT.opsNova=best;ctOpsConf();}
   catch(err){CT.opsNova=null;el.innerHTML=`<span class="err">Não deu para ler ${esc(f.name)}: ${esc(err.message||String(err))}.</span>`;}});
+$("#ctOpsInfo").addEventListener("change",e=>{if(!CT.opsNova)return;if(e.target.id==="ctOpsC")CT.opsNova.jc=+e.target.value;else if(e.target.id==="ctOpsN")CT.opsNova.jn=+e.target.value;else return;ctOpsConf();});
 $("#ctOpsInfo").addEventListener("click",async e=>{if(e.target.closest("#ctOpsNao")){CT.opsNova=null;ctOpsRender();return;}
-  const b=e.target.closest("#ctOpsOk");if(!b||!CT.opsNova)return;b.disabled=true;
+  const b=e.target.closest("#ctOpsOk");if(!b||!CT.opsNova||!CT.opsNova.lista.length)return;b.disabled=true;
   try{const r=await rpc("molh_cont_oper_importar",{p_token:token,p_ambiente:OC_AMBIENTE,p_lista:CT.opsNova.lista,p_arquivo:CT.opsNova.arquivo});CT.opsNova=null;ctOpsMontar(r);ctFontes();
-    setMsg("#ctOpsMsg",`Lista importada: ${Number(r&&r.info&&r.info.total||0).toLocaleString("pt-BR")} operadores.`);}
+    setMsg("#ctOpsMsg",`Lista importada: ${Number(r&&r.info&&r.info.total||0).toLocaleString("pt-BR")} pessoas.`);}
   catch(err){b.disabled=false;setMsg("#ctOpsMsg",msgErr(err),true);}});
 /* último operador de cada frota: o mais recente do monit (motor ligado primeiro), guardado no banco para os próximos monits */
 async function ctUltimosSync(){const key=MN.rows.length?`${MN.salvoInfo&&MN.salvoInfo.em||""}|${MN.rows.length}`:"",lista=[];
