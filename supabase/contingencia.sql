@@ -174,3 +174,77 @@ grant execute on function public.molh_cont_lista(text,text,date,date) to anon, a
 grant execute on function public.molh_cont_salvar(text,text,jsonb) to anon, authenticated;
 grant execute on function public.molh_cont_excluir(text,text,bigint) to anon, authenticated;
 grant execute on function public.molh_cont_disp(text,text,timestamptz,timestamptz) to anon, authenticated;
+
+-- ===== ordem de corte e fazenda de cada frente (pré-preenchimento, 07/12/2026) =====
+-- Guardadas no sistema (iguais para todos): a contingência já abre com elas. Salvar uma contingência com outra ordem
+-- de corte ou fazenda atualiza o padrão da frente.
+create table if not exists public.molh_cont_frentes (
+  ambiente text not null check (ambiente in ('oficial','teste')),
+  frente int not null,
+  ordem_corte text not null default '', fazenda text not null default '',
+  atualizado_em timestamptz not null default now(), atualizado_por text not null default '',
+  primary key (ambiente, frente));
+alter table public.molh_cont_frentes enable row level security;
+
+create or replace function public.molh__cont_frente_gravar(p_ambiente text, p_frente int, p_oc text, p_faz text, p_nome text)
+returns void language plpgsql security definer set search_path to 'public' as $$
+begin
+  insert into molh_cont_frentes (ambiente, frente, ordem_corte, fazenda, atualizado_em, atualizado_por)
+  values (p_ambiente, p_frente, left(coalesce(p_oc,''),30), left(coalesce(p_faz,''),40), now(), coalesce(p_nome,''))
+  on conflict (ambiente, frente) do update set ordem_corte = excluded.ordem_corte, fazenda = excluded.fazenda,
+    atualizado_em = now(), atualizado_por = excluded.atualizado_por
+  where molh_cont_frentes.ordem_corte is distinct from excluded.ordem_corte or molh_cont_frentes.fazenda is distinct from excluded.fazenda;
+end $$;
+revoke all on function public.molh__cont_frente_gravar(text,int,text,text,text) from public, anon, authenticated;
+
+create or replace function public.molh_cont_frente_salvar(p_token text, p_ambiente text, p_frente int, p_ordem_corte text, p_fazenda text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  if p_frente is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  perform molh__cont_frente_gravar(p_ambiente, p_frente, trim(coalesce(p_ordem_corte,'')), trim(coalesce(p_fazenda,'')), coalesce(u.nome, u.usuario));
+  return coalesce((select jsonb_agg(to_jsonb(f) - 'ambiente' order by f.frente) from molh_cont_frentes f where f.ambiente = p_ambiente), '[]');
+end $$;
+revoke all on function public.molh_cont_frente_salvar(text,text,int,text,text) from public;
+grant execute on function public.molh_cont_frente_salvar(text,text,int,text,text) to anon, authenticated;
+
+-- a lista passa a levar os padrões das frentes
+create or replace function public.molh_cont_lista(p_token text, p_ambiente text, p_de date default null, p_ate date default null)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, false);
+  return jsonb_build_object('hoje', hoje, 'agora', now(),
+    'frentes', coalesce((select jsonb_agg(to_jsonb(f) - 'ambiente' order by f.frente) from molh_cont_frentes f where f.ambiente = p_ambiente), '[]'),
+    'registros', coalesce((select jsonb_agg(to_jsonb(c) - 'ambiente' order by c.dia desc, c.numero_dia desc)
+      from molh_contingencias c where c.ambiente = p_ambiente
+       and c.dia between coalesce(p_de, hoje - 30) and coalesce(p_ate, hoje)), '[]'));
+end $$;
+
+-- salvar a contingência também atualiza o padrão da frente (ordem de corte e fazenda)
+create or replace function public.molh_cont_salvar(p_token text, p_ambiente text, p_dados jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; d jsonb := coalesce(p_dados,'{}'::jsonb); hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  v_fr int; v_ini timestamptz; v_fim timestamptz; v_n int; v_nd int; r molh_contingencias;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  v_fr := nullif(d->>'frente','')::int;
+  if v_fr is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  v_ini := nullif(d->>'carga_ini','')::timestamptz; v_fim := nullif(d->>'carga_fim','')::timestamptz;
+  if v_ini is null or v_fim is null or v_fim < v_ini then raise exception 'CONT_SEM_HORARIO'; end if;
+  if jsonb_typeof(d->'maquinas') <> 'array' or jsonb_array_length(d->'maquinas') = 0 then raise exception 'CONT_SEM_MAQUINAS'; end if;
+  perform pg_advisory_xact_lock(hashtext('molh_contingencias|' || p_ambiente || '|' || hoje));
+  select coalesce(max(numero),0) + 1 into v_n from molh_contingencias where ambiente = p_ambiente and dia = hoje and frente = v_fr;
+  select coalesce(max(numero_dia),0) + 1 into v_nd from molh_contingencias where ambiente = p_ambiente and dia = hoje;
+  insert into molh_contingencias (ambiente, dia, frente, numero, numero_dia, carga_ini, carga_fim, caminhao, motorista, ordem_corte,
+      fazenda, motivo, obs, maquinas, descartadas, monit, criado_por, criado_por_nome)
+  values (p_ambiente, hoje, v_fr, v_n, v_nd, v_ini, v_fim, left(coalesce(d->>'caminhao',''),20), left(coalesce(d->>'motorista',''),30),
+      left(coalesce(d->>'ordem_corte',''),30), left(coalesce(d->>'fazenda',''),40), left(coalesce(d->>'motivo',''),120), left(coalesce(d->>'obs',''),300),
+      d->'maquinas', coalesce(d->'descartadas','[]'::jsonb), d->'monit', u.id, coalesce(u.nome, u.usuario))
+  returning * into r;
+  if r.ordem_corte <> '' or r.fazenda <> '' then
+    perform molh__cont_frente_gravar(p_ambiente, v_fr, r.ordem_corte, r.fazenda, coalesce(u.nome, u.usuario));
+  end if;
+  return to_jsonb(r) - 'ambiente';
+end $$;
