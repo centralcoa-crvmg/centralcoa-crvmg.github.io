@@ -19,6 +19,10 @@
   operador, pela lista código + nome importada em "Códigos dos operadores" (o monit só traz o nome; a lista fica só no
   banco, molh_cont_operadores). Sem operador no monit (nem na hora, nem no turno): o último operador que rodou na frota
   (monit inteiro e o guardado de monits anteriores em molh_cont_ultimo_oper), marcado com **.
+- Rodízio (07/12/2026, pedido do usuário): sempre 4 colhedoras e 4 transbordos. As frotas de cada frente vêm SÓ da
+  planilha de disponibilidade (a de 5 em 5 minutos); o monit dá só o operador e se a frota estava operando. Ordem: a
+  frota menos usada no dia, depois a com operador conhecido, depois a usada há mais tempo (rodízio), depois a que
+  operava no horário. Faltou frota (manutenção), repete as disponíveis na mesma ordem de justiça.
 - Histórico com turno, ver de novo, excluir (sai do contador; o número não volta), "Desfazer" logo após gerar e CSV.
 - Banco: supabase/contingencia.sql (molh_contingencias, molh_cont_frentes, disp_maquina_hist, molh_cont_*); ambiente
   separa oficial e teste. Todos os perfis veem; gerar e excluir: operador e administrador."""
@@ -37,7 +41,7 @@ R('''$("#v-parametros").hidden=v!=="parametros";''','''$("#v-parametros").hidden
 R('if(v==="parametros")parCarregar();','if(v==="parametros")parCarregar();if(v==="contingencia")ctCarregar();')
 # ---------- mensagens ----------
 R('PAR_SEM_DATA:"Informe a data.",','''PAR_SEM_DATA:"Informe a data.",
-  CONT_SEM_FRENTE:"Escolha a frente.",CONT_SEM_HORARIO:"Informe o horário da carga (de e até).",CONT_SEM_MAQUINAS:"Nenhuma frota disponível nessa frente.",CONT_TURNO_INVALIDO:"Troca de turno inválida: use HH:MM (ex.: 05:20).",CONT_LISTA_INVALIDA:"Lista inválida: cada linha precisa do código (só números) e do nome.",''')
+  CONT_SEM_FRENTE:"Escolha a frente.",CONT_SEM_HORARIO:"Informe o horário da carga (de e até).",CONT_SEM_MAQUINAS:"Nenhuma frota disponível nessa frente.",CONT_TURNO_INVALIDO:"Troca de turno inválida: use HH:MM (ex.: 05:20).",CONT_FRENTE_SEM_FROTAS:"A planilha de disponibilidade não tem colhedoras nem transbordos nessa frente.",CONT_LISTA_INVALIDA:"Lista inválida: cada linha precisa do código (só números) e do nome.",''')
 # ---------- tela ----------
 R('''  <section id="v-parametros" class="sec" hidden>''','''  <section id="v-contingencia" class="sec" hidden>
     <div class="ct-topo">
@@ -60,7 +64,7 @@ R('''  <section id="v-parametros" class="sec" hidden>''','''  <section id="v-con
       <label>Data da carga<input type="date" id="ctData"></label>
       <label>De<input type="time" id="ctDe"></label>
       <label>Até<input type="time" id="ctAte"><small class="ct-pad" id="ctHoraNota"></small></label>
-      <label class="ct-q">Colhedoras<input type="number" id="ctQC" min="0" max="8" step="1" value="2"></label>
+      <label class="ct-q">Colhedoras<input type="number" id="ctQC" min="0" max="8" step="1" value="4"></label>
       <label class="ct-q">Transbordos<input type="number" id="ctQT" min="0" max="12" step="1" value="4"></label>
     </div>
     <div class="actions"><button class="btn big" type="button" id="ctGerar">Gerar contingência <span id="ctProx"></span></button><button class="btn ghost small" type="button" id="ctAgora" hidden>Agora (última hora)</button><span class="msg" id="ctMsg"></span></div>
@@ -262,43 +266,50 @@ function ctCandidatos(F,ini,fim,T){const W0=ini-3e5,W1=fim+3e5,A0=Math.min(T.ini
     if(r.t<A0-6e5||r.t>W1)continue;(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
   const ultimo=fr=>{const u=ult.get(fr)||{},db=CT.ultimos.get(fr),c=[u.lig&&{oper:u.lig.oper,t:u.lig.t},db&&db.t<=W1&&db].filter(Boolean).sort((a,b)=>b.t-a.t)[0];
     return c||(u.any&&{oper:u.any.oper,t:u.any.t})||db||null;};
-  const opsInt=new Map(),opsTur=new Map(),add=(mp,eq,o,v,t)=>{const m=mp.get(eq)||mp.set(eq,new Map()).get(eq),a=m.get(o)||{v:0,t:0};a.v+=v;a.t=Math.max(a.t,t);m.set(o,a);};
+  const opsInt=new Map(),opsTur=new Map(),lei=new Map(),add=(mp,eq,o,v,t)=>{const m=mp.get(eq)||mp.set(eq,new Map()).get(eq),a=m.get(o)||{v:0,t:0};a.v+=v;a.t=Math.max(a.t,t);m.set(o,a);};
   for(const [eq,L] of porEq){L.sort((a,b)=>a.t-b.t);
     for(let i=0;i<L.length;i++){const r=L[i],tp=ctTipo(r.tipo);if(!tp)continue;const prox=i+1<L.length?L[i+1].t:r.t+6e4,fimL=Math.min(prox,r.t+6e5);
       const o=r.oper&&r.oper!=="Sem Operador"?r.oper:null,noInt=fimL>W0&&r.t<=W1,noTur=fimL>T.ini&&r.t<=W1;
       const dInt=noInt?Math.max(0,Math.min(fimL,W1)-Math.max(r.t,W0))/6e4:0,dTur=noTur?Math.max(0,Math.min(fimL,W1)-Math.max(r.t,T.ini))/6e4:0;
       if(o&&noInt)add(opsInt,String(eq),o,(r.lig?dInt:0)+.001,r.t);if(o&&noTur)add(opsTur,String(eq),o,(r.lig?dTur:0)+.001,r.t);
       if(noInt&&/manuten|reforma/i.test(r.g||""))manMon.set(String(eq),r.g);
-      if(!(mnEhFrente(r.g)&&mnFrN(r.g)===F)||!noTur)continue;
-      const k=tp+"|"+eq;let c=M.get(k);if(!c){c={tipo:tp,frota:String(eq),min:0,leitInt:0};M.set(k,c);}
-      if(noInt){c.leitInt++;if(r.lig)c.min+=dInt;}}}
+      if(noInt){const k=String(eq),c=lei.get(k)||{min:0,n:0};c.n++;if(r.lig)c.min+=dInt;lei.set(k,c);}}}
+  /* a frente de cada frota é SEMPRE a da planilha de disponibilidade (pedido do usuário, 07/12/2026); o monit só diz quem operou */
   const D=CT.disp||{maquinas:[],manutencao:[]};
-  for(const m of D.maquinas||[]){if(m.frente!==F)continue;const tp=m.tipo==="Colhedora"?"Colhedora":"Transbordo",k=tp+"|"+m.frota;
-    if(!M.has(k))M.set(k,{tipo:tp,frota:String(m.frota),min:0,leitInt:0,soPlanilha:true});}
+  for(const m of D.maquinas||[]){if(m.frente!==F)continue;const tp=m.tipo==="Colhedora"?"Colhedora":"Transbordo",k=tp+"|"+m.frota,l=lei.get(String(m.frota));
+    if(!M.has(k))M.set(k,{tipo:tp,frota:String(m.frota),min:l?l.min:0,leitInt:l?l.n:0,soPlanilha:!l&&!opsTur.has(String(m.frota))});}
   const man=new Map();for(const h of D.manutencao||[]){const k=String(h.frota);if(!man.has(k))man.set(k,h);}
-  const usos=new Map(),usosOp=new Map();
-  for(const x of ctAtivas()){if(!ctNoTurno(x,T))continue;for(const m of x.maquinas||[]){usos.set(String(m.frota),(usos.get(String(m.frota))||0)+1);if(m.operador){const k=ctNorm(m.operador);usosOp.set(k,(usosOp.get(k)||0)+1);}}}
+  const usos=new Map(),ultUso=new Map(),usosOp=new Map(),hoje=ctHojeLocal();
+  for(const x of ctAtivas()){const dia=x.dia===hoje,tur=ctNoTurno(x,T),t=new Date(x.criado_em||x.carga_fim||0).getTime()||0;if(!dia&&!tur)continue;
+    for(const m of x.maquinas||[]){const k=String(m.frota);if(dia){usos.set(k,(usos.get(k)||0)+1);ultUso.set(k,Math.max(ultUso.get(k)||0,t));}
+      if(tur&&m.operador){const o=ctNorm(m.operador);usosOp.set(o,(usosOp.get(o)||0)+1);}}}
   const top=mp=>mp?[...mp.entries()].sort((a,b)=>b[1].v-a[1].v||b[1].t-a[1].t)[0]:null;
   return [...M.values()].map(c=>{const h=man.get(c.frota),ti=top(opsInt.get(c.frota)),tt=top(opsTur.get(c.frota));let nivel,motivo="";
     if(h){nivel=9;motivo=`${CT_MANUT[h.status]||h.status} desde ${ctDM(h.desde)} ${ctHM(h.desde)}${h.ate?` até ${ctDM(h.ate)} ${ctHM(h.ate)}`:""}${h.motivo?" · "+h.motivo:""}`;}
     else if(manMon.has(c.frota)){nivel=9;motivo="no monit: "+mnCap(manMon.get(c.frota));}
     else if(c.leitInt&&c.min>=1)nivel=0;else if(c.soPlanilha)nivel=2;else nivel=1;
     const ul=ti||tt?null:ultimo(c.frota),oper=ti?ti[0]:tt?tt[0]:ul?ul.oper:"",fonte=ti?"hora":tt?"turno":ul?"ultimo":"";
-    return {tipo:c.tipo,frota:c.frota,oper,fonte,ultEm:ul?new Date(ul.t).toISOString():null,min:Math.round(c.min),usos:usos.get(c.frota)||0,usosOp:oper?usosOp.get(ctNorm(oper))||0:0,nivel,motivo,esc:false};});}
-/* sorteio: primeiro as que operaram no horário; depois as com operador conhecido; entre elas, as frotas e operadores menos usados no turno; sem repetir operador */
+    return {tipo:c.tipo,frota:c.frota,oper,fonte,ultEm:ul?new Date(ul.t).toISOString():null,min:Math.round(c.min),usos:usos.get(c.frota)||0,ultUso:ultUso.get(c.frota)||0,usosOp:oper?usosOp.get(ctNorm(oper))||0:0,nivel,motivo,esc:false};});}
+/* sorteio justo (07/12/2026): a frota menos usada no dia; empate: com operador conhecido, a usada há mais tempo (rodízio), a que operava
+   no horário, o operador menos usado no turno; depois ao acaso. Sem repetir operador; faltou frota (manutenção), repete as disponíveis. */
 const ctAleat=n=>{try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296*n|0;}catch(e){return Math.random()*n|0;}};
-function ctSortear(L,q){const ops=new Set();
-  for(const tp of ["Colhedora","Transbordo"]){const pool=L.filter(x=>x.tipo===tp&&x.nivel<9);
+function ctSortear(L,q){const ops=new Set(),sel=[],rep={};
+  for(const tp of ["Colhedora","Transbordo"]){const pool=L.filter(x=>x.tipo===tp&&x.nivel<9),qt=q[tp]||0;
     for(let i=pool.length-1;i>0;i--){const j=ctAleat(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
-    const peso=x=>Math.max(x.usos,x.usosOp||0);pool.sort((a,b)=>a.nivel-b.nivel||(a.oper?0:1)-(b.oper?0:1)||peso(a)-peso(b));let n=0;
-    for(const x of pool){if(n>=q[tp])break;const o=x.oper?ctNorm(x.oper):"";if(o&&ops.has(o))continue;x.esc=true;n++;if(o)ops.add(o);}}}
+    pool.sort((a,b)=>a.usos-b.usos||(a.oper?0:1)-(b.oper?0:1)||a.ultUso-b.ultUso||Math.min(a.nivel,1)-Math.min(b.nivel,1)||(a.usosOp||0)-(b.usosOp||0));
+    const esc=[];
+    for(const x of pool){if(esc.length>=qt)break;const o=x.oper?ctNorm(x.oper):"";if(o&&ops.has(o))continue;esc.push(x);if(o)ops.add(o);}
+    for(const x of pool){if(esc.length>=qt)break;if(!esc.includes(x))esc.push(x);}
+    rep[tp]=0;for(let i=0;esc.length&&esc.length<qt;i++){esc.push({...esc[i],rep:true});rep[tp]++;}
+    esc.forEach(x=>{x.esc=true;sel.push(x);});}
+  sel.rep=rep;return sel;}
 $("#ctGerar").addEventListener("click",async()=>{const F=CT.frente;if(!F)return setMsg("#ctMsg",ERROS.CONT_SEM_FRENTE,true);
   const cam=$("#ctCam").value.trim(),mot=$("#ctMot").value.trim();if(!cam){$("#ctCam").focus();return setMsg("#ctMsg","Digite o caminhão.",true);}if(!mot){$("#ctMot").focus();return setMsg("#ctMsg","Digite o código do motorista.",true);}
   ctHoraAuto();const iv=ctIntervalo();if(!iv)return setMsg("#ctMsg",ERROS.CONT_SEM_HORARIO,true);if(iv.fim-iv.ini>12*36e5)return setMsg("#ctMsg","O intervalo passa de 12 horas. Confira o de/até.",true);
   const b=$("#ctGerar");b.disabled=true;setMsg("#ctMsg","Gerando…");
   try{await ctMonit();await ctUltimosSync();CT.disp=await rpc("molh_cont_disp",{p_token:token,p_ambiente:OC_AMBIENTE,p_ini:new Date(iv.ini).toISOString(),p_fim:new Date(iv.fim).toISOString()});
     await ctCarregarLista(true);const T=ctTurnoDe(F,iv.fim),L=ctCandidatos(F,iv.ini,iv.fim,T),q={Colhedora:Math.max(0,+$("#ctQC").value||0),Transbordo:Math.max(0,+$("#ctQT").value||0)};
-    ctSortear(L,q);const esc_=L.filter(x=>x.esc);if(!esc_.length)throw new Error("CONT_SEM_MAQUINAS");
+    if(!L.length)throw new Error("CONT_FRENTE_SEM_FROTAS");const sel=ctSortear(L,q),esc_=[...sel];if(!esc_.length)throw new Error("CONT_SEM_MAQUINAS");
     const I=ctMonitInfo();let av="";if(!I.n)av="Sem monit carregado: frotas da planilha de disponibilidade, sem operador.";else if(I.t1<iv.ini)av=`O monit vai só até ${ctDM(I.t1)} ${ctHM(I.t1)}: importe um mais novo no Monit RPM para trazer quem operou na hora.`;
     const ord=x=>(x.tipo==="Colhedora"?0:1),maq=esc_.sort((a,c)=>ord(a)-ord(c)).map(x=>({tipo:x.tipo,frota:x.frota,operador:x.oper||"",codigo:ctCodigo(x.oper),fonte:x.fonte,ult_em:x.ultEm,operando:x.nivel===0,minutos:x.min}));
     const d={frente:F,turno:T.letra,turno_ini:new Date(T.ini).toISOString(),carga_ini:new Date(iv.ini).toISOString(),carga_fim:new Date(iv.fim).toISOString(),caminhao:cam,motorista:mot,
@@ -307,8 +318,8 @@ $("#ctGerar").addEventListener("click",async()=>{const F=CT.frente;if(!F)return 
       monit:I.n?{arqs:MN.arqs,t0:new Date(I.t0).toISOString(),t1:new Date(I.t1).toISOString(),importado_por:MN.salvoInfo&&MN.salvoInfo.nome,importado_em:MN.salvoInfo&&MN.salvoInfo.em}:null};
     const r=await rpc("molh_cont_salvar",{p_token:token,p_ambiente:OC_AMBIENTE,p_dados:d});
     $("#ctCam").value="";$("#ctMot").value="";CT.horaManual=false;ctHoraAuto();await ctCarregarLista(true);ctPadRender();ctPreencher();
-    const nota=["Colhedora","Transbordo"].map(tp=>{const T2=L.filter(x=>x.tipo===tp),mn=T2.filter(x=>x.nivel===9).length,e=T2.filter(x=>x.esc),n=k=>e.filter(x=>x.nivel===k).length,semOp=e.filter(x=>!x.oper).length,ul=e.filter(x=>x.fonte==="ultimo").length;
-      return `${tp==="Colhedora"?"Colhedoras":"Transbordos"}: ${e.length} de ${q[tp]} (${[n(0)?`${n(0)} operando no horário`:"",n(1)?`${n(1)} parada${n(1)>1?"s":""} no horário`:"",n(2)?`${n(2)} sem leitura no monit`:""].filter(Boolean).join(", ")})${ul?` · ${ul} com o último operador que rodou na frota`:""}${semOp?` · ${semOp} sem operador conhecido`:""}${mn?` · ${mn} em manutenção, fora`:""}`;}).join(" · ")+(()=>{const sc=maq.filter(m=>m.operador&&!m.codigo).map(m=>m.operador);return !sc.length?"":!CT.ops.lista.length?" · códigos dos operadores: lista não importada":` · sem código na lista: ${sc.join(", ")}`;})();
+    const nota=["Colhedora","Transbordo"].map(tp=>{const T2=L.filter(x=>x.tipo===tp),mn=T2.filter(x=>x.nivel===9).length,e=sel.filter(x=>x.tipo===tp),rp=sel.rep[tp]||0,dp=T2.length-mn,n=k=>e.filter(x=>x.nivel===k).length,semOp=e.filter(x=>!x.oper).length,ul=e.filter(x=>x.fonte==="ultimo").length;
+      return `${tp==="Colhedora"?"Colhedoras":"Transbordos"}: ${e.length} de ${q[tp]} (${[n(0)?`${n(0)} operando no horário`:"",n(1)?`${n(1)} parada${n(1)>1?"s":""} no horário`:"",n(2)?`${n(2)} sem leitura no monit`:""].filter(Boolean).join(", ")})${ul?` · ${ul} com o último operador que rodou na frota`:""}${semOp?` · ${semOp} sem operador conhecido`:""}${mn?` · ${mn} em manutenção, fora`:""}${rp?` · só ${dp} disponíve${dp>1?"is":"l"}: ${rp} repetida${rp>1?"s":""}`:""}`;}).join(" · ")+(()=>{const sc=maq.filter(m=>m.operador&&!m.codigo).map(m=>m.operador);return !sc.length?"":!CT.ops.lista.length?" · códigos dos operadores: lista não importada":` · sem código na lista: ${sc.join(", ")}`;})();
     ctFontes(av);await ctMostrar(r,nota);$("#ctDesfazer").hidden=false;setMsg("#ctMsg",`Contingência nº ${r.numero} gerada (Frente ${r.frente}).`);$("#ctCam").focus();}
   catch(err){setMsg("#ctMsg",msgErr(err),true);}finally{b.disabled=false;}});
 $("#ctCam").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ctMot").focus();}});
