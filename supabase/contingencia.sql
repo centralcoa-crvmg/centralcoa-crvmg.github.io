@@ -248,3 +248,58 @@ begin
   end if;
   return to_jsonb(r) - 'ambiente';
 end $$;
+
+-- ===== turnos por frente (07/12/2026) =====
+-- Cada frente troca de turno num horário (F1 05:20/13:20/21:20, F2 06:20/14:20/22:20...): guarda-se a 1ª troca do dia
+-- (turno A); B e C são 8 e 16 horas depois. A contingência guarda o turno da carga; sem leitura no monit no horário,
+-- o operador vem do monit do turno.
+alter table public.molh_cont_frentes add column if not exists troca_turno text not null default '';
+alter table public.molh_contingencias add column if not exists turno text not null default '';
+alter table public.molh_contingencias add column if not exists turno_ini timestamptz;
+insert into public.molh_cont_frentes (ambiente, frente, troca_turno, atualizado_por)
+values ('oficial',1,'05:20','Central COA'),('oficial',2,'06:20','Central COA'),('teste',1,'05:20','Central COA'),('teste',2,'06:20','Central COA')
+on conflict (ambiente, frente) do update set troca_turno = excluded.troca_turno where public.molh_cont_frentes.troca_turno = '';
+
+drop function if exists public.molh_cont_frente_salvar(text,text,int,text,text);
+create or replace function public.molh_cont_frente_salvar(p_token text, p_ambiente text, p_frente int, p_ordem_corte text, p_fazenda text, p_troca_turno text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; v_t text := trim(coalesce(p_troca_turno,''));
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  if p_frente is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  if v_t <> '' and v_t !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then raise exception 'CONT_TURNO_INVALIDO'; end if;
+  insert into molh_cont_frentes (ambiente, frente, ordem_corte, fazenda, troca_turno, atualizado_em, atualizado_por)
+  values (p_ambiente, p_frente, left(trim(coalesce(p_ordem_corte,'')),30), left(trim(coalesce(p_fazenda,'')),40), v_t, now(), coalesce(u.nome, u.usuario))
+  on conflict (ambiente, frente) do update set ordem_corte = excluded.ordem_corte, fazenda = excluded.fazenda, troca_turno = excluded.troca_turno,
+    atualizado_em = now(), atualizado_por = excluded.atualizado_por;
+  return coalesce((select jsonb_agg(to_jsonb(f) - 'ambiente' order by f.frente) from molh_cont_frentes f where f.ambiente = p_ambiente), '[]');
+end $$;
+revoke all on function public.molh_cont_frente_salvar(text,text,int,text,text,text) from public;
+grant execute on function public.molh_cont_frente_salvar(text,text,int,text,text,text) to anon, authenticated;
+
+create or replace function public.molh_cont_salvar(p_token text, p_ambiente text, p_dados jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; d jsonb := coalesce(p_dados,'{}'::jsonb); hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  v_fr int; v_ini timestamptz; v_fim timestamptz; v_n int; v_nd int; r molh_contingencias;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  v_fr := nullif(d->>'frente','')::int;
+  if v_fr is null then raise exception 'CONT_SEM_FRENTE'; end if;
+  v_ini := nullif(d->>'carga_ini','')::timestamptz; v_fim := nullif(d->>'carga_fim','')::timestamptz;
+  if v_ini is null or v_fim is null or v_fim < v_ini then raise exception 'CONT_SEM_HORARIO'; end if;
+  if jsonb_typeof(d->'maquinas') <> 'array' or jsonb_array_length(d->'maquinas') = 0 then raise exception 'CONT_SEM_MAQUINAS'; end if;
+  perform pg_advisory_xact_lock(hashtext('molh_contingencias|' || p_ambiente || '|' || hoje));
+  select coalesce(max(numero),0) + 1 into v_n from molh_contingencias where ambiente = p_ambiente and dia = hoje and frente = v_fr;
+  select coalesce(max(numero_dia),0) + 1 into v_nd from molh_contingencias where ambiente = p_ambiente and dia = hoje;
+  insert into molh_contingencias (ambiente, dia, frente, numero, numero_dia, carga_ini, carga_fim, caminhao, motorista, ordem_corte,
+      fazenda, motivo, obs, maquinas, descartadas, monit, turno, turno_ini, criado_por, criado_por_nome)
+  values (p_ambiente, hoje, v_fr, v_n, v_nd, v_ini, v_fim, left(coalesce(d->>'caminhao',''),20), left(coalesce(d->>'motorista',''),30),
+      left(coalesce(d->>'ordem_corte',''),30), left(coalesce(d->>'fazenda',''),40), left(coalesce(d->>'motivo',''),120), left(coalesce(d->>'obs',''),300),
+      d->'maquinas', coalesce(d->'descartadas','[]'::jsonb), d->'monit', left(coalesce(d->>'turno',''),2), nullif(d->>'turno_ini','')::timestamptz,
+      u.id, coalesce(u.nome, u.usuario))
+  returning * into r;
+  if r.ordem_corte <> '' or r.fazenda <> '' then
+    perform molh__cont_frente_gravar(p_ambiente, v_fr, r.ordem_corte, r.fazenda, coalesce(u.nome, u.usuario));
+  end if;
+  return to_jsonb(r) - 'ambiente';
+end $$;
