@@ -332,3 +332,85 @@ begin
   end if;
   return to_jsonb(r) - 'ambiente';
 end $$;
+
+-- ===== códigos dos operadores e último operador de cada frota (07/12/2026) =====
+-- Pedido do usuário: a imagem traz o código do operador (lista código + nome importada na Central; o monit só tem o nome)
+-- e, sem operador no monit, o último operador que rodou na frota (guardado a cada monit usado na contingência).
+create table if not exists public.molh_cont_operadores (
+  ambiente text not null check (ambiente in ('oficial','teste')),
+  codigo text not null,
+  nome text not null,
+  primary key (ambiente, codigo));
+alter table public.molh_cont_operadores enable row level security;
+create table if not exists public.molh_cont_operadores_info (
+  ambiente text primary key check (ambiente in ('oficial','teste')),
+  total int not null default 0, arquivo text not null default '', importado_por text, importado_em timestamptz);
+alter table public.molh_cont_operadores_info enable row level security;
+create table if not exists public.molh_cont_ultimo_oper (
+  ambiente text not null check (ambiente in ('oficial','teste')),
+  frota text not null,
+  operador text not null,
+  visto_em timestamptz not null,
+  atualizado_em timestamptz not null default now(),
+  primary key (ambiente, frota));
+alter table public.molh_cont_ultimo_oper enable row level security;
+
+create or replace function public.molh_cont_oper_lista(p_token text, p_ambiente text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, false);
+  return jsonb_build_object(
+    'info', (select to_jsonb(i) - 'ambiente' from molh_cont_operadores_info i where i.ambiente = p_ambiente),
+    'lista', coalesce((select jsonb_agg(jsonb_build_array(o.codigo, o.nome) order by o.nome) from molh_cont_operadores o where o.ambiente = p_ambiente), '[]'::jsonb));
+end $$;
+
+-- troca a lista inteira (p_lista = [[codigo, nome], ...])
+create or replace function public.molh_cont_oper_importar(p_token text, p_ambiente text, p_lista jsonb, p_arquivo text)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; n int;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, true);
+  if jsonb_typeof(p_lista) <> 'array' then raise exception 'CONT_LISTA_INVALIDA'; end if;
+  n := jsonb_array_length(p_lista);
+  if n < 1 or n > 20000 then raise exception 'CONT_LISTA_INVALIDA'; end if;
+  if exists (select 1 from jsonb_array_elements(p_lista) e
+             where coalesce(trim(e->>0),'') !~ '^[0-9]{1,12}$' or coalesce(trim(e->>1),'') = '') then raise exception 'CONT_LISTA_INVALIDA'; end if;
+  delete from molh_cont_operadores where ambiente = p_ambiente;
+  insert into molh_cont_operadores (ambiente, codigo, nome)
+    select distinct on (trim(e->>0)) p_ambiente, trim(e->>0), left(trim(e->>1), 80) from jsonb_array_elements(p_lista) e
+    on conflict (ambiente, codigo) do update set nome = excluded.nome;
+  select count(*) into n from molh_cont_operadores where ambiente = p_ambiente;
+  insert into molh_cont_operadores_info (ambiente, total, arquivo, importado_por, importado_em)
+    values (p_ambiente, n, left(coalesce(p_arquivo,''), 120), coalesce(u.nome, u.usuario), now())
+    on conflict (ambiente) do update set total = excluded.total, arquivo = excluded.arquivo, importado_por = excluded.importado_por, importado_em = excluded.importado_em;
+  return molh_cont_oper_lista(p_token, p_ambiente);
+end $$;
+
+-- guarda o último operador de cada frota (só se for mais recente) e devolve todos (p_lista = [{frota, operador, visto_em}])
+create or replace function public.molh_cont_ultimos(p_token text, p_ambiente text, p_lista jsonb default '[]'::jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u molh_usuarios; tem boolean := jsonb_typeof(p_lista) = 'array' and jsonb_array_length(p_lista) > 0;
+begin
+  u := molh__cont_usuario(p_token, p_ambiente, tem);
+  if tem then
+    if jsonb_array_length(p_lista) > 2000 then raise exception 'CONT_LISTA_INVALIDA'; end if;
+    insert into molh_cont_ultimo_oper as o (ambiente, frota, operador, visto_em)
+      select distinct on (left(trim(e->>'frota'),20)) p_ambiente, left(trim(e->>'frota'),20), left(trim(e->>'operador'),80), (e->>'visto_em')::timestamptz
+        from jsonb_array_elements(p_lista) e
+       where coalesce(trim(e->>'frota'),'') <> '' and coalesce(trim(e->>'operador'),'') <> '' and (e->>'visto_em') is not null
+         and (e->>'visto_em')::timestamptz <= now() + interval '1 hour'
+       order by left(trim(e->>'frota'),20), (e->>'visto_em')::timestamptz desc
+    on conflict (ambiente, frota) do update set operador = excluded.operador, visto_em = excluded.visto_em, atualizado_em = now()
+      where excluded.visto_em > o.visto_em;
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('frota', o.frota, 'operador', o.operador, 'visto_em', o.visto_em))
+                     from molh_cont_ultimo_oper o where o.ambiente = p_ambiente), '[]'::jsonb);
+end $$;
+
+revoke all on function public.molh_cont_oper_lista(text,text) from public;
+revoke all on function public.molh_cont_oper_importar(text,text,jsonb,text) from public;
+revoke all on function public.molh_cont_ultimos(text,text,jsonb) from public;
+grant execute on function public.molh_cont_oper_lista(text,text) to anon, authenticated;
+grant execute on function public.molh_cont_oper_importar(text,text,jsonb,text) to anon, authenticated;
+grant execute on function public.molh_cont_ultimos(text,text,jsonb) to anon, authenticated;
