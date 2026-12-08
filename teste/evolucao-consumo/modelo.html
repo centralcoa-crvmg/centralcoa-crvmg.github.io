@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evolução semanal do consumo</title>
+<style>
+html,body{margin:0}
+[hidden]{display:none!important}
+/* Visual dos painéis CRV (igual à Evolução dos excessos): topo com logo, esboços em abas, cartões brancos com faixa azul-marinho */
+:root{--bg:#eef0f4;--card:#fff;--line:#d9dde6;--grid:#e8eaf0;--ink:#1d2433;--muted:#5b6475;--navy:#22378c;--navy-2:#2a44a8;
+ --good:#2e7d32;--good-bg:#e5f2e6;--bad:#d64550;--bad-bg:#fbe7e9;--zebra:#f6f7fa;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--tot:#1d2433;
+ --font:"Segoe UI","Segoe UI Web",Tahoma,Arial,sans-serif;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+.pg{padding-block:12px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+.logo{background:var(--card);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px}.logo img{display:block;height:48px;width:auto}
+.hdr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;color:var(--navy);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.periodo{background:#111;color:#fff;font-weight:700;font-style:italic;font-size:12px;padding:3px 14px;border-radius:4px}
+.filtros{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.filtros label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--navy)}
+select{font:600 12px var(--font);color:var(--ink);border:1px solid var(--navy);border-radius:4px;padding:3px 6px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--navy);border-radius:5px;overflow:hidden;background:#fff}
+.seg button{font:700 12px var(--font);color:var(--navy);background:#fff;border:0;border-left:1px solid var(--navy);padding:4px 11px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
+.aviso{background:#fff8e1;border:1px solid #e7c96b;border-radius:8px;padding:7px 12px;font-size:12px;line-height:1.45;color:#5a4a12}
+.lead{background:var(--card);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.55;border-left:4px solid var(--navy)}
+.card{background:var(--card);border-radius:10px;overflow:hidden;min-width:0}
+.card>h2{margin:0;background:var(--navy);color:#fff;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;text-transform:uppercase;letter-spacing:.02em}
+.cb{padding:10px 12px 12px}
+.note{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.good{color:var(--good);background:var(--good-bg)}.pill.bad{color:var(--bad);background:var(--bad-bg)}.pill.neu{color:var(--muted);background:var(--zebra)}
+.chart{width:100%}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--font)}
+.leg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:6px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.leg i.dash{background:none!important;border-top:2px dashed var(--muted);height:0}
+/* Esboço A: três colunas, uma por tipo de frota */
+.gA{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.met{display:grid;grid-template-columns:minmax(118px,.8fr) minmax(0,1.6fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--grid)}
+.met:first-child{border-top:0;padding-top:2px}
+.met .l{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.met .v{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.15}
+.met .s{font-size:11px;color:var(--muted);display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.vol{font-size:11px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--grid)}
+/* Esboço B e C */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0;border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.kpi[aria-pressed="true"]{border-color:var(--navy)}
+.kpi .l{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.kpi .v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.kpi .v b{color:var(--navy);font-size:21px}
+.kpi .s{font-size:11px;color:var(--muted);display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.tw{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+th{font-size:11px;font-weight:700;color:var(--navy);padding:6px 6px;text-align:right;border-bottom:1px solid #8a93a6;white-space:nowrap;position:sticky;top:0;background:#fff}
+th:first-child,td:first-child{text-align:left}
+td{padding:3px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
+td.ok{background:var(--good-bg);color:var(--good)}td.no{background:var(--bad-bg);color:var(--bad)}
+td.vazio{color:#a6acb8}
+tr.tot td{font-weight:700;border-top:1px solid #8a93a6}
+td.fr{font-weight:700;color:var(--navy)}
+td.sub{color:var(--muted);text-align:left}
+.gC{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lista{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.lista div{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+.lista div b{color:var(--navy)}
+.lista span.de{color:var(--muted)}
+.ass{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+.tip{position:fixed;z-index:10;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 14px rgba(20,30,60,.16);padding:7px 9px;font-size:12px;line-height:1.45;color:var(--ink);min-width:140px;font-variant-numeric:tabular-nums}
+.tip b{color:var(--navy)}.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+@media (max-width:1100px){.gA{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gC{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="pg">
+  <div class="top">
+    <div class="logo"><img src="logo-crv.png" alt="CRV Industrial — Açúcar, Etanol e Energia"></div>
+    <div class="hdr">
+      <div class="hdr-row"><h1>Evolução semanal do consumo</h1><span class="periodo" id="per"></span></div>
+      <div class="filtros">
+        <div class="seg" role="group" aria-label="Esboço">
+          <button type="button" data-e="A" aria-pressed="true">Esboço A · Visão geral</button>
+          <button type="button" data-e="B" aria-pressed="false">Esboço B · Por frente</button>
+          <button type="button" data-e="C" aria-pressed="false">Esboço C · Por frota</button>
+        </div>
+        <label id="lbTipo" hidden>Equipamento <select id="fTipo"></select></label>
+        <label id="lbGrupo" hidden><span id="lbGrupoTxt">Frente</span> <select id="fGrupo"></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="aviso"><b>Esboço para avaliação.</b> Três jeitos de acompanhar o consumo semana a semana, com os dados dos relatórios semanais já publicados. Escolha o que prefere (ou partes de cada) que eu monto o definitivo.</div>
+
+  <!-- Esboço A: os três tipos lado a lado, quatro indicadores cada -->
+  <section id="eA">
+    <div class="lead" id="leadA"></div>
+    <div class="gA" id="gA" style="margin-top:10px"></div>
+  </section>
+
+  <!-- Esboço B: um tipo, indicador escolhido nos cartões, por frente -->
+  <section id="eB" hidden>
+    <div class="kpis" id="kB"></div>
+    <section class="card" style="margin-top:10px"><h2 id="tB"></h2><div class="cb"><div class="leg" id="legB"></div><div class="chart" id="cB"></div><p class="note" id="nB"></p></div></section>
+    <section class="card" style="margin-top:10px"><h2 id="tB2"></h2><div class="cb"><div class="tw"><table id="tabB"></table></div><p class="note" id="nB2"></p></div></section>
+  </section>
+
+  <!-- Esboço C: um tipo, frota a frota -->
+  <section id="eC" hidden>
+    <div class="kpis" id="kC"></div>
+    <div class="gC" style="margin-top:10px">
+      <section class="card"><h2>Mais pioraram (última semana × anterior)</h2><div class="cb"><div class="lista" id="piorC"></div></div></section>
+      <section class="card"><h2>Mais melhoraram (última semana × anterior)</h2><div class="cb"><div class="lista" id="melhorC"></div></div></section>
+    </div>
+    <section class="card" style="margin-top:10px"><h2 id="tC"></h2><div class="cb"><div class="tw" style="max-height:640px"><table id="tabC"></table></div><p class="note" id="nC"></p></div></section>
+  </section>
+
+  <div class="ass">Desenvolvido por João Vitor - CRV</div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+const D=__DADOS__;
+const $=s=>document.querySelector(s);
+const TIPOS=Object.keys(D.tipos);
+const COR_G=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
+const st={e:"A",tipo:"colhedoras",met:"cons",grupo:""};
+try{const s=JSON.parse(localStorage.getItem("evoConsumo")||"{}");Object.assign(st,s);if(!D.tipos[st.tipo])st.tipo="colhedoras";}catch(e){}
+function guardar(){try{localStorage.setItem("evoConsumo",JSON.stringify(st));}catch(e){}}
+
+/* ---------- números ---------- */
+const nf=(v,d=2)=>v==null||isNaN(v)?"–":v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const n0=v=>v==null?"–":Math.round(v).toLocaleString("pt-BR");
+function METS(T){return[
+  {k:"cons",lab:"Consumo",un:T.un,dec:2,melhor:T.maior_melhor?1:-1,meta:o=>o.meta},
+  {k:"lt",lab:"Litros por tonelada",un:"L/t",dec:2,melhor:-1,meta:()=>null},
+  {k:"oc",lab:"Motor ocioso",un:"% do motor ligado",pct:true,melhor:-1,meta:()=>0.10},
+  {k:"rpm",lab:"RPM acima de "+T.rpm_lim,un:"% do motor ligado",pct:true,melhor:-1,meta:()=>null}];}
+const fm=(m,v)=>v==null?"–":m.pct?nf(v*100,1)+"%":nf(v,m.dec);
+const fmU=(m,v)=>v==null?"–":m.pct?nf(v*100,1)+"%":nf(v,m.dec)+" "+m.un;
+function dentro(m,v,meta){if(v==null||meta==null)return null;return m.melhor<0?v<=meta+1e-9:v>=meta-1e-9;}
+/* variação de b em relação a a: pontos percentuais para %, % para os demais */
+function variacao(m,a,b){if(a==null||b==null)return null;const d=b-a;if(m.pct?Math.abs(d)*100<0.05:Math.abs(d/a)*100<0.05)return{t:"= igual",c:"neu",d:0};
+  const bom=(d<0&&m.melhor<0)||(d>0&&m.melhor>0),seta=d<0?"▼":"▲";
+  const t=m.pct?seta+" "+nf(Math.abs(d)*100,1)+" p.p.":seta+" "+nf(Math.abs(d/a)*100,1)+"%";return{t,c:bom?"good":"bad",d};}
+const pill=v=>v?`<span class="pill ${v.c}">${v.t}</span>`:"";
+const statusPill=ok=>ok==null?"":ok?'<span class="pill good">dentro da meta</span>':'<span class="pill bad">fora da meta</span>';
+const media=a=>{const b=a.filter(x=>x!=null);return b.length?b.reduce((s,x)=>s+x,0)/b.length:null;};
+const dBR=iso=>iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4);
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function tipShow(ev,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+h>innerHeight-8)y=ev.clientY-h-14;tip.style.left=x+"px";tip.style.top=y+"px";}
+function tipHide(){tip.hidden=true;}
+
+/* ---------- gráfico de linhas (SVG à mão) ----------
+   cfg: x[rótulos], series[{nome,cor,v[],w,fim}], meta[] (tracejada), fmt, W, H, mini */
+function linhas(el,cfg){
+  const W=cfg.W||640,H=cfg.H||220,mini=!!cfg.mini,fimRot=cfg.series.some(s=>s.fim);
+  const L=mini?40:48,R=fimRot?(mini?46:84):(mini?10:16),T=mini?8:12,B=mini?18:24,pw=W-L-R,ph=H-T-B,n=cfg.x.length;
+  const vals=[];cfg.series.forEach(s=>s.v.forEach(v=>v!=null&&vals.push(v)));(cfg.meta||[]).forEach(v=>v!=null&&vals.push(v));
+  if(!vals.length){el.innerHTML='<p class="note">Sem dados.</p>';return;}
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(cfg.zero)lo=Math.min(0,lo);
+  /* escala com passos redondos (1, 2, 2,5 ou 5 × 10^k) */
+  const nt=mini?2:4,bruto=(hi-lo||Math.abs(hi)*0.1||1)/nt,ex=Math.pow(10,Math.floor(Math.log10(bruto))),passoY=[1,2,2.5,5,10].map(k=>k*ex).find(k=>k>=bruto*0.999);
+  lo=Math.floor(lo/passoY+1e-9)*passoY;hi=Math.ceil(hi/passoY-1e-9)*passoY;if(hi===lo)hi=lo+passoY;
+  const X=i=>L+(n===1?pw/2:pw*i/(n-1)),Y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  let g="";
+  for(let v=lo;v<=hi+passoY*1e-6;v+=passoY){const y=Y(v),rot=!mini||Math.abs(v-lo)<passoY*1e-6||Math.abs(v-hi)<passoY*1e-6;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)"/>`+(rot?`<text x="${L-6}" y="${y+3.5}" text-anchor="end" font-size="${mini?9:10}" fill="var(--muted)">${cfg.fmt(v,true)}</text>`:"");}
+  const passo=n>8?Math.ceil(n/8):1;
+  cfg.x.forEach((t,i)=>{if(i%passo===0||i===n-1)g+=`<text x="${X(i)}" y="${H-(mini?4:6)}" text-anchor="middle" font-size="${mini?9:10}" fill="var(--muted)">${t}</text>`;});
+  const caminho=v=>{let d="",on=false;v.forEach((y,i)=>{if(y==null){on=false;return;}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(y).toFixed(1);on=true;});return d;};
+  if(cfg.meta&&cfg.meta.some(v=>v!=null)){g+=`<path d="${caminho(cfg.meta)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    const um=cfg.meta[n-1];if(um!=null&&!fimRot&&!mini)g+=`<text x="${W-R+4}" y="${Y(um)+3.5}" font-size="10" fill="var(--muted)">meta</text>`;}
+  const fins=[];
+  cfg.series.forEach(s=>{g+=`<path d="${caminho(s.v)}" fill="none" stroke="${s.cor}" stroke-width="${s.w||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${mini?3:3.5}" fill="${s.cor}" stroke="#fff" stroke-width="2"/>`;});
+    let u=-1;s.v.forEach((v,i)=>{if(v!=null)u=i;});
+    if(u>=0&&s.fim)fins.push({y:Y(s.v[u]),x:X(u),t:s.fim,cor:s.cor});
+    if(u>=0&&cfg.ultimo)g+=`<text x="${X(u)+7}" y="${Y(s.v[u])+4}" font-size="11" font-weight="700" fill="var(--ink)">${cfg.fmt(s.v[u])}</text>`;});
+  /* rótulos no fim das linhas, afastados para não encostar */
+  fins.sort((a,b)=>a.y-b.y);for(let i=1;i<fins.length;i++)if(fins[i].y-fins[i-1].y<12)fins[i].y=fins[i-1].y+12;
+  fins.forEach(f=>{g+=`<text x="${W-R+8}" y="${f.y+3.5}" font-size="11" font-weight="600" fill="var(--ink)">${f.t}</text>`;});
+  /* camada de hover: uma faixa por semana, cruz vertical e tooltip com todas as séries */
+  let hv=`<line class="cx" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  for(let i=0;i<n;i++){const x0=i===0?L-6:(X(i-1)+X(i))/2,x1=i===n-1?W-R+6:(X(i)+X(i+1))/2;hv+=`<rect data-i="${i}" x="${x0}" y="${T}" width="${x1-x0}" height="${ph+B}" fill="transparent"/>`;}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.aria||"Gráfico de linhas"}">${g}${hv}</svg>`;
+  const svg=el.querySelector("svg"),cx=svg.querySelector(".cx");
+  svg.querySelectorAll("rect[data-i]").forEach(r=>{
+    r.addEventListener("mousemove",ev=>{const i=+r.dataset.i;cx.setAttribute("x1",X(i));cx.setAttribute("x2",X(i));cx.setAttribute("visibility","visible");
+      let h=`<b>${cfg.xLongo?cfg.xLongo[i]:cfg.x[i]}</b>`;cfg.series.forEach(s=>{h+=`<div><i style="background:${s.cor}"></i>${s.nome}: <b>${cfg.fmt(s.v[i])}</b></div>`;});
+      if(cfg.meta&&cfg.meta[i]!=null)h+=`<div style="color:var(--muted)">Meta: ${cfg.fmt(cfg.meta[i])}</div>`;tipShow(ev,h);});
+    r.addEventListener("mouseleave",()=>{cx.setAttribute("visibility","hidden");tipHide();});});
+}
+
+/* ---------- Esboço A ---------- */
+function esbocoA(){
+  const frases=[];let h="";
+  TIPOS.forEach(t=>{const T=D.tipos[t],S=T.semanas;if(!S.length)return;const u=S[S.length-1],a=S[S.length-2],M=METS(T);
+    let c=`<section class="card"><h2>${T.nome} · ${u.rot}</h2><div class="cb">`;
+    M.forEach(m=>{const vu=u[m.k],va=a?a[m.k]:null,mt=m.meta(u),ok=dentro(m,vu,mt),vr=variacao(m,va,vu);
+      c+=`<div class="met"><div><div class="l">${m.lab}${m.pct?"":" ("+m.un+")"}</div><div class="v">${fm(m,vu)}</div>
+        <div class="s">${va!=null?"ant. "+fm(m,va):""} ${pill(vr)}</div><div class="s">${mt!=null?"meta "+fm(m,mt):""} ${statusPill(ok)}</div></div>
+        <div class="chart" data-a="${t}:${m.k}"></div></div>`;});
+    c+=`<div class="vol">${n0(u.litros)} L · ${n0(u.ton)} t · ${T.base==="km"?n0(u.base)+" km":nf(u.base,1)+" h"} · ${u.frotas_n} ${T.nome.toLowerCase()}</div></div></section>`;h+=c;
+    const mc=M[0],vr=variacao(mc,a&&a.cons,u.cons),ok=dentro(mc,u.cons,u.meta);
+    frases.push(`<b>${T.nome}</b> (${u.rot}): ${fmU(mc,u.cons)}, ${ok?"dentro":"fora"} da meta de ${fm(mc,u.meta)}${vr?" ("+(vr.c==="good"?"melhorou":"piorou")+" "+vr.t.replace(/[▼▲] /,"")+" na semana)":""}; motor ocioso ${fm(M[2],u.oc)}.`);});
+  $("#gA").innerHTML=h;$("#leadA").innerHTML=frases.join("<br>");
+  document.querySelectorAll("[data-a]").forEach(el=>{const [t,k]=el.dataset.a.split(":"),T=D.tipos[t],S=T.semanas,m=METS(T).find(x=>x.k===k);
+    linhas(el,{W:330,H:92,mini:true,ultimo:false,x:S.map(s=>s.ini.slice(8,10)+"/"+s.ini.slice(5,7)),xLongo:S.map(s=>"Semana "+s.rot),
+      series:[{nome:m.lab,cor:"var(--navy)",v:S.map(s=>s[k])}],meta:S.map(s=>m.meta(s)),fmt:(v,eixo)=>eixo&&!m.pct?nf(v,m.dec):fm(m,v),aria:T.nome+": "+m.lab+" por semana"});});
+}
+
+/* ---------- Esboço B ---------- */
+function kpisHTML(T,S,sel){const u=S[S.length-1],a=S[S.length-2];
+  return METS(T).map(m=>{const vr=variacao(m,a&&a[m.k],u[m.k]),mt=m.meta(u),md=media(S.map(s=>s[m.k]));
+    return `<button type="button" class="kpi" data-m="${m.k}" aria-pressed="${m.k===sel}"><span class="l">${m.lab}${m.pct?"":" ("+m.un+")"}</span>
+      <span class="v"><b>${fm(m,u[m.k])}</b>${pill(vr)}</span><span class="s">ant. ${fm(m,a&&a[m.k])} · média ${S.length} sem. ${fm(m,md)}${mt!=null?" · meta "+fm(m,mt):""}</span></button>`;}).join("");}
+function esbocoB(){const T=D.tipos[st.tipo],S=T.semanas,M=METS(T),m=M.find(x=>x.k===st.met)||M[0];
+  $("#kB").innerHTML=kpisHTML(T,S,m.k);
+  const nomes=[];S.forEach(s=>s.grupos.forEach(g=>{if(!nomes.includes(g.g))nomes.push(g.g);}));
+  const ser=nomes.map((nm,i)=>({nome:nm,cor:COR_G[i%COR_G.length],v:S.map(s=>{const g=s.grupos.find(x=>x.g===nm);return g?g[m.k]:null;}),fim:nm.replace("Frente ","F")}));
+  ser.push({nome:"Total",cor:"var(--tot)",w:3,v:S.map(s=>s[m.k]),fim:"Total"});
+  const meta=S.map(s=>m.meta(s));
+  $("#tB").textContent=`${m.lab} por ${T.grupo.toLowerCase()}, semana a semana — ${T.nome}`;
+  $("#legB").innerHTML=ser.map(s=>`<span><i style="background:${s.cor}${s.w?";height:4px":""}"></i>${s.nome}</span>`).join("")+(meta.some(v=>v!=null)?'<span><i class="dash"></i>Meta</span>':"");
+  linhas($("#cB"),{W:980,H:260,x:S.map(s=>s.rot),xLongo:S.map(s=>"Semana "+s.rot),series:ser,meta,fmt:(v,eixo)=>eixo&&!m.pct?nf(v,m.dec):fm(m,v),aria:m.lab+" por "+T.grupo});
+  $("#nB").textContent=m.k==="cons"?(T.maior_melhor?"km/L: quanto maior, melhor. ":"L/h: quanto menor, melhor. ")+"Total = relatório inteiro da semana.":m.k==="oc"?"Motor ocioso = parado com motor ligado (90 s descontados de cada parada), em % do motor ligado. Meta 10%.":m.k==="rpm"?"% do tempo de motor ligado acima de "+T.rpm_lim+" RPM.":"Litros do abastecimento ÷ toneladas da pesagem.";
+  /* tabela: grupo × semana */
+  let th=`<tr><th>${T.grupo}</th>${S.map(s=>`<th>${s.rot}</th>`).join("")}<th>Média</th><th>Var.</th></tr>`,tb="";
+  const linha=(nome,vals,metas,cls)=>{const vr=variacao(m,vals[vals.length-2],vals[vals.length-1]);
+    return `<tr class="${cls||""}"><td class="fr">${nome}</td>${vals.map((v,i)=>{const ok=dentro(m,v,metas[i]);return `<td class="${v==null?"vazio":ok==null?"":ok?"ok":"no"}">${fm(m,v)}</td>`;}).join("")}<td>${fm(m,media(vals))}</td><td>${pill(vr)}</td></tr>`;};
+  nomes.forEach(nm=>{const gs=S.map(s=>s.grupos.find(x=>x.g===nm));tb+=linha(nm,gs.map(g=>g?g[m.k]:null),gs.map(g=>g?m.meta(g):null));});
+  tb+=linha("Total",S.map(s=>s[m.k]),S.map(s=>m.meta(s)),"tot");
+  $("#tB2").textContent=`${m.lab} — tabela por ${T.grupo.toLowerCase()} e semana`;
+  $("#tabB").innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+  $("#nB2").innerHTML=(M.find(x=>x.k===m.k).meta({meta:1})!=null?"Verde: dentro da meta; vermelho: fora. ":"")+"Var.: última semana contra a anterior (verde melhorou, vermelho piorou)"+(m.pct?", em pontos percentuais.":".");
+}
+
+/* ---------- Esboço C ---------- */
+function esbocoC(){const T=D.tipos[st.tipo],S=T.semanas,M=METS(T),m=M.find(x=>x.k===st.met)||M[0],u=S.length-1;
+  $("#kC").innerHTML=kpisHTML(T,S,m.k);
+  /* frotas que aparecem em qualquer semana; frente/modelo da semana mais recente */
+  const fr={};S.forEach((s,i)=>s.frotas.forEach(f=>{const x=fr[f.f]||(fr[f.f]={f:f.f,g:f.g,v:Array(S.length).fill(null),mt:Array(S.length).fill(null)});x.g=f.g;x.v[i]=f[m.k];x.mt[i]=m.meta(f);}));
+  let L=Object.values(fr);if(st.grupo)L=L.filter(x=>x.g===st.grupo);
+  const ruim=v=>v==null?-Infinity:m.melhor<0?v:-v;
+  L.sort((a,b)=>ruim(b.v[u])-ruim(a.v[u])||a.f.localeCompare(b.f));
+  const th=`<tr><th>Frota</th><th style="text-align:left">${T.grupo}</th>${S.map(s=>`<th>${s.rot}</th>`).join("")}<th>Média</th><th>Fora da meta</th><th>Var.</th></tr>`;
+  const tb=L.map(x=>{const vr=variacao(m,x.v[u-1],x.v[u]);let fora=0,com=0;x.v.forEach((v,i)=>{const ok=dentro(m,v,x.mt[i]);if(ok!=null){com++;if(!ok)fora++;}});
+    return `<tr><td class="fr">${x.f}</td><td class="sub">${x.g}</td>${x.v.map((v,i)=>{const ok=dentro(m,v,x.mt[i]);return `<td class="${v==null?"vazio":ok==null?"":ok?"ok":"no"}">${fm(m,v)}</td>`;}).join("")}<td>${fm(m,media(x.v))}</td><td>${com?fora+" de "+com:"–"}</td><td>${pill(vr)}</td></tr>`;}).join("");
+  $("#tC").textContent=`${m.lab} por frota, semana a semana — ${T.nome}${st.grupo?" · "+st.grupo:""}`;
+  $("#tabC").innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+  $("#nC").textContent=`Ordenado da pior para a melhor na última semana (${S[u].rot}). "–" = sem dado na semana (não rodou ou sem monit). `+(m.k==="cons"||m.k==="oc"?"Verde: dentro da meta; vermelho: fora.":"");
+  /* listas de quem mais piorou e melhorou */
+  const ch=L.filter(x=>x.v[u]!=null&&x.v[u-1]!=null).map(x=>({x,d:(x.v[u]-x.v[u-1])*(m.melhor<0?1:-1)}));
+  const item=o=>{const vr=variacao(m,o.x.v[u-1],o.x.v[u]);return `<div><b>${o.x.f}</b><span class="de">${o.x.g} · ${fm(m,o.x.v[u-1])} → ${fm(m,o.x.v[u])}</span>${pill(vr)}</div>`;};
+  const pi=ch.filter(o=>o.d>1e-9).sort((a,b)=>b.d-a.d).slice(0,6),me=ch.filter(o=>o.d<-1e-9).sort((a,b)=>a.d-b.d).slice(0,6);
+  $("#piorC").innerHTML=pi.length?pi.map(item).join(""):'<p class="note">Nenhuma frota piorou.</p>';
+  $("#melhorC").innerHTML=me.length?me.map(item).join(""):'<p class="note">Nenhuma frota melhorou.</p>';
+}
+
+/* ---------- controles ---------- */
+function preencherGrupos(){const T=D.tipos[st.tipo],S=T.semanas,nomes=[];S.forEach(s=>s.frotas.forEach(f=>{if(!nomes.includes(f.g))nomes.push(f.g);}));
+  nomes.sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true}));if(st.grupo&&!nomes.includes(st.grupo))st.grupo="";
+  $("#lbGrupoTxt").textContent=T.grupo;$("#fGrupo").innerHTML=`<option value="">Todas</option>`+nomes.map(n=>`<option${n===st.grupo?" selected":""}>${n}</option>`).join("");}
+function render(){
+  document.querySelectorAll(".seg [data-e]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.e===st.e?"true":"false"));
+  ["A","B","C"].forEach(e=>$("#e"+e).hidden=e!==st.e);$("#lbTipo").hidden=st.e==="A";$("#lbGrupo").hidden=st.e!=="C";
+  $("#fTipo").value=st.tipo;preencherGrupos();tipHide();
+  if(st.e==="A")esbocoA();else if(st.e==="B")esbocoB();else esbocoC();guardar();}
+$("#fTipo").innerHTML=TIPOS.map(t=>`<option value="${t}">${D.tipos[t].nome}</option>`).join("");
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b){st.e=b.dataset.e;render();}});
+$("#fTipo").addEventListener("change",e=>{st.tipo=e.target.value;st.grupo="";render();});
+$("#fGrupo").addEventListener("change",e=>{st.grupo=e.target.value;render();});
+document.addEventListener("click",e=>{const k=e.target.closest(".kpi[data-m]");if(k){st.met=k.dataset.m;render();}});
+/* período: primeira semana carregada a última */
+(()=>{let ini="9",fim="0";TIPOS.forEach(t=>D.tipos[t].semanas.forEach(s=>{if(s.ini<ini)ini=s.ini;if(s.fim>fim)fim=s.fim;}));
+  const ult=TIPOS.map(t=>{const S=D.tipos[t].semanas;return S.length?S[S.length-1].fim:""});
+  $("#per").textContent=`${dBR(ini)} a ${dBR(fim)}`;
+  if(new Set(ult).size>1){const nota=TIPOS.filter(t=>D.tipos[t].semanas.length&&D.tipos[t].semanas[D.tipos[t].semanas.length-1].fim!==fim).map(t=>D.tipos[t].nome).join(" e ");
+    document.querySelector(".aviso").insertAdjacentHTML("beforeend",` ${nota}: a semana mais recente ainda não foi gerada; aparece a última publicada.`);}})();
+render();
+</script>
+</body>
+</html>

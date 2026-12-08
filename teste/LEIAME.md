@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 08/12/2026: `22_evolucao_consumo.py` Relatórios › Consumo › **Evolução semanal** (esboços). Página `teste/evolucao-consumo/` com três esboços para escolher: A) visão geral dos três tipos (consumo, L/t, motor ocioso e RPM acima do limite, com a linha das semanas e a meta); B) por frente (modelo, nos caminhões), gráfico e tabela semana a semana; C) por frota, tabela semana a semana com a meta, quantas semanas fora e quem mais piorou e melhorou. Mesma liberação do Consumo. Dados das páginas `semana-*.html` de `consumo/colhedoras`, `transbordos` e `caminhoes`: depois de sincronizar uma semana nova, rodar `python3 teste/evolucao-consumo/gerar.py` (visual em `teste/evolucao-consumo/modelo.html`, dados em `__DADOS__`). Aprovado: a página vai para `consumo/evolucao/` e o `sincronizar.py` passa a gerá-la.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
