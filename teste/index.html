@@ -136,7 +136,7 @@ textarea{min-height:64px;resize:vertical}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .msg{font-size:14px;color:var(--water);font-weight:500}
 .msg.err{color:var(--late)}
-.mnup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mnup label.btn{cursor:pointer}.mnarq{color:var(--muted);font-size:13.5px}.mnsalvo{flex-basis:100%;font-size:12.5px;color:var(--muted)}.mnsalvo:empty{display:none}.mnsalvo.ok{color:var(--ok)}.mnsalvo.erro{color:var(--late)}
+.mnup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mnup label.btn{cursor:pointer}.mnarq{color:var(--muted);font-size:13.5px}.mnsalvo{flex-basis:100%;font-size:12.5px;color:var(--muted)}.mnsalvo:empty{display:none}.mnsalvo.ok{color:var(--ok)}.mnsalvo.erro{color:var(--late)}.mnbase{margin:10px 0 0;padding:9px 12px;border:1px solid var(--line);border-left:4px solid var(--warn,#c98a00);border-radius:8px;background:var(--panel-2,var(--panel));font-size:13px;line-height:1.5}.mnbase b{font-weight:600}.mnbase .mnbl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0}.mnbase label{display:flex;flex-direction:row;gap:6px;align-items:center;cursor:pointer;color:var(--muted);width:max-content;margin-top:4px;font-size:13px}.mnbase label input{width:auto;margin:0}.mnbase.erro{border-left-color:var(--late);color:var(--late)}
 .mnf input[type=number]{width:130px}.mnf input[type=search]{min-width:200px}.mnlims{display:contents}.mnf input[type=time]{width:120px}.mnturnos{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-end}.mnturnos .btn[aria-pressed=true]{background:var(--ink,#0b2a4a);color:#fff}
 .mnt{font-size:13px}.mnt td,.mnt th{white-space:nowrap;padding:7px 8px}.mnt th{white-space:normal;line-height:1.2;vertical-align:bottom}.mnt td.num,.mnt th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mnt tr.cl{cursor:pointer}.mnt tr.cl:hover td{background:var(--surface-2)}
@@ -722,6 +722,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
       <span class="mnarq" id="mnArq">Nenhum arquivo carregado.</span>
       <span class="mnsalvo" id="mnSalvo"></span>
     </div>
+    <div class="mnbase" id="mnBase" hidden></div>
     <div class="filters mnf" id="mnFiltros" hidden>
       <label>Limite de RPM<select id="mnLimModo"><option value="par">Dos Parâmetros do turno</option><option value="fixo">Fixo por tipo</option></select></label>
       <span id="mnLims" class="mnlims"></span>
@@ -1767,7 +1768,7 @@ function mnParVig(n,tk,c){const mk=n+"|"+tk+"|"+c;if(MN.par.memo.has(mk))return 
 function mnLimInfo(n,tk,c,pad){const key=n+"|"+tk+"|"+c,p=n?mnParVig(n,tk,c):null,auto=p?p.v:pad,ed=MN.limEdit[key];
   return {key,v:ed!=null?ed:auto,auto,ed:ed!=null,orig:p?(p.k===tk?"Parâmetros do turno":"último: "+mnTkTxt(p.k)):"padrão (sem parâmetro)"};}
 function mnAplicaLims(){if(!MN.limSujo)return;MN.limSujo=false;const LIMS=mnLims(),par=mnLimModo()==="par",memo=new Map();
-  for(const r of MN.rows){const pad=LIMS[r.tipo]||2000,c=par?mnLimCampo(r):null,n=c&&mnEhFrente(r.g)?mnFrN(r.g):null;r.limB=c==="rpm_basculhando";
+  for(const r of MN.rows){const pad=LIMS[r.tipo]||2000,c=par?mnLimCampo(r):null,n=c&&mnConta(r)?mnFrN(r.g):null;r.limB=c==="rpm_basculhando";
     if(!n){r.lim=pad;continue;}if(r.tk==null)r.tk=mnTurnoK(r.t);const k=n+"|"+r.tk+"|"+c+"|"+pad;let v=memo.get(k);
     if(v===undefined){v=mnLimInfo(n,r.tk,c,pad).v;memo.set(k,v);}r.lim=v;}}
 const mnLimRot=set=>{const v=[...(set||[])].sort((a,b)=>a-b);return !v.length?"—":v.length===1?mnNum(v[0]):mnNum(v[0])+"–"+mnNum(v[v.length-1]);};
@@ -1784,7 +1785,7 @@ async function mnParCarregar(){if(!MN.rows.length)return;let t0=Infinity,t1=-Inf
 /* quadro frente × turno com o limite usado e de onde veio */
 function mnLimTab(){const box=$("#mnLimPar");if(!box)return;box.hidden=mnLimModo()!=="par"||!MN.rows.length;if(box.hidden)return;
   const LIMS=mnLims(),G=new Map(),pad={};let temC=false,temT=false;
-  for(const r of MN.rows){if(!mnEhFrente(r.g))continue;const n=mnFrN(r.g);if(!n)continue;const col=/colhedora/i.test(r.tipo),tra=/transbordo|trator/i.test(r.tipo);if(!col&&!tra)continue;
+  for(const r of MN.rows){if(!mnConta(r))continue;const n=mnFrN(r.g);if(!n)continue;const col=/colhedora/i.test(r.tipo),tra=/transbordo|trator/i.test(r.tipo);if(!col&&!tra)continue;
     if(r.tk==null)r.tk=mnTurnoK(r.t);const k=r.tk*100+n;let x=G.get(k);if(!x){x={tk:r.tk,n,c:false,t:false};G.set(k,x);}
     if(col){x.c=true;temC=true;pad.rpm_colhedora=LIMS[r.tipo]||2000;}else{x.t=true;temT=true;pad.rpm_trator=pad.rpm_basculhando=LIMS[r.tipo]||1650;}}
   const campos=[...(temC?[["rpm_colhedora","Colhedora","c"]]:[]),...(temT?[["rpm_trator","Trator","t"],["rpm_basculhando","Trator basculando","t"]]:[])];
@@ -1829,8 +1830,37 @@ async function mnSalvarTodos(){const el=$("#mnSalvo"),imp=MN.impId;el.className=
     const r=await rpc("molh_monit_publicar",{p_token:token,p_ambiente:OC_AMBIENTE,p_versao:versao,p_partes:P.length,p_meta:{arqs:MN.arqs,leituras:MN.rows.length,t0,t1,z}});
     if(MN.impId!==imp)return;MN.versao=versao;MN.salvoInfo={nome:(r&&r.importado_por_nome)||(perfil&&perfil.nome),em:(r&&r.importado_em)||new Date().toISOString()};mnSalvoTxt();}
   catch(err){if(MN.impId!==imp)return;el.className="mnsalvo erro";el.textContent=`Não deu para salvar no sistema (${msgErr?msgErr(err):err.message}). O monit está aberto só neste navegador; importe de novo para tentar outra vez.`;}}
+/* BASE / MAQNELSON pela planilha de disponibilidade: marca r.fora nas leituras do período em que a frota estava lá */
+const MN_FORA=/BASE|NELSON/i;
+try{MN.base={incluir:localStorage.getItem("molh_monit_base_incluir")==="1"};}catch(e){MN.base={incluir:false};}
+async function mnBaseCarregar(novo){if(!token||!MN.rows.length)return;let t0=Infinity,t1=-Infinity;for(const r of MN.rows){if(r.t<t0)t0=r.t;if(r.t>t1)t1=r.t;}
+  const k=t0+"|"+t1,agora=Date.now();if(!novo&&MN.base.k===k&&(MN.base.busca||agora-(MN.base.em||0)<4*60e3))return;
+  MN.base.k=k;MN.base.busca=true;const rowsRef=MN.rows;
+  try{const L=await rpc("molh_monit_locais",{p_token:token,p_ambiente:OC_AMBIENTE,p_ini:new Date(t0-36e5).toISOString(),p_fim:new Date(t1).toISOString()});
+    if(MN.rows!==rowsRef||MN.base.k!==k)return;
+    const ini=L&&L.inicio?Date.parse(L.inicio):Infinity,per=new Map(),pri=new Map();
+    for(const x of (L&&L.periodos)||[])if(MN_FORA.test(x.local)){const f=String(x.frota);(per.get(f)||per.set(f,[]).get(f)).push({l:x.local,d:Date.parse(x.desde),a:x.ate?Date.parse(x.ate):Infinity});}
+    for(const x of (L&&L.primeiro)||[])if(MN_FORA.test(x.local))pri.set(String(x.frota),x.local);
+    const res=new Map();
+    for(const r of MN.rows){const f=String(r.eq);let l=null;
+      if(r.t<ini)l=pri.get(f)||null;else{const P=per.get(f);if(P)for(const p of P)if(r.t>=p.d&&r.t<p.a){l=p.l;break;}}
+      r.fora=l;if(l&&mnEhFrente(r.g)){const o=res.get(f)||res.set(f,{f,l,t0:r.t,t1:r.t,n:0,tipo:r.tipo}).get(f);o.n++;if(r.t<o.t0)o.t0=r.t;if(r.t>o.t1)o.t1=r.t;}}
+    Object.assign(MN.base,{ok:true,erro:null,em:agora,lista:[...res.values()].sort((a,b)=>a.f.localeCompare(b.f)),atual:L&&L.atualizado_em,inicio:L&&L.inicio});}
+  catch(err){if(MN.base.k===k){MN.base.erro=msgErr?msgErr(err):String(err.message||err);MN.base.ok=false;}}
+  finally{if(MN.base.k===k)MN.base.busca=false;}
+  mnBaseTxt();MN.limSujo=true;mnLimTab();mnRender();}
+function mnBaseTxt(){const box=$("#mnBase");if(!box)return;const B=MN.base;
+  if(!MN.rows.length||(!B.erro&&!(B.lista&&B.lista.length))){box.hidden=true;box.innerHTML="";return;}
+  box.hidden=false;box.className="mnbase"+(B.erro?" erro":"");
+  if(B.erro){box.textContent="Não deu para conferir na planilha de disponibilidade quais frotas estão na BASE ou na MAQNELSON ("+B.erro+"). Todas as frotas estão no relatório.";return;}
+  const hm=t=>{const d=new Date(t);return mnDia(t).slice(0,5)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+  const ini=B.inicio?Date.parse(B.inicio):null,antes=ini&&B.lista.some(x=>x.t0<ini);
+  box.innerHTML=`<b>${B.incluir?"Frotas na BASE ou na MAQNELSON (incluídas a pedido)":"Fora do relatório: frotas na BASE ou na MAQNELSON"}</b> · planilha de disponibilidade atualizada em ${B.atual?hm(Date.parse(B.atual)):"—"}
+    <div class="mnbl">${B.lista.map(x=>`<span><b>${esc(x.f)}</b> ${esc(mnTipoTxt?mnTipoTxt(x.tipo):x.tipo)} · ${esc(x.l)} · leituras de ${hm(x.t0)} a ${hm(x.t1)}</span>`).join("")}</div>
+    ${antes?`<span class="note" style="color:var(--muted)">Antes de ${hm(ini)} a Central ainda não guardava esse histórico: vale a situação da primeira atualização vista.</span> `:""}<label><input type="checkbox" id="mnBaseIncl"${B.incluir?" checked":""}> Incluir mesmo assim</label>`;}
+document.addEventListener("change",e=>{if(e.target.id!=="mnBaseIncl")return;MN.base.incluir=e.target.checked;try{localStorage.setItem("molh_monit_base_incluir",MN.base.incluir?"1":"0");}catch(x){}mnBaseTxt();MN.limSujo=true;mnLimTab();mnRender();});
 /* ao abrir a aba: traz o último monit salvo, se for diferente do que está na tela */
-async function mnRestaurar(){if(!token||MN.restaurando)return;MN.restaurando=true;const imp=MN.impId,el=$("#mnSalvo");
+async function mnRestaurar(){if(MN.rows.length)mnBaseCarregar();if(!token||MN.restaurando)return;MN.restaurando=true;const imp=MN.impId,el=$("#mnSalvo");
   try{const a=await rpc("molh_monit_atual",{p_token:token,p_ambiente:OC_AMBIENTE});if(!a||a.versao===MN.versao||MN.impId!==imp)return;
     if(MN.rows.length&&!MN.versao&&el.textContent.startsWith("Salvando"))return;
     el.className="mnsalvo";el.textContent=`Carregando o último monit importado (${a.importado_por_nome||"—"}, ${mnQuando(a.importado_em)})…`;
@@ -1876,6 +1906,8 @@ async function mnXlsx(nome,buf){await loadScript(XLSX_URL);const wb=window.XLSX.
 const mnDia=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();};
 const mnDiaKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const mnEhFrente=g=>/^frente\b/i.test(String(g||"").trim());
+/* leitura que conta: grupo FRENTE e frota fora da BASE/MAQNELSON na hora da leitura (planilha de disponibilidade) */
+const mnConta=r=>mnEhFrente(r.g)&&!(r.fora&&!(MN.base&&MN.base.incluir));
 function mnOpcoes(){const R=MN.rows.filter(r=>mnEhFrente(r.g));const gs=[...new Set(R.map(r=>r.g))].sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));
   const ts=[...new Set(R.map(r=>r.tipo))].sort();const ds=[...new Map(R.map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].sort((a,b)=>a[0]-b[0]);
   $("#mnFrente").innerHTML=`<option value="">Todas</option>`+gs.map(g=>`<option>${esc(g)}</option>`).join("");
@@ -1884,9 +1916,9 @@ function mnOpcoes(){const R=MN.rows.filter(r=>mnEhFrente(r.g));const gs=[...new 
   $("#mnLims").innerHTML=ts.map(t=>`<label>${mnLimModo()==="par"?"Sem parâmetro":"Limite de RPM"} · ${esc(mnLimTxt(t))}<input type="number" min="500" max="4000" step="50" data-mnlim="${esc(t)}" value="${salvo[t]||MN_LIM_PADRAO[t.toUpperCase()]||2000}"></label>`).join("");
   document.querySelectorAll("[data-mnlim]").forEach(i=>i.addEventListener("input",()=>{mnSalvaLims();MN.limSujo=true;mnLimTab();mnRender();}));
   const op=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");$("#mnDe").innerHTML=op;$("#mnAte").innerHTML=op;
-  if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();MN.limSujo=true;mnLimTab();mnParCarregar();}
+  if(ds.length){$("#mnDe").value=String(ds[0][0]);$("#mnAte").value=String(ds[ds.length-1][0]);}if(typeof mnRelFrentesUI==="function")mnRelFrentesUI();MN.limSujo=true;mnLimTab();mnParCarregar();mnBaseCarregar(true);}
 function mnCalc(o){o=o||{};mnAplicaLims();const LIMS=mnLims(),fr=o.fr??$("#mnFrente").value,tp=$("#mnTipo").value,de=+$("#mnDe").value,ate=+$("#mnAte").value,hm2=v=>{const [h,mm]=(v||"0:0").split(":").map(Number);return (h||0)*60+(mm||0);},hi=o.hi??hm2($("#mnHi").value||"00:00"),hf=o.hf??hm2($("#mnHf").value||"23:59"),viraDe=o.viraDe??null;
-  const R=MN.rows.filter(r=>mnEhFrente(r.g)&&(o.frs&&!o.fr?o.frs.has(r.g):(!fr||r.g===fr))&&(!tp||r.tipo===tp));const porEq=new Map();for(const r of R){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
+  const R=MN.rows.filter(r=>mnConta(r)&&(o.frs&&!o.fr?o.frs.has(r.g):(!fr||r.g===fr))&&(!tp||r.tipo===tp));const porEq=new Map();for(const r of R){(porEq.get(r.eq)||porEq.set(r.eq,[]).get(r.eq)).push(r);}
   const nv=()=>({lig:0,exc:0,oc:0,max:0,par:0});const EQ=new Map(),OP=new Map(),EO=new Map(),DIA=new Map(),HR=new Map(),HD=new Map(),MINC=new Map();
   const ac=(m,k,f)=>{let x=m.get(k);if(!x){x=Object.assign(nv(),f||{});m.set(k,x);}return x;};
   for(const [eq,L] of porEq){L.sort((a,b)=>a.t-b.t);
@@ -1963,9 +1995,9 @@ function mnRender(){if(!MN.rows.length)return;mnCalc();const JA=mnJanelaAnterior
   $("#mnKpis").hidden=false;$("#mnRes").hidden=false;mnEvoOpcoes();if($("#mnEvo").open)mnEvoRender();mnHrRender();}
 /* ===== Monit: evolução do RPM no dia (só na tela; não entra no relatório) ===== */
 const MN_EVO_CORES=["#3d8ee8","#e0a030","#2fae6b","#9b6ff0","#e0567f","#1fb5a8","#e07a3a","#8a96a8"];
-function mnEvoRows(){const fr=$("#mnFrente").value,tp=$("#mnTipo").value;return MN.rows.filter(r=>mnEhFrente(r.g)&&(!fr||r.g===fr)&&(!tp||r.tipo===tp));}
+function mnEvoRows(){const fr=$("#mnFrente").value,tp=$("#mnTipo").value;return MN.rows.filter(r=>mnConta(r)&&(!fr||r.g===fr)&&(!tp||r.tipo===tp));}
 function mnEvoOpcoes(){const sel=$("#mnEvoDia"),v=sel.value,de=+$("#mnDe").value,ate=+$("#mnAte").value;
-  const ds=[...new Map(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
+  const ds=[...new Map(MN.rows.filter(r=>mnConta(r)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
   sel.innerHTML=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
   if(ds.some(([k])=>String(k)===v))sel.value=v;else if(ds.length)sel.value=String(ds[ds.length-1][0]);}
 /* soma por intervalo de S minutos no dia escolhido: geral, por frente e por frota */
@@ -2043,7 +2075,7 @@ $("#mnEvo").addEventListener("toggle",()=>{if($("#mnEvo").open)mnEvoRender();});
 /* evolução por hora, por frente: minutos acima do limite de RPM e minutos de motor ocioso (só na tela) */
 const MN_HR_AC="#3d8ee8",MN_HR_OC="#26a69a";/* cores neutras: acima do RPM azul, ocioso verde-petróleo (sem vermelho e amarelo, a pedido do usuário) */
 function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const sel=$("#mnHrDia"),v=sel.value,de=+$("#mnDe").value,ate=+$("#mnAte").value;
-  const ds=[...new Map(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
+  const ds=[...new Map(MN.rows.filter(r=>mnConta(r)).map(r=>[mnDiaKey(r.t),mnDia(r.t)])).entries()].filter(([k])=>k>=de&&k<=ate).sort((a,b)=>a[0]-b[0]);
   sel.innerHTML=ds.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");if(ds.some(([k])=>String(k)===v))sel.value=v;else if(ds.length)sel.value=String(ds[ds.length-1][0]);
   const g=$("#mnHrGraf"),vazio=t=>{g.innerHTML=`<p class="hint" style="padding:8px 2px">${t}</p>`;$("#mnHrLeg").innerHTML="";$("#mnHrNota").textContent="";};
   if(!ds.length)return vazio("Sem leituras nesse período.");
@@ -2191,7 +2223,7 @@ try{const v=localStorage.getItem("molh_monit_relexc");if(v)$("#mnRelExc").value=
 $("#mnRelExc").addEventListener("input",()=>{try{localStorage.setItem("molh_monit_relexc",$("#mnRelExc").value);}catch(e){}});
 const MN_REL_FRENTES_PADRAO=[1,2,3];
 const mnFrNum=g=>{const m=String(g).match(/(\d+)/);return m?+m[1]:null;};
-function mnRelFrentesUI(){const gs=[...new Set(MN.rows.filter(r=>mnEhFrente(r.g)).map(r=>r.g))].sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
+function mnRelFrentesUI(){const gs=[...new Set(MN.rows.filter(r=>mnConta(r)).map(r=>r.g))].sort((x,y)=>x.localeCompare(y,"pt",{numeric:true}));
   let salvo=null;try{salvo=JSON.parse(localStorage.getItem("molh_monit_relfrentes")||"null");}catch(e){}
   const marcado=g=>Array.isArray(salvo)?salvo.includes(mnFrNum(g)):MN_REL_FRENTES_PADRAO.includes(mnFrNum(g));
   $("#mnRelFrentes").innerHTML=`<span class="hint" style="margin:0">Frentes no relatório:</span>`+gs.map(g=>`<label class="chk" style="flex:0 0 auto"><input type="checkbox" data-mnrelfr="${esc(g)}"${marcado(g)?" checked":""}>${esc(g.trim().replace(/^frente/i,"Frente"))}</label>`).join("");
