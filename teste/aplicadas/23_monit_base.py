@@ -1,4 +1,4 @@
-"""Mudança em avaliação (09/12/2026, pedido do usuário): Monit RPM sem as frotas que estão na BASE ou na MAQNELSON.
+"""Aplicada no oficial em 09/12/2026 (pedido do usuário): Monit RPM sem as frotas que estão na BASE ou na MAQNELSON.
 - A planilha de disponibilidade (Google Drive, coleta de 5 em 5 min) tem na coluna D ("CÓDIGO") o código da frente ou o
   lugar onde a frota está ("BASE", "MAQNELSON"). A coleta passou a guardar esse valor (disp_maquina_atual.local) e o banco
   guarda as mudanças com início e fim (disp_local_hist), em `supabase/monit_base.sql`.

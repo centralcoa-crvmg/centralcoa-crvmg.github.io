@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Evolução semanal do consumo (esboço, base de teste).
+"""Evolução semanal do consumo — Central COA, Relatórios › Consumo › Evolução semanal (por frota; layout aprovado em 08/12/2026).
 Lê as páginas semana-*.html de consumo/colhedoras, consumo/transbordos e consumo/caminhoes (dados em `const D=`)
-e grava index.html a partir de modelo.html (dados em __DADOS__).
-Uso (da raiz do repositório): python3 teste/evolucao-consumo/gerar.py"""
+e grava consumo/evolucao/index.html a partir de modelo.html (dados em __DADOS__).
+Roda sozinho no fim do consumo/sincronizar.py; à mão (da raiz do repositório): python3 consumo/evolucao/gerar.py"""
 import re, json, glob, os, datetime
 AQUI = os.path.dirname(os.path.abspath(__file__))
-CONSUMO = os.path.join(os.path.dirname(os.path.dirname(AQUI)), "consumo")
+CONSUMO = os.path.dirname(AQUI)  # pasta consumo/
 TIPOS = {
     "colhedoras": dict(nome="Colhedoras", un="L/h", base="horas", cons="lh", meta_k="meta_lh", maior_melhor=False, rpm_lim="2.000", grupo="Frente"),
     "transbordos": dict(nome="Transbordos", un="L/h", base="horas", cons="lh", meta_k="meta_lh", maior_melhor=False, rpm_lim="1.650", grupo="Frente"),
