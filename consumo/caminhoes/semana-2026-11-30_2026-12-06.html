@@ -1,0 +1,363 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Consumo Combustível Caminhões CRV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: réplica do painel Power BI — faixa de KPIs no topo, 3 colunas (tabela | ocioso+km/L+consumo | RPM+excessos) */
+:root{
+  --bg:#eef0f4; --card:#ffffff; --line:#d9dde6; --ink:#1d2433; --muted:#5b6475;
+  --navy:#22378c; --navy-2:#2a44a8; --green:#2e7d32; --red:#d64550; --yellow:#d9b51f; --gray:#6b6b6b;
+  --ton:#e8edfb; --font:"Segoe UI","Segoe UI Web",Tahoma,Arial,sans-serif;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+.pg{padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+.logo{background:var(--card);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px}
+.logo-img{display:block;height:48px;width:auto;max-width:100%}
+.logo-box{border:2px solid var(--navy);border-radius:6px;padding:4px 12px;text-align:center;line-height:1}
+.logo-box b{display:block;color:var(--navy);font-size:20px;letter-spacing:.02em;font-weight:800}
+.logo-box small{display:block;color:var(--navy);font-size:8px;font-style:italic;text-align:right;margin-top:2px}
+.hdr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr h1{margin:0;color:var(--navy);font-size:13px;font-weight:700;letter-spacing:.01em;text-transform:uppercase}
+.periodo{background:#111;color:#fff;font-weight:700;font-style:italic;font-size:12px;padding:3px 16px;border-radius:4px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:8px;display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+.kpi svg{flex:none;width:30px;height:30px}
+.kpi div{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;text-align:center}
+.kpi .v{font-weight:700;font-size:13px;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap}
+.kpi .v.gray{color:var(--gray)} .kpi .v.green{color:var(--green)} .kpi .v.red{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.82fr);gap:10px;align-items:start}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(20,30,60,.06);min-width:0}
+.card>h2{margin:0;background:var(--navy);color:#fff;text-align:center;font-size:12px;font-weight:600;padding:4px 8px;text-transform:uppercase;border-radius:10px 10px 0 0}
+.card>h3{margin:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;color:var(--navy);font-size:12px;font-weight:700;text-transform:uppercase}
+.card>h3 span{color:var(--red);font-size:12px}
+.cb{padding:8px 12px 10px}
+.tw{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.tv th{font-size:12px;font-weight:700;padding:8px 6px;text-align:center;border-bottom:1px solid #8a93a6;position:sticky;top:0;background:var(--card);z-index:1}
+.tv td{font-size:12px;padding:2px 6px;text-align:right;white-space:nowrap}
+.tv td:first-child{text-align:left;padding-left:14px;border-right:1px solid var(--navy)}
+.tv td.i{font-style:italic}
+.tv td.ton{background:var(--ton)}
+.tv tr.t td{font-weight:700;border-top:1px solid #8a93a6}
+.tv tr.g td{font-weight:700;text-align:left;padding:8px 6px 2px;border-right:none}
+.tv.cmpx td,.tv.cmpx th{padding-left:4px;padding-right:4px}.tv.cmpx td:first-child{padding-left:12px}
+.tv td.dv{font-size:10.5px;font-weight:700;padding:2px 3px}.tv th#th-ant{font-size:10.5px;padding:8px 2px;line-height:1.15}.tv td.dv.bom{color:var(--green)}.tv td.dv.ruim{color:var(--red)}
+.tv td.lh{font-weight:700} .tv td.meta{color:var(--green)} .tv td.kg{color:var(--muted)} .tv td.ky{color:var(--yellow)} .tv td.kr{color:var(--red)} .tv td.kgn{color:var(--green)}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--font);fill:var(--ink)}
+.split{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:10px;align-items:start}
+.to{font-size:12px} .to th{font-weight:700;padding:4px 4px;border-bottom:1px solid #8a93a6;text-align:right;white-space:nowrap}
+.to th:first-child,.to td:first-child{text-align:left}
+.to td{padding:2px 4px;text-align:right;white-space:nowrap}
+.to-wrap{overflow-x:auto}
+.leg{display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--ink);margin:4px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.sub{margin:10px 0 0;color:var(--navy);font-size:12px;font-weight:700;text-transform:uppercase;text-align:center}
+.note{font-size:11px;color:var(--muted);margin:6px 0 0}
+.foot{font-size:11px;color:var(--muted);background:var(--card);border-radius:8px;padding:8px 12px}
+.foot ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.dica{text-align:center;margin:0 0 4px;color:var(--navy);font-weight:600}
+.dlg{position:fixed;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg-c{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--navy);color:#fff;padding:10px 14px;position:sticky;top:0}
+.dlg-h b{display:block;font-size:14px}.dlg-h small{font-size:12px;opacity:.85}
+.dlg-h button{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;font-size:14px;padding:2px 10px;cursor:pointer}
+.dt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.dt th{text-align:right;padding:8px 8px 6px;border-bottom:1px solid #8a93a6;white-space:nowrap}
+.dt td{text-align:right;padding:5px 8px;border-bottom:1px solid #eef0f4;white-space:nowrap}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt td.kr{color:var(--red);font-weight:700}.dt td.kgn{color:var(--green);font-weight:700}
+.mb{display:block;height:5px;background:#eef0f4;border-radius:3px;margin-top:2px;min-width:70px}.mb i{display:block;height:5px;border-radius:3px}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:4px 8px;font-size:12px;white-space:nowrap;z-index:5}
+@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .col:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+@media (max-width:820px){.top{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.grid .col:last-child{grid-template-columns:minmax(0,1fr);display:grid}.split{grid-template-columns:minmax(0,1fr)}}
+.btn-pdf{background:var(--navy);color:#fff;border:0;border-radius:4px;font:600 12px var(--font);padding:4px 14px;cursor:pointer;white-space:nowrap}
+.btn-pdf:hover{background:#2a44a8}
+.hdr-acoes{display:flex;gap:8px;align-items:center}
+.sel-semana{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--navy)}
+.sel-semana select{font:600 12px var(--font);color:var(--ink);border:1px solid var(--navy);border-radius:4px;padding:3px 6px;background:#fff;cursor:pointer}
+/* PDF / impressão: A4 paisagem (zoom para manter o layout da tela), cores preservadas, mesmo layout da tela, sem botão nem janela de detalhe */
+@page{size:A4 landscape;margin:6mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--bg)}
+  body{zoom:.71}
+  .pg{max-width:none;padding:0;gap:8px}
+  .btn-pdf,.tip,.dlg,.sel-semana{display:none!important}
+  .kpis{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.82fr)}
+  .grid .col:last-child{display:flex;grid-column:auto}
+  .split{grid-template-columns:minmax(0,.55fr) minmax(0,1fr)}
+  .tw,.to-wrap{max-height:none;overflow:visible}
+  .tv th{position:static}
+  .card,.foot,.kpi{box-shadow:none;break-inside:avoid}
+  .col:first-child .card{break-inside:auto}
+  .tv tr{break-inside:avoid}
+  .foot{font-size:10px;padding:6px 10px}
+  .assinatura-jv{padding:2px 0 0!important;break-before:avoid}
+}
+</style>
+
+<div class="pg">
+  <div class="top">
+    <div class="logo"><img class="logo-img" src="logo-crv.png" alt="CRV Industrial — Açúcar, Etanol e Energia"></div>
+    <div class="hdr">
+      <div class="hdr-row"><h1>Acompanhamento consumo de combustível - caminhões</h1><span class="hdr-acoes"><label class="sel-semana" id="sel-semana-box" hidden>Semana <select id="sel-semana"></select></label><button type="button" class="btn-pdf" id="btn-pdf" title="Salvar o relatório em PDF (A4 paisagem)">Gerar PDF</button><span class="periodo" id="periodo"></span></span></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card"><h2>Acompanhamento por caminhão</h2>
+        <div class="tw"><table class="tv"><thead><tr><th>Frotas</th><th>KM</th><th>Litros</th><th>km/L</th><th id="th-ant" hidden>vs sem. ant.</th><th>Toneladas</th><th>L/t</th><th>Raio</th><th>% Ocioso</th><th>Paradas</th></tr></thead><tbody id="tab"></tbody></table></div>
+      </section>
+      <section class="card"><h2>Motor ocioso por motivo (horas)</h2>
+        <div class="cb">
+          <div class="chart" id="c-motivo"></div>
+          <h3 class="sub">Horas ociosas por turno</h3>
+          <div class="chart" id="c-turno" style="max-width:260px;margin:0 auto"></div>
+          <div class="leg"><b>Turno:</b><span><i style="background:var(--red)"></i>A</span><span><i style="background:var(--yellow)"></i>B</span><span><i style="background:var(--gray)"></i>C</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card"><h2>Registros de motor ocioso</h2>
+        <div class="cb">
+          <h3 class="sub" style="margin-top:2px">% de motor ocioso por caminhão (meta 10%)</h3><p class="note dica">Clique num caminhão para ver os motoristas.</p>
+          <div class="chart" id="c-ocfx"></div>
+          <div class="split">
+            <div><h3 class="sub" style="margin-top:0">Horas ociosas (top 10)</h3><div class="chart" id="c-octop"></div></div>
+            <div>
+              <div class="to-wrap"><h3 class="sub" style="margin-top:0">Paradas longas com motor ligado</h3><table class="to"><thead><tr><th>Frota</th><th>&gt; 10 min</th><th>&gt; 30 min</th><th>Horas</th></tr></thead><tbody id="t-oc"></tbody></table></div>
+              <div class="leg"><span><i style="background:var(--navy)"></i>Motor Ocioso</span><span><i style="background:var(--green)"></i>Meta</span></div>
+              <div class="chart" id="c-ocdia"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card"><h3>km/L por modelo</h3>
+        <div class="cb"><div class="leg"><span><i style="background:var(--green)"></i>Na meta ou acima</span><span><i style="background:var(--red)"></i>Abaixo da meta</span></div><div class="chart" id="c-lh"></div></div>
+      </section>
+      <section class="card"><h3>Litros por tonelada por modelo</h3>
+        <div class="cb"><div class="chart" id="c-lt"></div></div>
+      </section>
+      <section class="card"><h3>Top 10 motoristas em excesso de RPM (acima de 2.000)</h3>
+        <div class="cb"><div class="chart" id="c-rpmop"></div>
+          <p class="note">% do tempo de motor ligado acima de 2.000 RPM, pelo motorista registrado no monit. Entram motoristas com pelo menos 20 h de motor ligado na semana.</p></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card"><h3>Faixa de RPM do motor</h3>
+        <div class="cb"><div class="chart" id="c-rpm"></div>
+          <h3 class="sub">Faixa de RPM por modelo</h3>
+          <div class="chart" id="c-rpmfr"></div>
+          <div class="leg" id="leg-rpm"></div>
+          <h3 class="sub">Top 10 caminhões em excesso de RPM (acima de 2.000)</h3>
+          <div class="chart" id="c-rpmtop"></div>
+          <p class="note">% do tempo de motor ligado acima de 2.000 RPM. Entram caminhões com pelo menos 20 h de motor ligado na semana. <b>Clique num caminhão para ver os motoristas.</b></p>
+        </div>
+      </section>
+      <section class="card"><h2>Motor ocioso por motorista</h2>
+        <div class="cb"><div class="chart" id="c-op"></div><p class="note">Os 10 motoristas com maior % de motor ocioso, entre os que tiveram pelo menos 5 h de motor ligado na semana. Vermelho: acima da meta de 10%.</p></div>
+      </section>
+      <section class="card" id="card-sem" hidden><h3>Com abastecimento, sem dados no Solinftec <span id="sem-n"></span></h3>
+        <div class="cb"><div class="to-wrap"><table class="to"><thead><tr><th>Frota</th><th>Modelo</th><th>KM</th><th>Litros</th><th>km/L</th></tr></thead><tbody id="t-sem"></tbody></table></div>
+          <p class="note">Aparecem no relatório de abastecimento, mas sem telemetria (Solinftec/monit) na semana: ficam fora de motor ocioso, RPM e motoristas.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="foot"><b>Regras e observações</b>
+    <ul>
+      <li>KM, litros, km/L, toneladas, L/t e raio: coluna SEMANA do Indicador de Consumo de Combustível — Caminhões Canavieiros (abastecimento e pesagem do CHB). Motor ocioso, paradas, RPM, motivos, turnos e motoristas: monit.</li>
+      <li>Agrupado por modelo, como no indicador. km/L do modelo = km ÷ litros; L/t = litros ÷ toneladas; raio = distância média das viagens (km, ponderada pelas toneladas).</li>
+      <li>Motor ocioso = estado PARADA com motor ligado (monit). Cada parada é uma sequência contínua de leituras paradas com motor ligado; de cada parada são descontados 90 segundos (paradas de até 90 s não contam) Paradas = total de paradas com motor ligado no período. % ocioso = horas ociosas ÷ horas de motor ligado; meta 10%.</li>
+      <li>Meta de km/L do indicador (1,20, no topo do relatório): verde na meta ou acima, vermelho abaixo. Motor ocioso e % ocioso são calculados pelo monit.</li>
+      <li>Coluna "vs" do acompanhamento por caminhão: diferença do km/L contra a semana anterior (km/L desta semana − km/L da anterior). ▲ verde = rendeu mais; ▼ vermelho = rendeu menos; "=" sem mudança; vazio = caminhão sem km/L em uma das semanas.</li>
+      <li>Turnos: A 07–15h, B 15–23h, C 23–07h.</li>
+      <li>Faixa de RPM = % do tempo de motor ligado em cada faixa de rotação (monit). Faixas: até 900 (lenta), 901–1.400, 1.401–1.750, 1.751–2.000 e acima de 2.000 (excesso).</li>
+      <li>Paradas longas: paradas com motor ligado que duraram mais de 10 min e mais de 30 min; "Horas" soma a duração total dessas paradas acima de 10 min.</li>
+      <li>Motor ocioso por motorista: % ocioso calculado com o motorista registrado no monit em cada leitura; entram os motoristas com pelo menos 5 h de motor ligado na semana. "Sem Operador" = leituras sem motorista logado.</li>
+    </ul><ul id="notas"></ul>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <div class="dlg-c">
+    <div class="dlg-h"><div><b id="dlg-t"></b><small id="dlg-s"></small></div><button id="dlg-x" type="button" aria-label="Fechar">✕</button></div>
+    <div style="padding:6px 10px 12px"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Motorista</th><th>Motor ligado (h)</th><th>Ocioso (h)</th><th>% ocioso</th><th>Acima 2.000 (h)</th><th>% acima 2.000</th></tr></thead><tbody id="dlg-b"></tbody></table></div>
+    <p class="note" style="padding:0 2px">Motorista registrado no monit nesse caminhão (pelo menos 15 min de motor ligado). Meta de ocioso: 10%.</p></div>
+  </div>
+</div>
+
+<script src="semanas.js"></script>
+<script>
+const D={"periodo": "30/11/2026 - 06/12/2026", "semana": "semana-2026-11-30_2026-12-06.html", "ant": {"periodo": "23/11 a 29/11", "frota": {"60522": 1.07, "60523": 0.94, "60525": 0.74, "60526": 0.92, "60532": 0.99, "60536": 0.93, "60500": 0.44, "60502": 0.88, "60504": 1.12, "60506": 0.97, "60513": null, "60517": 0.97, "60519": 1.04, "60520": 0.82, "60527": null, "60528": 1.05, "60529": 0.99, "60534": 0.91, "60535": 0.93, "60541": 1.01, "60542": 1.01, "60544": 1.02, "60545": 1.06, "60547": 1.11, "60548": 1.07, "60549": 1.02, "60550": 0.99, "60551": 1.03, "60552": 1.01, "60553": 1.13, "60554": 1.08, "60555": 1.07, "20500": 0.88, "20502": 0.99, "20550": 0.93, "20556": 0.94, "46141": 1.11, "60511": null, "60515": null, "60538": 1.25, "60539": 1.17, "60540": 0.97, "60556": 1.13, "60557": 1.08}, "modelo": {"FH 540": 0.968960307650048, "FMX 540": 1.0288596536841559}}, "K": {"litros": 57992.0, "km": 56545.0, "frotas": 42, "ton": 38977.0, "lt": 1.4878518100418194, "meta": 1.0, "kml": 0.9750482825217271, "meta_kml": 1.2, "horas_oc": 267.6497222222222, "horas_oc_bruto": 369.81583333333333, "paradas": 5286, "paradas_90": 3210, "pct_oc": 0.1854740165943921}, "tabela": [{"grupo": "FH 540", "linhas": [{"frota": 60522, "meta": 1.2, "km": 1880.0, "litros": 1867.0, "kml": 1.01, "ton": 1676.0, "lt": 1.11, "raio": 36.5, "dens": 69.8, "pct": 0.1829818986478664, "paradas": 269}, {"frota": 60523, "meta": 1.2, "km": 1468.0, "litros": 1417.0, "kml": 1.04, "ton": 841.0, "lt": 1.68, "raio": 38.4, "dens": 70.1, "pct": 0.19042110229114098, "paradas": 215}, {"frota": 60525, "meta": 1.2, "km": 998.0, "litros": 1351.0, "kml": 0.74, "ton": 1539.0, "lt": 0.88, "raio": 26.3, "dens": 66.9, "pct": 0.2817487631748759, "paradas": 391}, {"frota": 60526, "meta": 1.2, "km": 1047.0, "litros": 1351.0, "kml": 0.77, "ton": 1508.0, "lt": 0.9, "raio": 23.0, "dens": 68.6, "pct": 0.15864420377055746, "paradas": 175}, {"frota": 60532, "meta": 1.2, "km": 1672.0, "litros": 1665.0, "kml": 1.0, "ton": 766.0, "lt": 2.17, "raio": 67.2, "dens": 69.6, "pct": 0.08915759187092545, "paradas": 7}, {"frota": 60536, "meta": 1.2, "km": 0, "litros": 0, "kml": null, "ton": null, "lt": null, "raio": null, "dens": null, "pct": 0.8846153846153848, "paradas": 1}], "tot": {"km": 7065.0, "litros": 7651.0, "ton": 6330.0, "kml": 0.9234087047444779, "lt": 1.2086887835703002, "raio": 34.77145339652449, "meta": 1.2}}, {"grupo": "FMX 540", "linhas": [{"frota": 60500, "meta": 1.2, "km": 129.0, "litros": 318.0, "kml": 0.41, "ton": 70.0, "lt": 4.57, "raio": 19.0, "dens": 69.7, "pct": null, "paradas": null}, {"frota": 60502, "meta": 1.2, "km": 229.0, "litros": 239.0, "kml": 0.96, "ton": 64.0, "lt": 3.75, "raio": 18.5, "dens": 63.7, "pct": null, "paradas": null}, {"frota": 60504, "meta": 1.2, "km": 885.0, "litros": 793.0, "kml": 1.12, "ton": null, "lt": null, "raio": null, "dens": null, "pct": null, "paradas": null}, {"frota": 60513, "meta": 1.2, "km": 202.0, "litros": 782.0, "kml": 0.26, "ton": 402.0, "lt": 1.94, "raio": 27.0, "dens": 67.0, "pct": 0.3428757552329419, "paradas": 211}, {"frota": 60517, "meta": 1.2, "km": 1236.0, "litros": 1270.0, "kml": 0.97, "ton": 1248.0, "lt": 1.02, "raio": 29.5, "dens": 69.3, "pct": 0.12251375796050186, "paradas": 254}, {"frota": 60519, "meta": 1.2, "km": 1505.0, "litros": 1659.0, "kml": 0.91, "ton": 1554.0, "lt": 1.07, "raio": 28.7, "dens": 67.5, "pct": null, "paradas": null}, {"frota": 60520, "meta": 1.2, "km": 644.0, "litros": 723.0, "kml": 0.89, "ton": 135.0, "lt": 5.36, "raio": 19.0, "dens": 67.5, "pct": 0.4438608924548844, "paradas": 48}, {"frota": 60527, "meta": 1.2, "km": 0, "litros": 0, "kml": null, "ton": null, "lt": null, "raio": null, "dens": null, "pct": 0.5528455284552849, "paradas": 17}, {"frota": 60528, "meta": 1.2, "km": 2126.0, "litros": 2121.0, "kml": 1.0, "ton": 736.0, "lt": 2.88, "raio": 75.0, "dens": 66.9, "pct": null, "paradas": null}, {"frota": 60529, "meta": 1.2, "km": 1634.0, "litros": 1817.0, "kml": 0.9, "ton": 838.0, "lt": 2.17, "raio": 47.9, "dens": 69.8, "pct": 0.148873534475117, "paradas": 269}, {"frota": 60534, "meta": 1.2, "km": 680.0, "litros": 746.0, "kml": 0.91, "ton": 934.0, "lt": 0.8, "raio": 22.7, "dens": 66.7, "pct": 0.2518694527919492, "paradas": 222}, {"frota": 60535, "meta": 1.2, "km": 100.0, "litros": 309.0, "kml": 0.32, "ton": null, "lt": null, "raio": null, "dens": null, "pct": null, "paradas": 0}, {"frota": 60541, "meta": 1.2, "km": 2380.0, "litros": 2252.0, "kml": 1.06, "ton": 1792.0, "lt": 1.26, "raio": 37.3, "dens": 68.9, "pct": 0.1294962913829286, "paradas": 423}, {"frota": 60542, "meta": 1.2, "km": 1528.0, "litros": 1590.0, "kml": 0.96, "ton": 1496.0, "lt": 1.06, "raio": 33.2, "dens": 68.0, "pct": 0.21131642119390331, "paradas": 405}, {"frota": 60544, "meta": 1.2, "km": 2010.0, "litros": 2042.0, "kml": 0.98, "ton": 682.0, "lt": 2.99, "raio": 83.7, "dens": 68.2, "pct": 0.1528139778211969, "paradas": 215}, {"frota": 60545, "meta": 1.2, "km": 1534.0, "litros": 1532.0, "kml": 1.0, "ton": 462.0, "lt": 3.31, "raio": 86.0, "dens": 66.1, "pct": 0.1361224500381227, "paradas": 180}, {"frota": 60547, "meta": 1.2, "km": 2335.0, "litros": 2176.0, "kml": 1.07, "ton": 1437.0, "lt": 1.51, "raio": 51.7, "dens": 68.4, "pct": 0.14654218388701812, "paradas": 299}, {"frota": 60548, "meta": 1.2, "km": 2413.0, "litros": 2331.0, "kml": 1.04, "ton": 749.0, "lt": 3.11, "raio": 91.6, "dens": 68.1, "pct": 0.10917251790834562, "paradas": 197}, {"frota": 60549, "meta": 1.2, "km": 1280.0, "litros": 1275.0, "kml": 1.0, "ton": 340.0, "lt": 3.75, "raio": 87.7, "dens": 68.0, "pct": 0.18730993372669216, "paradas": 241}, {"frota": 60550, "meta": 1.2, "km": 1696.0, "litros": 1750.0, "kml": 0.97, "ton": 592.0, "lt": 2.95, "raio": 94.9, "dens": 74.1, "pct": 0.15297170889807882, "paradas": 238}, {"frota": 60551, "meta": 1.2, "km": 2012.0, "litros": 2197.0, "kml": 0.92, "ton": 1574.0, "lt": 1.4, "raio": 36.9, "dens": 68.4, "pct": 0.21454212859316282, "paradas": 382}, {"frota": 60552, "meta": 1.2, "km": 1755.0, "litros": 1713.0, "kml": 1.02, "ton": 511.0, "lt": 3.35, "raio": 85.0, "dens": 73.1, "pct": 0.14588266296702498, "paradas": 217}, {"frota": 60553, "meta": 1.2, "km": 2136.0, "litros": 1919.0, "kml": 1.11, "ton": 773.0, "lt": 2.48, "raio": 82.4, "dens": 70.2, "pct": 0.239743573072572, "paradas": 65}, {"frota": 60554, "meta": 1.2, "km": 2095.0, "litros": 1946.0, "kml": 1.08, "ton": 763.0, "lt": 2.55, "raio": 85.3, "dens": 69.3, "pct": null, "paradas": null}, {"frota": 60555, "meta": 1.2, "km": 2163.0, "litros": 2015.0, "kml": 1.07, "ton": 846.0, "lt": 2.38, "raio": 76.3, "dens": 70.5, "pct": 0.23386368037178085, "paradas": 59}, {"frota": 20500, "meta": 1.2, "km": 1104.0, "litros": 1245.0, "kml": 0.89, "ton": 1280.0, "lt": 0.97, "raio": 24.3, "dens": 64.0, "pct": null, "paradas": null}, {"frota": 20502, "meta": 1.2, "km": 1131.0, "litros": 1194.0, "kml": 0.95, "ton": 1577.0, "lt": 0.76, "raio": 23.8, "dens": 63.1, "pct": null, "paradas": null}, {"frota": 20550, "meta": 1.2, "km": 838.0, "litros": 920.0, "kml": 0.91, "ton": 1199.0, "lt": 0.77, "raio": 22.6, "dens": 63.1, "pct": null, "paradas": null}, {"frota": 20556, "meta": 1.2, "km": 1064.0, "litros": 1102.0, "kml": 0.97, "ton": 1396.0, "lt": 0.79, "raio": 22.9, "dens": 63.4, "pct": null, "paradas": null}, {"frota": 46141, "meta": 1.2, "km": 1632.0, "litros": 1558.0, "kml": 1.05, "ton": 1478.0, "lt": 1.05, "raio": 32.4, "dens": 67.2, "pct": null, "paradas": null}, {"frota": 60511, "meta": 1.2, "km": 0, "litros": 0, "kml": null, "ton": null, "lt": null, "raio": null, "dens": null, "pct": 0.9506172839506167, "paradas": 3}, {"frota": 60515, "meta": 1.2, "km": 107.0, "litros": 120.0, "kml": 0.89, "ton": 138.0, "lt": 0.87, "raio": 40.8, "dens": 69.2, "pct": null, "paradas": 0}, {"frota": 60539, "meta": 1.2, "km": 2116.0, "litros": 2063.0, "kml": 1.03, "ton": 1832.0, "lt": 1.13, "raio": 32.5, "dens": 67.9, "pct": null, "paradas": null}, {"frota": 60540, "meta": 1.2, "km": 2090.0, "litros": 2180.0, "kml": 0.96, "ton": 1725.0, "lt": 1.26, "raio": 35.8, "dens": 66.3, "pct": null, "paradas": null}, {"frota": 60556, "meta": 1.2, "km": 2750.0, "litros": 2542.0, "kml": 1.08, "ton": 1641.0, "lt": 1.55, "raio": 54.1, "dens": 68.4, "pct": 0.2605770872460303, "paradas": 132}, {"frota": 60557, "meta": 1.2, "km": 1941.0, "litros": 1902.0, "kml": 1.02, "ton": 2323.0, "lt": 0.82, "raio": 27.9, "dens": 68.3, "pct": 0.18606355934194516, "paradas": 151}], "tot": {"km": 49480.0, "litros": 50341.0, "ton": 32647.0, "kml": 0.9828966448819054, "lt": 1.5419793549177565, "raio": 43.13610438937727, "meta": 1.2}}], "frentes": [{"l": "FH 540", "km": 7065.0, "litros": 7651.0, "ton": 6330.0, "kml": 0.9234087047444779, "lt": 1.2086887835703002, "raio": 34.77145339652449, "meta": 1.2}, {"l": "FMX 540", "km": 49480.0, "litros": 50341.0, "ton": 32647.0, "kml": 0.9828966448819054, "lt": 1.5419793549177565, "raio": 43.13610438937727, "meta": 1.2}], "meta_oc": 0.1, "sem_monit": [{"frota": 60500, "frente": "FMX 540", "litros": 318.0, "km": 129.0, "kml": 0.41}, {"frota": 60502, "frente": "FMX 540", "litros": 239.0, "km": 229.0, "kml": 0.96}, {"frota": 60504, "frente": "FMX 540", "litros": 793.0, "km": 885.0, "kml": 1.12}, {"frota": 60519, "frente": "FMX 540", "litros": 1659.0, "km": 1505.0, "kml": 0.91}, {"frota": 60528, "frente": "FMX 540", "litros": 2121.0, "km": 2126.0, "kml": 1.0}, {"frota": 60554, "frente": "FMX 540", "litros": 1946.0, "km": 2095.0, "kml": 1.08}, {"frota": 20500, "frente": "FMX 540", "litros": 1245.0, "km": 1104.0, "kml": 0.89}, {"frota": 20502, "frente": "FMX 540", "litros": 1194.0, "km": 1131.0, "kml": 0.95}, {"frota": 20550, "frente": "FMX 540", "litros": 920.0, "km": 838.0, "kml": 0.91}, {"frota": 20556, "frente": "FMX 540", "litros": 1102.0, "km": 1064.0, "kml": 0.97}, {"frota": 46141, "frente": "FMX 540", "litros": 1558.0, "km": 1632.0, "kml": 1.05}, {"frota": 60539, "frente": "FMX 540", "litros": 2063.0, "km": 2116.0, "kml": 1.03}, {"frota": 60540, "frente": "FMX 540", "litros": 2180.0, "km": 2090.0, "kml": 0.96}], "oc_frota": [{"l": "60511", "v": 0.9506172839506167}, {"l": "60536", "v": 0.8846153846153848}, {"l": "60527", "v": 0.5528455284552849}, {"l": "60520", "v": 0.4438608924548844}, {"l": "60513", "v": 0.3428757552329419}, {"l": "60525", "v": 0.2817487631748759}, {"l": "60556", "v": 0.2605770872460303}, {"l": "60534", "v": 0.2518694527919492}, {"l": "60553", "v": 0.239743573072572}, {"l": "60555", "v": 0.23386368037178085}, {"l": "60551", "v": 0.21454212859316282}, {"l": "60542", "v": 0.21131642119390331}, {"l": "60523", "v": 0.19042110229114098}, {"l": "60549", "v": 0.18730993372669216}, {"l": "60557", "v": 0.18606355934194516}, {"l": "60522", "v": 0.1829818986478664}, {"l": "60526", "v": 0.15864420377055746}, {"l": "60550", "v": 0.15297170889807882}, {"l": "60544", "v": 0.1528139778211969}, {"l": "60529", "v": 0.148873534475117}, {"l": "60547", "v": 0.14654218388701812}, {"l": "60552", "v": 0.14588266296702498}, {"l": "60545", "v": 0.1361224500381227}, {"l": "60541", "v": 0.1294962913829286}, {"l": "60517", "v": 0.12251375796050186}, {"l": "60548", "v": 0.10917251790834562}, {"l": "60532", "v": 0.08915759187092545}], "oc_top": [{"l": "60525", "v": 21.830833333333302}, {"l": "60551", "v": 19.938055555555543}, {"l": "60542", "v": 16.969999999999956}, {"l": "60522", "v": 15.803333333333342}, {"l": "60547", "v": 13.572777777777809}, {"l": "60513", "v": 13.304722222222255}, {"l": "60534", "v": 13.01444444444445}, {"l": "60523", "v": 12.893888888888883}, {"l": "60526", "v": 12.084722222222213}, {"l": "60541", "v": 11.605277777777806}], "oc_dia": [{"l": "30/11", "v": 0.15737694173293515}, {"l": "01/12", "v": 0.14257131169782855}, {"l": "02/12", "v": 0.1569396709262707}, {"l": "03/12", "v": 0.26671737668980877}, {"l": "04/12", "v": 0.25971035749250704}, {"l": "05/12", "v": 0.17175372318028248}, {"l": "06/12", "v": 0.2628826735902905}], "rpm": [{"l": "1 - 900 (lenta)", "v": 0.2978341900532203}, {"l": "901 - 1.400", "v": 0.4636335497462179}, {"l": "1.401 - 1.750", "v": 0.19269286977036418}, {"l": "1.751 - 2.000", "v": 0.03541245749765929}, {"l": "Acima de 2.000", "v": 0.010426932932538314}], "rpm_frente": [{"l": "FH 540", "b0": 0.3349376259620384, "b1": 0.4780820681623831, "b2": 0.1445960405484962, "b3": 0.031207215879059256, "b4": 0.011177049448023068}, {"l": "FMX 540", "b0": 0.28712554226592185, "b1": 0.45946347517018016, "b2": 0.20657438751143195, "b3": 0.03662615779929023, "b4": 0.010210437253175832}], "rpm_top": [{"l": "60557", "v": 0.025473546701502287}, {"l": "60550", "v": 0.02248286208238234}, {"l": "60523", "v": 0.021332020593604496}, {"l": "60556", "v": 0.020283421546866996}, {"l": "60525", "v": 0.018735211873521188}, {"l": "60513", "v": 0.0153623686395785}, {"l": "60534", "v": 0.01278915367950241}, {"l": "60517", "v": 0.011921888990613399}, {"l": "60549", "v": 0.011594799907920084}, {"l": "60520", "v": 0.011465741982839353}], "rpm_op": [{"l": "Itamar Bernardes De Aguiar", "v": 0.03956831286489023, "lig": 30.78361111111111, "fr": "60557"}, {"l": "Jonathan Wesley Mariano Da Silva", "v": 0.023276557384827062, "lig": 29.273611111111112, "fr": "60523, 60550, 60551"}, {"l": "Humberto Pereira Goncalves", "v": 0.016829970021930266, "lig": 27.61277777777778, "fr": "60523, 60547"}, {"l": "Sem Operador", "v": 0.010364387528727235, "lig": 104.5513888888889, "fr": "25 caminhões"}, {"l": "Renato Jose De Araujo", "v": 0.010081786871396875, "lig": 29.921944444444446, "fr": "60547"}, {"l": "Rafael Tano Diniz", "v": 0.009217580265781525, "lig": 23.264722222222222, "fr": "60547"}, {"l": "Leandro Camargos Oliveira", "v": 0.008296510975273744, "lig": 27.220277777777778, "fr": "60551"}, {"l": "Luis Carlos Carvalho", "v": 0.00702531327059534, "lig": 27.59861111111111, "fr": "60548"}, {"l": "Sebastiao Pereira Luz", "v": 0.0067410595269832806, "lig": 21.88083333333333, "fr": "60549"}, {"l": "Elcio Dutra De Moraes", "v": 0.006261373035566584, "lig": 33.583333333333336, "fr": "60522"}], "det": {"60511": [{"op": "Paulo Rodrigo Cavalcante Silva", "lig": 1.35, "oc": 1.2833333333333325, "x": 0.0}], "60513": [{"op": "Sem Operador", "lig": 17.285555555555554, "oc": 6.152777777777776, "x": 0.37777777777777777}, {"op": "Victor Hugo Napolitano Goncalves", "lig": 15.405277777777778, "oc": 4.198194444444448, "x": 0.10333333333333333}, {"op": "Null", "lig": 4.158611111111111, "oc": 1.3877777777777784, "x": 0.03166666666666667}, {"op": "Francisco Gregorio De Medeiros", "lig": 1.9538888888888888, "oc": 1.5659722222222245, "x": 0.08333333333333333}], "60517": [{"op": "Alexandre Oliones Nogueira Silva", "lig": 14.144722222222223, "oc": 2.888082265761111, "x": 0.08583333333333333}, {"op": "Rafael Marcelino De Jesus", "lig": 13.606666666666667, "oc": 1.3738938714499256, "x": 0.08222222222222222}, {"op": "Ernandes Pereira Da Silva", "lig": 12.821944444444444, "oc": 1.1702777777777786, "x": 0.39111111111111113}, {"op": "Pedro Henrique Manoel Silva", "lig": 6.178055555555556, "oc": 0.6872222222222228, "x": 0.04777777777777778}, {"op": "Adilson Pereira Da Silva", "lig": 5.290555555555556, "oc": 0.5202799479166668, "x": 0.05138888888888889}, {"op": "Reniel Vieira De Barros", "lig": 3.1258333333333335, "oc": 0.10213832960477258, "x": 0.0}], "60520": [{"op": "Sem Operador", "lig": 20.52166666666667, "oc": 9.18125965918336, "x": 0.25166666666666665}, {"op": "Agnaelson Carneiro Baldoino", "lig": 1.4277777777777778, "oc": 0.5612403408166585, "x": 0.0}], "60522": [{"op": "Elcio Dutra De Moraes", "lig": 33.583333333333336, "oc": 5.569802436125966, "x": 0.21027777777777779}, {"op": "Genivaldo Caetano Dos Santos", "lig": 27.578611111111112, "oc": 5.099159606475938, "x": 0.19611111111111112}, {"op": "Manoel Alves Vilarinho Neto", "lig": 17.06222222222222, "oc": 2.179594356261023, "x": 0.0}, {"op": "Ronaldo Laurindo Carvalho", "lig": 5.103888888888889, "oc": 1.4782764081492896, "x": 0.010555555555555556}, {"op": "Milton Moura Dutra Junior", "lig": 2.9055555555555554, "oc": 1.4081957424714435, "x": 0.0}], "60523": [{"op": "Humberto Pereira Goncalves", "lig": 20.30638888888889, "oc": 5.474836377473364, "x": 0.3852777777777778}, {"op": "Jailton Miguel Pereira Da Silva", "lig": 10.8775, "oc": 1.875618486940046, "x": 0.13833333333333334}, {"op": "Wemerson Da Luz Lima", "lig": 10.427222222222222, "oc": 1.9201636225266359, "x": 0.48694444444444446}, {"op": "Wellinton Silva", "lig": 8.199166666666667, "oc": 1.1430555555555555, "x": 0.049444444444444444}, {"op": "Jose Maria De Souza Ikeda", "lig": 7.4686111111111115, "oc": 0.8436111111111111, "x": 0.015833333333333335}, {"op": "Leociatone Chaves Silva", "lig": 5.723888888888889, "oc": 0.6029563492063492, "x": 0.04416666666666667}, {"op": "Jonathan Wesley Mariano Da Silva", "lig": 4.279444444444445, "oc": 0.6877777777777778, "x": 0.3244444444444444}, {"op": "Sem Operador", "lig": 0.43027777777777776, "oc": 0.34586960829804925, "x": 0.0}], "60525": [{"op": "Jessica Bianca Dos Santos Goncalves", "lig": 27.949444444444445, "oc": 8.584472990921057, "x": 0.15583333333333332}, {"op": "Jose Marcio Dos Santos", "lig": 19.931944444444444, "oc": 3.9248266461457684, "x": 0.7494444444444445}, {"op": "Benedito Jose Da Silva", "lig": 6.565, "oc": 2.4436111111111103, "x": 0.09527777777777778}, {"op": "Ernandes Pereira Da Silva", "lig": 6.4725, "oc": 0.7830555555555554, "x": 0.12361111111111112}, {"op": "Silvio De Oliveira", "lig": 5.1125, "oc": 1.4397055107760317, "x": 0.1322222222222222}, {"op": "Adilson Pereira Da Silva", "lig": 4.611944444444444, "oc": 1.828247863247862, "x": 0.13972222222222222}, {"op": "Reniel Vieira De Barros", "lig": 3.3655555555555554, "oc": 1.5767291640352012, "x": 0.0}, {"op": "Jose Francisco Silva De Melo", "lig": 1.966388888888889, "oc": 0.6655555555555557, "x": 0.05555555555555555}, {"op": "Sem Operador", "lig": 1.5080555555555555, "oc": 0.5846289359851989, "x": 0.0}], "60526": [{"op": "Jorge Luis Silva Matias", "lig": 24.269166666666667, "oc": 3.7300273224043714, "x": 0.034444444444444444}, {"op": "Paulo Rodrigo Cavalcante Silva", "lig": 18.721944444444443, "oc": 3.846556588783658, "x": 0.058611111111111114}, {"op": "Lucivaldo Soares De Lima", "lig": 17.669722222222223, "oc": 2.51381797429999, "x": 0.02722222222222222}, {"op": "Silvio De Oliveira", "lig": 5.905833333333334, "oc": 0.39975378787878785, "x": 0.07472222222222222}, {"op": "Pedro Henrique Manoel Silva", "lig": 5.336944444444445, "oc": 0.979722222222222, "x": 0.021111111111111112}, {"op": "Reniel Vieira De Barros", "lig": 3.796666666666667, "oc": 0.29189393939393943, "x": 0.08333333333333333}, {"op": "Sem Operador", "lig": 0.4747222222222222, "oc": 0.3229503872392535, "x": 0.0}], "60527": [{"op": "Jorge Luis Silva Matias", "lig": 0.82, "oc": 0.4533333333333336, "x": 0.0}], "60529": [{"op": "Jose Geraldo Oliveira Dos Santos", "lig": 33.66388888888889, "oc": 4.474246122640678, "x": 0.19333333333333333}, {"op": "Marcos Alberto Vilela", "lig": 16.57638888888889, "oc": 2.5531535947712394, "x": 0.11611111111111111}, {"op": "Sem Operador", "lig": 4.033888888888889, "oc": 0.8367669492547413, "x": 0.17916666666666667}, {"op": "Jose Nilson Dos Santos", "lig": 2.3280555555555558, "oc": 0.8247222222222222, "x": 0.03833333333333333}, {"op": "Julio Cesar Da Silva Souza Filho", "lig": 1.9313888888888888, "oc": 0.1052777777777778, "x": 0.0}, {"op": "Jose Gilvan De Oliveira", "lig": 1.0061111111111112, "oc": 0.06972222222222223, "x": 0.006388888888888889}], "60532": [{"op": "Fabio Santos Lima", "lig": 4.4302777777777775, "oc": 0.25666666666666665, "x": 0.0}, {"op": "Wemerson Da Luz Lima", "lig": 3.180277777777778, "oc": 0.30527777777777776, "x": 0.0}, {"op": "Sem Operador", "lig": 2.537777777777778, "oc": 0.7980555555555555, "x": 0.0}, {"op": "Ronaldo Laurindo Carvalho", "lig": 2.1966666666666668, "oc": 0.0, "x": 0.0}, {"op": "Valdivino Mendes Carvalho", "lig": 1.4713888888888889, "oc": 0.0, "x": 0.0}, {"op": "Joao Maria Felix De Lima", "lig": 1.4375, "oc": 0.0, "x": 0.0}], "60534": [{"op": "Gizeldo Severino Da Silva Santana", "lig": 21.676666666666666, "oc": 5.275836276293465, "x": 0.049166666666666664}, {"op": "Wlysses Souza Bertolino", "lig": 16.4125, "oc": 3.346666666666667, "x": 0.4677777777777778}, {"op": "Tatiane Marcelino Vieira", "lig": 5.911388888888889, "oc": 1.2399537037037038, "x": 0.04972222222222222}, {"op": "Genivaldo Caetano Dos Santos", "lig": 2.9158333333333335, "oc": 0.7986111111111112, "x": 0.0}, {"op": "Pedro Henrique Manoel Silva", "lig": 2.680833333333333, "oc": 1.3102777777777779, "x": 0.08333333333333333}, {"op": "Geovane Souza Silva", "lig": 1.6983333333333333, "oc": 0.7775000000000001, "x": 0.010833333333333334}], "60541": [{"op": "Francisco De Assis De Araujo", "lig": 27.563333333333333, "oc": 2.9838303604607943, "x": 0.009444444444444445}, {"op": "Elizama Caetano Rodrigues", "lig": 21.767777777777777, "oc": 2.3879085233453625, "x": 0.06583333333333333}, {"op": "Bruna Vieira Dos Reis", "lig": 20.284166666666668, "oc": 3.727389807162537, "x": 0.023333333333333334}, {"op": "Sem Operador", "lig": 20.003333333333334, "oc": 2.506149086809083, "x": 0.015277777777777777}], "60542": [{"op": "Nilson Borges Medeiros", "lig": 27.655, "oc": 4.249755782018413, "x": 0.06861111111111111}, {"op": "Everson Rondinerisson Rodrigues Da Silva", "lig": 18.586111111111112, "oc": 3.46692309573848, "x": 0.065}, {"op": "Ivan Moura De Sousa Junior", "lig": 13.947222222222223, "oc": 3.6695676968359052, "x": 0.04777777777777778}, {"op": "Wellinton Silva", "lig": 12.430833333333334, "oc": 3.46194444444445, "x": 0.016666666666666666}, {"op": "Wendson Pereira Da Mota", "lig": 3.512777777777778, "oc": 0.3855555555555556, "x": 0.0}, {"op": "Genivaldo Caetano Dos Santos", "lig": 2.151388888888889, "oc": 1.0861111111111101, "x": 0.0}, {"op": "Julio Cesar Da Silva Souza Filho", "lig": 1.7475, "oc": 0.5108333333333334, "x": 0.0}, {"op": "Sem Operador", "lig": 0.2752777777777778, "oc": 0.13930898096275626, "x": 0.0}], "60544": [{"op": "Manoel Andre Da Silva", "lig": 19.426666666666666, "oc": 3.352064879564879, "x": 0.14416666666666667}, {"op": "Regis Sebastiao Muniz", "lig": 18.8275, "oc": 3.505931558935362, "x": 0.5755555555555556}, {"op": "Antonio Carlos Teixeira", "lig": 14.8425, "oc": 2.666388888888888, "x": 0.0002777777777777778}, {"op": "Sem Operador", "lig": 7.626111111111111, "oc": 0.6000645107985727, "x": 0.016666666666666666}, {"op": "Ronaldo Laurindo Carvalho", "lig": 6.926666666666667, "oc": 0.67, "x": 0.07888888888888888}, {"op": "Claudivino Mendes Pereira", "lig": 6.420277777777778, "oc": 0.5244390507011866, "x": 0.008055555555555555}], "60545": [{"op": "Roberto Candido Martins", "lig": 15.555555555555555, "oc": 2.0152777777777784, "x": 0.2927777777777778}, {"op": "Paulo Da Silva", "lig": 11.01361111111111, "oc": 1.599589384815208, "x": 0.10583333333333333}, {"op": "Sem Operador", "lig": 8.620833333333334, "oc": 1.7202384896308052, "x": 0.006666666666666667}, {"op": "Eder De Souza Costa Junior", "lig": 7.894166666666667, "oc": 0.9262832366650994, "x": 0.05472222222222222}, {"op": "Jose Nilson Dos Santos", "lig": 6.125277777777778, "oc": 0.6225, "x": 0.0}, {"op": "Claudivino Mendes Pereira", "lig": 4.345277777777778, "oc": 0.4061111111111111, "x": 0.0}], "60547": [{"op": "Renato Jose De Araujo", "lig": 29.921944444444446, "oc": 2.622672055110493, "x": 0.3016666666666667}, {"op": "Rafael Tano Diniz", "lig": 23.264722222222222, "oc": 4.947635308872068, "x": 0.21444444444444444}, {"op": "Sidnei Antonio Moura", "lig": 21.091666666666665, "oc": 3.4407474747474756, "x": 0.07166666666666667}, {"op": "Jose Gilvan De Oliveira", "lig": 10.832222222222223, "oc": 0.8304658385093169, "x": 0.2461111111111111}, {"op": "Humberto Pereira Goncalves", "lig": 7.306388888888889, "oc": 1.566756383712904, "x": 0.07944444444444444}], "60548": [{"op": "Luis Carlos Carvalho", "lig": 27.59861111111111, "oc": 2.9927777777777784, "x": 0.1938888888888889}, {"op": "Geraldo Santos", "lig": 20.106666666666666, "oc": 1.2358333333333336, "x": 0.0}, {"op": "Marcio Jose Guedes", "lig": 17.678333333333335, "oc": 2.3341666666666656, "x": 0.14694444444444443}, {"op": "Milton Moura Dutra Junior", "lig": 9.807222222222222, "oc": 0.7927777777777778, "x": 0.042222222222222223}, {"op": "Raimundo Vieira Dos Santos", "lig": 3.2058333333333335, "oc": 0.5077777777777777, "x": 0.03333333333333333}, {"op": "Edvaldo Moreira De Araujo", "lig": 3.1175, "oc": 0.5075, "x": 0.0}, {"op": "Sem Operador", "lig": 0.7333333333333333, "oc": 0.6083333333333333, "x": 0.0}], "60549": [{"op": "Sebastiao Pereira Luz", "lig": 21.88083333333333, "oc": 4.011111111111104, "x": 0.1475}, {"op": "Adriciano Cardoso Dos Santos", "lig": 18.045555555555556, "oc": 3.0419444444444435, "x": 0.3005555555555556}, {"op": "Jose Nilson Dos Santos", "lig": 5.854444444444445, "oc": 1.5266666666666668, "x": 0.08361111111111111}], "60550": [{"op": "Henrique Fernando De Lima", "lig": 18.3575, "oc": 2.8882604246352415, "x": 0.5466666666666666}, {"op": "Edson Euripedes De Souza", "lig": 16.64527777777778, "oc": 1.9669444444444444, "x": 0.5158333333333334}, {"op": "Jonathan Wesley Mariano Da Silva", "lig": 10.5625, "oc": 2.9528283469184027, "x": 0.21888888888888888}, {"op": "Sem Operador", "lig": 8.514722222222222, "oc": 0.9657693729986773, "x": 0.020833333333333332}, {"op": "Null", "lig": 6.409166666666667, "oc": 0.5847222222222224, "x": 0.2336111111111111}, {"op": "Edvaldo Moreira De Araujo", "lig": 5.211111111111111, "oc": 0.6588888888888884, "x": 0.0}, {"op": "Vinicius Gomes Da Silva", "lig": 3.3833333333333333, "oc": 0.42138888888888887, "x": 0.021111111111111112}], "60551": [{"op": "Leandro Camargos Oliveira", "lig": 27.220277777777778, "oc": 4.02467956112185, "x": 0.22583333333333333}, {"op": "Denis Caldeira Calixto", "lig": 20.868055555555557, "oc": 3.8130669739326155, "x": 0.0}, {"op": "Jonathan Wesley Mariano Da Silva", "lig": 14.431666666666667, "oc": 5.16879833578073, "x": 0.13805555555555554}, {"op": "Elias De Paulo Pereira", "lig": 13.220555555555556, "oc": 1.6450670073821667, "x": 0.4330555555555556}, {"op": "Julio Cesar Da Silva Souza Filho", "lig": 7.120277777777778, "oc": 0.7828406708595387, "x": 0.04527777777777778}, {"op": "Fabio Santos Lima", "lig": 6.251111111111111, "oc": 3.447985133020337, "x": 0.01861111111111111}, {"op": "Sem Operador", "lig": 3.821111111111111, "oc": 1.0556178734583272, "x": 0.008055555555555555}], "60552": [{"op": "José Sergio Arantes", "lig": 27.9425, "oc": 3.683856004271355, "x": 0.1125}, {"op": "Jose Wilson Dos Santos", "lig": 21.531944444444445, "oc": 3.2193651488616495, "x": 0.0}, {"op": "Jaqueline Aparecida Costa", "lig": 13.891111111111112, "oc": 1.257713589296537, "x": 0.0661111111111111}, {"op": "Sem Operador", "lig": 4.2125, "oc": 0.9171895876883638, "x": 0.04083333333333333}, {"op": "Jose Gilvan De Oliveira", "lig": 2.3558333333333334, "oc": 0.7579278313683455, "x": 0.11583333333333333}, {"op": "Jose Nilson Dos Santos", "lig": 1.7447222222222223, "oc": 0.6206145051804214, "x": 0.018333333333333333}], "60553": [{"op": "Jose Maria Junior", "lig": 6.568333333333333, "oc": 1.6830681818181814, "x": 0.0}, {"op": "Jurandir Ramos", "lig": 5.033888888888889, "oc": 1.7652651515151514, "x": 0.0}, {"op": "Paulo Sergio Da Silva", "lig": 3.171111111111111, "oc": 0.4913888888888889, "x": 0.0}, {"op": "Paulo Da Silva", "lig": 2.4233333333333333, "oc": 0.6775, "x": 0.0}, {"op": "Edvaldo Moreira De Araujo", "lig": 1.4191666666666667, "oc": 0.30833333333333335, "x": 0.0}, {"op": "Ronaldo Laurindo Carvalho", "lig": 1.1611111111111112, "oc": 0.19583333333333333, "x": 0.0}, {"op": "Milton Moura Dutra Junior", "lig": 1.0766666666666667, "oc": 0.0, "x": 0.0}, {"op": "Sem Operador", "lig": 0.5083333333333333, "oc": 0.0, "x": 0.0}], "60555": [{"op": "Andre Aparecido De Castro Avelino", "lig": 3.9252777777777776, "oc": 1.1913888888888888, "x": 0.16666666666666666}, {"op": "Rogerio Alves Fortuoso", "lig": 3.3894444444444445, "oc": 0.5952777777777778, "x": 0.0}, {"op": "Leandro Cabral De Araujo", "lig": 3.241111111111111, "oc": 0.5902777777777778, "x": 0.0}, {"op": "Raimundo Vieira Dos Santos", "lig": 2.397777777777778, "oc": 0.991388888888889, "x": 0.0}, {"op": "Edvaldo Moreira De Araujo", "lig": 2.102777777777778, "oc": 0.43, "x": 0.0}, {"op": "Fabio Santos Lima", "lig": 1.4266666666666667, "oc": 0.08583333333333333, "x": 0.0}, {"op": "Milton Moura Dutra Junior", "lig": 0.7144444444444444, "oc": 0.14166666666666666, "x": 0.0}], "60556": [{"op": "Josmar Silva Souza", "lig": 12.841111111111111, "oc": 3.7977777777777773, "x": 0.30444444444444446}, {"op": "Fabiano Do Nascimento Silva", "lig": 10.40638888888889, "oc": 2.607349643221203, "x": 0.2594444444444444}, {"op": "Verinaldo Dos Santos Silva", "lig": 9.491666666666667, "oc": 1.9298725790010196, "x": 0.21222222222222223}, {"op": "Denilson Francisco", "lig": 3.3538888888888887, "oc": 1.1891666666666667, "x": 0.04888888888888889}, {"op": "Sem Operador", "lig": 2.4052777777777776, "oc": 0.4641666666666667, "x": 0.0}, {"op": "Nilson Borges Medeiros", "lig": 2.1752777777777776, "oc": 0.6102777777777778, "x": 0.0}], "60557": [{"op": "Itamar Bernardes De Aguiar", "lig": 30.78361111111111, "oc": 4.986666666666666, "x": 1.2180555555555554}, {"op": "Jose Fernando De Araujo", "lig": 15.964166666666667, "oc": 3.3094444444444444, "x": 0.12111111111111111}, {"op": "Jose Edvanio Tavares Dos Santos", "lig": 12.025555555555556, "oc": 2.702777777777778, "x": 0.0}, {"op": "Sem Operador", "lig": 0.3402777777777778, "oc": 0.0, "x": 0.16666666666666666}]}, "motivo": [{"l": "Sem Apontamento", "v": 106.37143289822244}, {"l": "Transporte De Cana Vazio", "v": 30.610306780791817}, {"l": "Aguardando Carregamento", "v": 22.766162306297595}, {"l": "Carregamento De Cana", "v": 21.674613164143633}, {"l": "Manutencao Mecanica", "v": 10.338125907239162}, {"l": "Trocando Julieta No Campo", "v": 10.09526908318114}, {"l": "Aguardando Fila De Pesagem", "v": 9.867204454042202}, {"l": "Outros", "v": 55.926607628304154}], "oc_turno": [{"l": "A", "v": 85.59164608052008}, {"l": "B", "v": 99.46265058199099}, {"l": "C", "v": 82.59542555971183}], "oc_op": [{"l": "Benedito Jose Da Silva", "v": 0.3722179910298721, "lig": 6.565, "oc": 2.4436111111111103, "fr": "60525"}, {"l": "Jurandir Ramos", "v": 0.3506762247795246, "lig": 5.033888888888889, "oc": 1.7652651515151514, "fr": "60553"}, {"l": "Fabio Santos Lima", "v": 0.31305481839164023, "lig": 12.108055555555556, "oc": 3.7904851330203346, "fr": "60532, 60551, 60555"}, {"l": "Jessica Bianca Dos Santos Goncalves", "v": 0.30714288464604544, "lig": 27.949444444444445, "oc": 8.584472990921057, "fr": "60525"}, {"l": "Jonathan Wesley Mariano Da Silva", "v": 0.3009333022509543, "lig": 29.273611111111112, "oc": 8.809404460476896, "fr": "60523, 60550, 60551"}, {"l": "Josmar Silva Souza", "v": 0.29575149260188627, "lig": 12.841111111111111, "oc": 3.7977777777777773, "fr": "60556"}, {"l": "Raimundo Vieira Dos Santos", "v": 0.2859954461314989, "lig": 5.770277777777777, "oc": 1.6502731673582296, "fr": "60547, 60548, 60555"}, {"l": "Victor Hugo Napolitano Goncalves", "v": 0.27251663390973535, "lig": 15.405277777777778, "oc": 4.198194444444448, "fr": "60513"}, {"l": "Sem Operador", "v": 0.26413920579416517, "lig": 104.5513888888889, "oc": 27.616120825788016, "fr": "25 caminhões"}, {"l": "Ivan Moura De Sousa Junior", "v": 0.26310383805236526, "lig": 13.947222222222223, "oc": 3.6695676968359052, "fr": "60542"}], "longas": [{"frota": "60525", "p10": 44, "p30": 3, "h10": 12.446666666666667}, {"frota": "60551", "p10": 33, "p30": 4, "h10": 11.577777777777778}, {"frota": "60542", "p10": 32, "p30": 3, "h10": 8.463055555555556}, {"frota": "60526", "p10": 26, "p30": 3, "h10": 8.210277777777778}, {"frota": "60556", "p10": 26, "p30": 0, "h10": 6.127222222222223}, {"frota": "60513", "p10": 25, "p30": 4, "h10": 8.607222222222223}, {"frota": "60547", "p10": 25, "p30": 2, "h10": 7.371666666666667}, {"frota": "60522", "p10": 24, "p30": 0, "h10": 5.538333333333333}], "notas": ["KM, litros, km/L, toneladas, L/t e raio: coluna SEMANA (30/11 a 06/12/2026) do Indicador de Consumo de Combustível — Caminhões Canavieiros.", "Motor ocioso, paradas, RPM, motivos, turnos e motoristas: monit de 30/11 a 06/12/2026. Sem telemetria nesse período: 60500, 60502, 60504, 60519, 60528, 60554, 20500, 20502, 20550, 20556, 46141, 60539, 60540 (aparecem na tabela só com os dados de consumo).", "Sem km no indicador e sem monit na semana (fora da tabela): 60506, 60531, 60533, 60538.", "No monit, mas fora do indicador (não entram): 60507, 60508, 60518.", "Motor ocioso descontando 90 s de cada parada: 5.286 paradas com motor ligado; 2.076 duraram até 90 s e não contam. Sem o desconto seriam 369,8 h; com o desconto, 267,6 h."]};
+const NF=d=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).format;
+const f0=NF(0),f1=NF(1),f2=NF(2),brl=v=>'R$ '+f2(v),pc=(v,d=2)=>NF(d)(v*100)+'%';
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
+function svg(box,w,h){box.replaceChildren();return el('svg',{viewBox:`0 0 ${w} ${h}`},box)}
+function tip(box){let t=box.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';t.hidden=true;box.appendChild(t)}
+ return (ev,txt)=>{if(!ev){t.hidden=true;return}t.textContent=txt;t.hidden=false;const r=box.getBoundingClientRect();let x=ev.clientX-r.left+10;if(x+t.offsetWidth>r.width)x=r.width-t.offsetWidth;t.style.left=x+'px';t.style.top=(ev.clientY-r.top-30)+'px'}}
+function hover(node,box,txt){const T=tip(box);node.addEventListener('mousemove',e=>T(e,txt));node.addEventListener('mouseleave',()=>T())}
+
+/* ícones */
+const IC={
+ bomba:'<rect x="5" y="5" width="13" height="21" rx="2" fill="#d64550"/><rect x="8" y="8" width="7" height="5" fill="#fff"/><path d="M18 10h3l2 3v9a2 2 0 0 1-4 0v-5h-1" fill="none" stroke="#d64550" stroke-width="2"/><rect x="3" y="25" width="17" height="3" fill="#8a1f28"/>',
+ saco:'<path d="M11 6h8l-2 4h-4z" fill="#b8860b"/><path d="M8 13c0-3 4-4 7-4s7 1 7 4c3 4 4 8 2 11-1 2-4 3-9 3s-8-1-9-3c-2-3-1-7 2-11z" fill="#e0a526"/><text x="15" y="23" font-size="9" text-anchor="middle" fill="#fff" font-weight="700">$</text>',
+ caminhao:'<rect x="2" y="9" width="17" height="11" rx="1" fill="#e8eaee" stroke="#555" stroke-width="1.2"/><path d="M19 12h5l4 4v4h-9z" fill="#2e7d32"/><circle cx="7" cy="22" r="3" fill="#333"/><circle cx="23" cy="22" r="3" fill="#333"/>',
+ estrada:'<rect x="1" y="3" width="28" height="24" rx="3" fill="#2e8b57"/><path d="M11 27l3-24h2l3 24z" fill="#555"/><path d="M15 6v4M15 13v4M15 20v4" stroke="#fff" stroke-width="1.2"/><rect x="1" y="3" width="28" height="9" rx="3" fill="#4aa3df" opacity=".6"/>',
+ grafico:'<rect x="2" y="3" width="26" height="24" rx="2" fill="#e6efff" stroke="#9db6e8"/><path d="M5 22l6-6 5 4 9-11" fill="none" stroke="#3a6fd8" stroke-width="2.2" stroke-linecap="round"/>',
+ alvo:'<circle cx="14" cy="16" r="11" fill="#d64550"/><circle cx="14" cy="16" r="7.5" fill="#fff"/><circle cx="14" cy="16" r="4" fill="#d64550"/><path d="M14 16L27 4" stroke="#22378c" stroke-width="2"/><path d="M24 3l4 0-1 4" fill="#22378c"/>',
+ relogio:'<circle cx="15" cy="15" r="12" fill="#e6efff" stroke="#22378c" stroke-width="2"/><path d="M15 8v7l5 3" fill="none" stroke="#22378c" stroke-width="2.2" stroke-linecap="round"/>',
+ dolar:'<text x="15" y="25" font-size="26" text-anchor="middle" fill="#2e9e4f" font-weight="800">$</text>',
+ raio:'<path d="M17 2L6 17h7l-3 12 13-17h-8z" fill="#f08a24"/>',
+ dinheiro:'<g transform="rotate(-25 15 15)"><rect x="3" y="9" width="22" height="13" rx="2" fill="#3aa35a"/><circle cx="14" cy="15.5" r="3.5" fill="#bfe8c9"/></g><circle cx="22" cy="22" r="5" fill="#f2c230"/>'
+};
+const K=D.K;
+const kpis=[['bomba',f2(K.litros),'Litros Abast',''],['caminhao',f0(K.frotas),'Caminhões',''],['estrada',f2(K.ton),'Toneladas',''],
+ ['relogio',f2(K.kml),'Média km/L',K.kml>=K.meta_kml?'green':'red'],['alvo',f2(K.meta_kml),'Meta km/L','green'],['grafico',f2(K.lt),'Média L/t','gray'],['raio',f1(K.horas_oc)+' h ('+pc(K.pct_oc,1)+')','Motor Ocioso','red']];
+document.getElementById('kpis').innerHTML=kpis.map(([i,v,l,c])=>`<div class="kpi"><svg viewBox="0 0 30 30" aria-hidden="true">${IC[i]}</svg><div><span class="v ${c}">${v}</span><span class="l">${l}</span></div></div>`).join('');
+document.getElementById('periodo').textContent='PERÍODO '+D.periodo;
+/* seletor de semana: cada semana é uma página semana-*.html; a lista vem de semanas.js */
+(()=>{const L=window.SEMANAS||[];if(L.length<2)return;const sel=document.getElementById('sel-semana');
+ sel.innerHTML=L.map((s,i)=>`<option value="${s.arq}">${s.rotulo}${i===0?' (mais recente)':''}</option>`).join('');
+ sel.value=D.semana;if(sel.value!==D.semana)sel.selectedIndex=0;document.getElementById('sel-semana-box').hidden=false;
+ sel.addEventListener('change',()=>{location.href=sel.selectedIndex===0?'index.html':sel.value});})();
+
+/* tabela */
+const kc=v=>v==null?'':(v<=K.meta?'kgn':(v<=1.15?'kg':(v<=1.5?'ky':'kr')));
+const tb=document.getElementById('tab');
+/* variação de km/L contra a semana anterior: subir é bom (verde), cair é ruim (vermelho) */
+const A=D.ant;
+const dvk=(a,b)=>{if(a==null||b==null)return ['','dv'];const d=b-a;if(Math.abs(d)<.005)return ['=','dv'];return [(d<0?'▼':'▲')+f2(Math.abs(d)),'dv '+(d>0?'bom':'ruim')]};
+if(A){tb.closest('table').classList.add('cmpx');const th=document.getElementById('th-ant');th.hidden=false;th.innerHTML='vs<br>'+A.periodo.replace(' a ','–');th.title='Variação do km/L contra a semana '+A.periodo}
+D.tabela.forEach(g=>{const r=tb.insertRow();r.className='g';const c=r.insertCell();c.colSpan=A?10:9;c.textContent=g.grupo;
+ g.linhas.forEach(x=>{const tr=tb.insertRow();const z=v=>v==null||v===0;
+  [[String(x.frota),''],[z(x.km)?'-':f0(x.km),''],[z(x.litros)?'':f0(x.litros),'i'],[x.kml==null?'':f2(x.kml),'i lh '+(x.kml>=x.meta?'kgn':'kr')],...(A?[dvk(A.frota[String(x.frota)],x.kml)]:[]),
+   [x.ton==null?'':f0(x.ton),'ton'],[x.lt==null?'':f2(x.lt),'i'],[x.raio==null?'':f1(x.raio),''],[x.pct==null?'':pc(x.pct,1),x.pct!=null&&x.pct>D.meta_oc?'kr':''],[x.paradas==null?'':f0(x.paradas),'i']]
+  .forEach(([t,cl])=>{const td=tr.insertCell();td.textContent=t;if(cl)td.className=cl})});
+ if(g.tot){const T=g.tot,tr=tb.insertRow();tr.className='t';
+  [['Total',''],[f0(T.km),''],[f0(T.litros),''],[T.kml==null?'':f2(T.kml),'lh '+(T.kml>=T.meta?'kgn':'kr')],...(A?[dvk(A.modelo[g.grupo],T.kml)]:[]),[f0(T.ton),'ton'],[T.lt==null?'':f2(T.lt),''],[T.raio==null?'':f1(T.raio),''],['',''],['','']]
+  .forEach(([t,cl])=>{const td=tr.insertCell();td.textContent=t;if(cl)td.className=cl})}});
+/* barras verticais com rótulo em cima (estilo Power BI) */
+function vbars(id,rows,opt){const box=document.getElementById(id);const W=opt.w||560,H=opt.h||150,top=26,bot=opt.bot||40;
+ const s=svg(box,W,H);const max=Math.max(...rows.map(r=>r.v),1);const n=rows.length;const slot=W/n;const bw=Math.min(opt.bw||60,slot*.55);
+ rows.forEach((r,i)=>{const cx=slot*i+slot/2;const h=Math.max(r.v>0?2:1,(H-top-bot)*r.v/max*(opt.scale||1));const y=H-bot-h;
+  const rc=el('rect',{x:cx-bw/2,y,width:bw,height:h,fill:opt.color?opt.color(r,i):'#22378c'},s);hover(rc,box,`${r.l}: ${opt.fmt(r.v)}`);
+  el('text',{x:cx,y:(opt.line?Math.min(y,H-bot-(H-top-bot)*opt.line/max):y)-7,'text-anchor':'middle','font-size':13,'font-weight':700},s,opt.fmt(r.v));
+  String(r.l).split('\n').forEach((ln,k)=>el('text',{x:cx,y:H-bot+16+k*14,'text-anchor':'middle','font-size':12},s,ln));});
+ if(opt.line){const yv=H-bot-(H-top-bot)*opt.line/max;el('line',{x1:slot*.3,x2:W-slot*.3,y1:yv,y2:yv,stroke:'#22378c','stroke-width':3},s)}}
+
+/* barras horizontais com valor à direita */
+function hbars(id,rows,opt){const box=document.getElementById(id);const W=opt.w||300,rh=opt.rh||23,lw=opt.lw||56,H=rows.length*rh+6;
+ const s=svg(box,W,H);const max=Math.max(...rows.map(r=>r.v),1e-9);const bwMax=W-lw-opt.vw;
+ rows.forEach((r,i)=>{const y=i*rh+3;const w=Math.max(2,bwMax*r.v/max);
+  el('text',{x:lw-8,y:y+rh/2+4,'text-anchor':'end','font-size':opt.fs||12},s,r.l);
+  const rc=el('rect',{x:lw,y:y+4,width:w,height:rh-9,fill:opt.color?opt.color(r,i):'#22378c'},s);hover(rc,box,`${r.l}: ${opt.fmt(r.v)}`);
+  el('text',{x:lw+w+6,y:y+rh/2+4,'font-size':opt.fs||12,'font-weight':opt.bold?700:400},s,opt.fmt(r.v));
+  if(opt.click)clicavel(s,box,0,y,W,rh,r,opt.click,`${r.l}: ${opt.fmt(r.v)}`);});}
+
+/* linha com meta */
+function linha(id,rows,meta,opt){const box=document.getElementById(id);const W=opt.w||560,H=opt.h||120,l=30,r=opt.r||40,top=24,bot=26;
+ const s=svg(box,W,H);const n=rows.length;const xs=i=>n===1?(l+W-r)/2:l+(W-l-r)*i/(n-1);
+ const vals=rows.map(d=>d.v).concat(meta==null?[]:[meta]);const lo=Math.min(...vals)*opt.lo,hi=Math.max(...vals)*opt.hi;const ys=v=>H-bot-(H-top-bot)*(v-lo)/(hi-lo);
+ if(opt.area&&n>1){el('path',{d:`M${xs(0)},${H-bot} `+rows.map((d,i)=>`L${xs(i)},${ys(d.v)}`).join(' ')+` L${xs(n-1)},${H-bot}Z`,fill:'#22378c',opacity:.35},s)}
+ if(opt.area&&n===1){el('rect',{x:xs(0)-30,y:ys(rows[0].v),width:60,height:H-bot-ys(rows[0].v),fill:'#22378c',opacity:.25},s)}
+ if(meta!=null){el('line',{x1:l,x2:W-r,y1:ys(meta),y2:ys(meta),stroke:'#2e7d32','stroke-width':3},s);
+ el('text',{x:W-r+(opt.mdx||4),y:ys(meta)-4,'font-size':12,'font-weight':700,fill:'#2e7d32'},s,opt.fmt(meta));}
+ if(n>1)el('path',{d:rows.map((d,i)=>`${i?'L':'M'}${xs(i)},${ys(d.v)}`).join(' '),fill:'none',stroke:'#22378c','stroke-width':2.5,'stroke-dasharray':opt.area?'7 4':''},s);
+ rows.forEach((d,i)=>{const c=el('circle',{cx:xs(i),cy:ys(d.v),r:5,fill:'#22378c'},s);hover(c,box,`${d.l}: ${opt.fmt(d.v)}`);
+  if(meta!=null)el('circle',{cx:xs(i),cy:ys(meta),r:4,fill:'#2e7d32'},s);
+  el('text',{x:xs(i),y:opt.below?ys(d.v)+20:ys(d.v)-9,'text-anchor':'middle','font-size':13,'font-weight':700},s,opt.fmt(d.v));
+  el('text',{x:xs(i),y:H-4,'text-anchor':'middle','font-size':12},s,d.l);});}
+
+/* rosca de turnos */
+function rosca(id,rows){const box=document.getElementById(id);const W=240,H=190,cx=W/2,cy=H/2,R=70,ri=46;const s=svg(box,W,H);
+ const tot=rows.reduce((a,r)=>a+r.v,0)||1;const cor={A:'#d64550',B:'#d9b51f',C:'#6b6b6b'};let a0=-Math.PI/2+.0001;
+ rows.forEach(r=>{const a1=a0+2*Math.PI*r.v/tot;const big=a1-a0>Math.PI?1:0;const P=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(ri,a1),[x3,y3]=P(ri,a0);
+  const p=el('path',{d:`M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${big} 0 ${x3},${y3}Z`,fill:cor[r.l],stroke:'#fff','stroke-width':2},s);
+  hover(p,box,`Turno ${r.l}: ${f1(r.v)} h ociosas`);
+  const am=(a0+a1)/2;const [lx,ly]=P(R+20,am);el('text',{x:lx,y:ly+4,'text-anchor':Math.cos(am)>0.2?'start':(Math.cos(am)<-0.2?'end':'middle'),'font-size':12,'font-weight':700},s,NF(0)(r.v/tot*100)+'%');a0=a1;});}
+
+/* barras de % com linha da meta */
+function meta_bars(id,rows,o){const box=document.getElementById(id);const W=o.w,rh=o.rh,lw=o.lw,H=rows.length*rh+22;const s=svg(box,W,H);
+ const max=Math.max(...rows.map(r=>r.v),D.meta_oc*1.2);const bw=W-lw-o.vw;const xm=lw+bw*D.meta_oc/max;
+ rows.forEach((r,i)=>{const y=i*rh+4;const w=Math.max(2,bw*r.v/max);
+  el('text',{x:lw-8,y:y+rh/2+4,'text-anchor':'end','font-size':o.fs||12},s,r.l);
+  const rc=el('rect',{x:lw,y:y+3,width:w,height:rh-7,fill:r.v>D.meta_oc?'#d64550':'#2e7d32'},s);hover(rc,box,r.t||`${r.l}: ${pc(r.v,1)}`);
+  el('text',{x:lw+w+6,y:y+rh/2+4,'font-size':o.fs||12,'font-weight':700},s,pc(r.v,1));
+  if(o.click)clicavel(s,box,0,y,W,rh,r,o.click,`${r.l}: ${pc(r.v,1)}`);});
+ el('line',{x1:xm,x2:xm,y1:0,y2:rows.length*rh+6,stroke:'#22378c','stroke-width':2,'stroke-dasharray':'5 4'},s);
+ el('text',{x:xm,y:rows.length*rh+18,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#22378c'},s,'meta 10%');}
+/* clique no caminhão: motoristas */
+function clicavel(s,box,x,y,w,h,r,fn,txt){const a=el('rect',{x,y,width:w,height:h,fill:'transparent',style:'cursor:pointer'},s);
+ a.addEventListener('click',()=>fn(r.l));const T=tip(box);a.addEventListener('mousemove',e=>T(e,`${txt} · clique para ver os operadores`));a.addEventListener('mouseleave',()=>T());}
+function detalhe(eq,modo){const L=(D.det||{})[eq]||[];const dlg=document.getElementById('dlg');
+ const rows=L.map(r=>({...r,poc:r.lig?r.oc/r.lig:0,px:r.lig?r.x/r.lig:0}));rows.sort((a,b)=>modo==='rpm'?b.px-a.px:b.poc-a.poc);
+ const nm=s=>{const w=s.split(' ');return w.length>1?w[0]+' '+w[w.length-1]:w[0]};
+ const barra=(v,max,cor)=>`<span class="mb"><i style="width:${Math.max(2,v/max*100)}%;background:${cor}"></i></span>`;
+ const mOc=Math.max(...rows.map(r=>r.poc),D.meta_oc),mX=Math.max(...rows.map(r=>r.px),.01);
+ document.getElementById('dlg-t').textContent=`Caminhão ${eq} — motoristas`;
+ document.getElementById('dlg-s').textContent=modo==='rpm'?'Ordenado por % do tempo acima de 2.000 RPM':'Ordenado por % de motor ocioso';
+ document.getElementById('dlg-b').innerHTML=rows.length?rows.map(r=>`<tr><td title="${r.op}">${nm(r.op)}</td><td>${f1(r.lig)}</td>
+   <td>${f1(r.oc)}</td><td class="${r.poc>D.meta_oc?'kr':'kgn'}">${pc(r.poc,1)}${barra(r.poc,mOc,r.poc>D.meta_oc?'#d64550':'#2e7d32')}</td>
+   <td>${f1(r.x)}</td><td class="${r.px>0?'kr':''}">${pc(r.px,1)}${barra(r.px,mX,'#d64550')}</td></tr>`).join(''):'<tr><td colspan="6">Sem operadores registrados no monit.</td></tr>';
+ dlg.hidden=false;document.getElementById('dlg-x').focus();}
+function fecha(){document.getElementById('dlg').hidden=true}
+document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')fecha()});
+document.getElementById('dlg-x').addEventListener('click',fecha);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+/* motor ocioso */
+meta_bars('c-ocfx',D.oc_frota,{w:600,lw:52,vw:52,rh:20,click:eq=>detalhe(eq,'oc')});
+hbars('c-octop',D.oc_top,{w:230,vw:46,fmt:f1,lw:52,click:eq=>detalhe(eq,'oc')});
+const to=document.getElementById('t-oc');D.longas.forEach(r=>{const tr=to.insertRow();[r.frota,f0(r.p10),f0(r.p30),f1(r.h10)].forEach(t=>{tr.insertCell().textContent=t})});
+meta_bars('c-op',D.oc_op.map(r=>({l:(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(r.l.split(' ')),v:r.v,t:`${r.l} (${r.fr}): ${f1(r.oc)} h ociosas de ${f1(r.lig)} h ligado`})),{w:400,lw:150,vw:48,rh:24,fs:11});
+linha('c-ocdia',D.oc_dia,D.meta_oc,{w:380,h:120,fmt:v=>NF(0)(v*100)+'%',lo:0,hi:1.25,area:true});
+
+/* L/t e litros */
+vbars('c-lh',D.frentes.map(r=>({l:r.l+'\nmeta '+f2(r.meta),v:r.kml,m:r.meta})),{w:600,h:160,fmt:f2,bw:60,bot:42,scale:.92,color:r=>r.v>=r.m?'#2e7d32':'#d64550'});
+vbars('c-lt',D.frentes.map(r=>({l:r.l,v:r.lt})),{w:600,h:150,fmt:f2,bw:60,bot:28,scale:.92});
+
+
+/* RPM */
+const CORES_RPM=['#2e7d32','#6f86d6','#22378c','#f2d98a','#d64550'];
+hbars('c-rpm',D.rpm,{w:400,vw:62,lw:112,rh:29,fmt:v=>pc(v),bold:true,color:(r,i)=>CORES_RPM[i]});
+
+/* RPM por frente (barras empilhadas) e top 10 em excesso */
+(()=>{const cores=CORES_RPM;const nomes=['1-900','901-1.400','1.401-1.750','1.751-2.000','Acima de 2.000'];
+ const box=document.getElementById('c-rpmfr');const W=400,rh=34,lw=62,H=D.rpm_frente.length*rh+4;const s=svg(box,W,H);const bw=W-lw-8;
+ D.rpm_frente.forEach((r,i)=>{const y=i*rh+4;let x=lw;el('text',{x:lw-8,y:y+rh/2+2,'text-anchor':'end','font-size':12},s,r.l);
+  for(let k=0;k<5;k++){const v=r['b'+k],w=bw*v;const rc=el('rect',{x,y,width:w,height:rh-10,fill:cores[k]},s);hover(rc,box,`${r.l} · ${nomes[k]}: ${pc(v,1)}`);
+   if(w>30)el('text',{x:x+w/2,y:y+(rh-10)/2+4,'text-anchor':'middle','font-size':11,'font-weight':700,style:'fill:'+(k===3?'#1d2433':'#fff')},s,NF(0)(v*100)+'%');x+=w}});
+ document.getElementById('leg-rpm').innerHTML=nomes.map((n,k)=>`<span><i style="background:${cores[k]}"></i>${n}</span>`).join('');
+ document.getElementById('leg-rpm').style.flexWrap='wrap';
+ hbars('c-rpmop',(D.rpm_op||[]).map(r=>({l:(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(r.l.split(' ')),v:r.v})),{w:600,vw:62,lw:170,rh:24,fmt:v=>pc(v,1),bold:true,fs:12,color:()=>'#d64550'});
+ hbars('c-rpmtop',D.rpm_top.map(r=>({l:r.l,v:r.v,h:r.h})),{w:400,vw:62,lw:56,rh:22,fmt:v=>pc(v,1),bold:true,color:()=>'#d64550',click:eq=>detalhe(eq,'rpm')});
+})();
+/* frotas sem Solinftec */
+if((D.sem_monit||[]).length){document.getElementById('card-sem').hidden=false;document.getElementById('sem-n').textContent=D.sem_monit.length+' frotas';
+ const ts=document.getElementById('t-sem');D.sem_monit.forEach(r=>{const tr=ts.insertRow();[String(r.frota),r.frente,f0(r.km||0),f0(r.litros||0),r.kml==null?'-':f2(r.kml)].forEach(t=>{tr.insertCell().textContent=t})})}
+/* motivos e turno */
+hbars('c-motivo',D.motivo.map(r=>({l:r.l.replace('Abastecimento De Combustivel - Campo','Abastecimento Campo').replace('Aguardando Manobra Transbordo','Aguard. Manobra Transb.').replace('Manutencao','Manutenção'),v:r.v})),{w:400,vw:46,lw:178,fmt:f1,bold:true,fs:11,color:r=>r.l==='Aguardando Transbordo'||r.l==='Sem Apontamento'?'#d64550':'#22378c'});
+rosca('c-turno',D.oc_turno);
+
+(D.notas||[]).forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('notas').appendChild(li)});
+/* Gerar PDF: abre a impressão do navegador já em A3 paisagem; escolher "Salvar como PDF" */
+document.getElementById('btn-pdf').addEventListener('click',()=>{const t0=document.title;document.title='Consumo Caminhoes CRV - '+D.periodo.replace(/\//g,'-');
+ try{window.print()}catch(e){alert('Não foi possível abrir a impressão aqui. Abra o relatório em uma aba própria e tente de novo.')}finally{setTimeout(()=>{document.title=t0},1000)}});
+</script>
+
+
+<div class="assinatura-jv" style="text-align:center;font-size:12px;line-height:1.4;opacity:.6;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))">Desenvolvido por João Vitor - CRV</div>
+</body></html>
