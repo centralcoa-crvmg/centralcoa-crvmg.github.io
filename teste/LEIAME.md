@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 09/12/2026: `24_monit_evolucao_maquinas.py` Monit RPM › quadro **"Evolução por máquina da frente"** (abaixo da "Evolução do RPM no dia"): escolhe a frente e vê todas as máquinas dela de uma vez, cada uma com a evolução no período De/Até, **por dia** (padrão), **por turno** (A/B/C, pelo dia em que começa) ou **por hora**. Medidas: % do motor ligado acima do limite (com a média da máquina tracejada; barra clara = menos de 30 min ligado), horas operando e acima do limite (total da frente com escala própria) ou RPM máximo (vermelho quando passou do limite, linha do limite). Mesma escala em todas as máquinas, cartão "Total da frente" primeiro, máquinas da que mais passou do limite para a que menos passou, pior dia/turno/hora de cada uma, clique no número abre o detalhe, "Ver tabela". Mesmas regras de tempo e de limite da aba (frotas na BASE/MAQNELSON fora); usa De/Até e tipo, sem o filtro de horário; frente do filtro da aba vira a frente do quadro. Só na tela, não entra no relatório. Conferido com o monit das colhedoras de 30/11–06/12: total da Frente 1 igual aos cartões da aba com o filtro da frente.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
