@@ -305,7 +305,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
 .mnevo-fh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .mnevo-fh>b{font-size:15px}.mnevo-fh>span{font-size:13px;color:var(--muted)}
 .mnevo-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.mnevo-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.mnevo-tot{background:var(--surface-2)}
+.mnevo-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}#mnMaqGraf .mnevo-card[data-mnmaqsel]{cursor:pointer}#mnMaqGraf .mnevo-card[data-mnmaqsel]:hover{border-color:var(--accent,#1f6fd1)}#mnMaqGraf .mnevo-card.sel{border-color:var(--accent,#1f6fd1);box-shadow:0 0 0 2px var(--accent,#1f6fd1) inset}.mnmaq-linha{position:relative;border:1px solid var(--accent,#1f6fd1);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface-2,var(--bg))}.mnmaq-lh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:6px;font-size:13px}.mnmaq-lh .btn{padding:4px 10px;font-size:13px}.mnmaq-tip{position:absolute;pointer-events:none;z-index:5;background:var(--surface,#fff);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}.mnmaq-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}.mnevo-tot{background:var(--surface-2)}
 .mnevo-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:4px}.mnevo-ct span{color:var(--muted)}
 .mnevo-ct .lk{font-size:14px;font-weight:600}.mnevo-card svg{display:block;width:100%;height:auto;color:var(--fg)}
 </style>
@@ -790,7 +790,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
           <div class="mnevo-leg" id="mnMaqLeg"></div>
           <div class="tablebox mnevo-g" id="mnMaqGraf"></div>
           <details id="mnMaqTabD"><summary style="cursor:pointer;font-size:13px">Ver tabela</summary><div class="tablebox" style="margin-top:6px;overflow:auto"><table id="mnMaqTab"></table></div></details>
-          <p class="note" style="margin:0;color:var(--muted);font-size:12.5px">Todas as máquinas da frente, da que mais passou do limite para a que menos passou, na mesma escala. Usa os dias De/Até e o tipo de equipamento escolhidos acima, sem o filtro de horário. Só motor ligado; cada leitura vale até a próxima (máx. 10 min); limite de RPM igual ao do resto da aba. Turno pelo dia em que começa (C = 23h às 07h). Clique no número da máquina para abrir o detalhe dela; passe o mouse nas barras para ver os números.</p>
+          <p class="note" style="margin:0;color:var(--muted);font-size:12.5px">Todas as máquinas da frente, da que mais passou do limite para a que menos passou, na mesma escala. Usa os dias De/Até e o tipo de equipamento escolhidos acima, sem o filtro de horário. Só motor ligado; cada leitura vale até a próxima (máx. 10 min); limite de RPM igual ao do resto da aba. Turno pelo dia em que começa (C = 23h às 07h). Clique no cartão da máquina para ver o gráfico de linhas dela, ou no número para abrir o detalhe; passe o mouse nas barras e nas linhas para ver os números.</p>
         </div>
       </details>
       <div class="sec-head"><h2 id="mnTitEq">Equipamentos</h2><span class="note" id="mnNotaEq"></span></div>
@@ -2103,7 +2103,7 @@ function mnMaqCalc(){mnAplicaLims();const per=$("#mnMaqPer").value,P=MN_MAQ_PER[
       let Q=EQ.get(eq);if(!Q){Q={tipo:x.tipo,ls:new Set(),lig:0,exc:0,max:0,tmax:0,B:nb()};EQ.set(eq,Q);}
       const sd=(e-s)/1000,ac=x.rpm>x.lim;Q.ls.add(x.lim);Q.lig+=sd;if(ac)Q.exc+=sd;if(x.rpm>Q.max){Q.max=x.rpm;Q.tmax=x.t;}
       while(s<e){const b=Math.floor((s-o)/P.S),nx=Math.min(e,o+(b+1)*P.S),sec=(nx-s)/1000;
-        for(const B of [F[b],Q.B[b]]){B.lig+=sec;if(ac)B.exc+=sec;if(x.rpm>B.max)B.max=x.rpm;}(Q.B[b].ls||(Q.B[b].ls=new Set())).add(x.lim);s=nx;}}}
+        for(const B of [F[b],Q.B[b]]){B.lig+=sec;if(ac)B.exc+=sec;if(x.rpm>B.max)B.max=x.rpm;B.rs=(B.rs||0)+x.rpm*sec;}(Q.B[b].ls||(Q.B[b].ls=new Set())).add(x.lim);s=nx;}}}
   for(const Q of EQ.values()){Q.limVaria=Q.ls.size>1;Q.lim=Math.max(...Q.ls);Q.limR=mnLimRot(Q.ls);}
   return {fr,per,o,S:P.S,NB,F,EQ};}
 /* rótulos do período: curto (eixo), dia (segunda linha no turno) e longo (dica) */
@@ -2155,8 +2155,9 @@ function mnMaqRender(){const g=$("#mnMaqGraf");if(!g)return;
   $("#mnMaqLeg").innerHTML=med==="pct"?`<span><i style="background:var(--late)"></i>% do motor ligado acima do limite no ${MN_MAQ_PER[C.per].nome}</span><span><i style="background:var(--late);opacity:.45"></i>menos de 30 min ligado</span><span><i style="background:none;border-top:2px dashed currentColor;height:0;opacity:.55"></i>média da máquina no período</span>`
     :med==="min"?`<span><i style="background:var(--sky,#5fa8f0);opacity:.45"></i>horas operando</span><span><i style="background:var(--late)"></i>horas acima do limite</span><span>número em cima = RPM máximo (vermelho se passou do limite)</span>`
     :`<span><i style="background:var(--late)"></i>RPM máximo acima do limite</span><span><i style="background:var(--sky,#5fa8f0);opacity:.6"></i>RPM máximo dentro do limite</span><span><i style="background:none;border-top:2px dashed var(--late);height:0"></i>limite da máquina</span>`;
-  g.innerHTML=`<div class="mnevo-cards"><div class="mnevo-card mnevo-tot"><div class="mnevo-ct"><b>Total da frente</b>${med==="min"?`<span style="color:var(--muted)">soma das máquinas · escala própria</span>`:""}<span>oper. ${mnHM(tot.lig)} h · <b style="color:var(--late)">acima ${mnHM(tot.exc)} h (${mnPct(tot.lig?tot.exc/tot.lig:0)})</b> · máx ${mnNum(tot.max)}</span></div>${graf(C.F,null,esc(C.fr))}</div>`+
-    eqs.map(([k,q])=>`<div class="mnevo-card"><div class="mnevo-ct"><button type="button" class="lk" data-mneq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${q.limR}</span><span>oper. ${mnHM(q.lig)} h · <b style="color:var(--late)">acima ${mnHM(q.exc)} h (${mnPct(q.exc/q.lig)})</b> · máx ${mnNum(q.max)}</span>${pior(q.B)?`<span style="color:var(--muted)">${pior(q.B)}</span>`:""}</div>${graf(q.B,q,esc(k))}</div>`).join("")+`</div>`;
+  if(MN.maqSel&&!C.EQ.has(MN.maqSel))MN.maqSel=null;
+  g.innerHTML=(MN.maqSel?mnMaqLinhaHTML(C,IX,R,MN.maqSel,med):"")+`<div class="mnevo-cards"><div class="mnevo-card mnevo-tot"><div class="mnevo-ct"><b>Total da frente</b>${med==="min"?`<span style="color:var(--muted)">soma das máquinas · escala própria</span>`:""}<span>oper. ${mnHM(tot.lig)} h · <b style="color:var(--late)">acima ${mnHM(tot.exc)} h (${mnPct(tot.lig?tot.exc/tot.lig:0)})</b> · máx ${mnNum(tot.max)}</span></div>${graf(C.F,null,esc(C.fr))}</div>`+
+    eqs.map(([k,q])=>`<div class="mnevo-card${MN.maqSel===k?" sel":""}" data-mnmaqsel="${esc(k)}" title="Clique para ver o gráfico de linhas de ${esc(k)}"><div class="mnevo-ct"><button type="button" class="lk" data-mneq="${esc(k)}">${esc(k)}</button><span>${esc(mnTipoTxt(q.tipo))} · limite ${q.limR}</span><span>oper. ${mnHM(q.lig)} h · <b style="color:var(--late)">acima ${mnHM(q.exc)} h (${mnPct(q.exc/q.lig)})</b> · máx ${mnNum(q.max)}</span>${pior(q.B)?`<span style="color:var(--muted)">${pior(q.B)}</span>`:""}</div>${graf(q.B,q,esc(k))}</div>`).join("")+`</div>`;
   /* tabela: máquina × período, na medida escolhida */
   const cel=B=>!B||!B.lig?'<td style="color:var(--muted)">—</td>':med==="pct"?`<td${B.exc>0?' style="color:var(--late)"':""}>${mnPct(B.exc/B.lig)}</td>`:med==="min"?`<td>${mnHM(B.exc)} <span style="color:var(--muted)">/ ${mnHM(B.lig)}</span></td>`:`<td${B.exc>0?' style="color:var(--late)"':""}>${mnNum(B.max)}</td>`;
   const tit=med==="pct"?"% acima do limite":med==="min"?"horas acima / operando":"RPM máximo";
@@ -2164,6 +2165,51 @@ function mnMaqRender(){const g=$("#mnMaqGraf");if(!g)return;
     `<thead><tr><th>Máquina (${tit})</th>${R.map(r=>`<th>${C.per==="turno"?r.dia+" "+r.c:C.per==="hora"?r.l.replace(/:00–.*$/,"h"):r.c}</th>`).join("")}<th>No período</th></tr></thead><tbody>`+
     [["Total da frente",{B:C.F,lig:tot.lig,exc:tot.exc,max:tot.max},true]].concat(eqs.map(([k,q])=>[k,q,false])).map(([k,q,t])=>`<tr${t?' style="font-weight:600"':""}><td>${t?k:`<button type="button" class="lk" data-mneq="${esc(k)}">${esc(k)}</button>`}</td>${IX.map(b=>cel(q.B[b])).join("")}${cel({lig:q.lig,exc:q.exc,max:q.max})}</tr>`).join("")+`</tbody>`;}
 $("#mnMaq").addEventListener("toggle",()=>{if($("#mnMaq").open)mnMaqRender();});
+/* gráfico de linhas de uma máquina (abre ao clicar no cartão dela) */
+function mnMaqLinhaHTML(C,IX,R,k,med){const q=C.EQ.get(k),n=IX.length,per=MN_MAQ_PER[C.per].nome;
+  const pc=B=>B&&B.lig>0?B.exc/B.lig:null,serie=f=>IX.map(b=>{const B=q.B[b];return B&&B.lig>0?f(B):null;});let S,fmt,eixo,bot=0,top,ref=null,tit;
+  if(med==="pct"){const fr=IX.map(b=>pc(C.F[b]));S=[{n:"% acima do limite",c:"var(--late)",v:serie(B=>B.exc/B.lig),w:2.5},{n:"Total da frente",c:"currentColor",v:fr,w:1.5,o:.55,dash:"5 4"}];
+    const m=Math.max(.05,...S.flatMap(x=>x.v).filter(v=>v!=null));top=mnMaqTopo(m,[.05,.1,.2,.25,.4,.5,.75,1]);fmt=v=>v==null?"—":mnPct(v);eixo=v=>Math.round(v*100)+"%";ref={v:q.exc/q.lig,n:"média da máquina"};tit="% do motor ligado acima do limite";}
+  else if(med==="min"){S=[{n:"Horas operando",c:"var(--sky,#5fa8f0)",v:serie(B=>B.lig/3600),w:2.5},{n:"Horas acima do limite",c:"var(--late)",v:serie(B=>B.exc/3600),w:2.5}];
+    const m=Math.max(.25,...S.flatMap(x=>x.v).filter(v=>v!=null));top=mnMaqTopo(m,[.25,.5,1,2,4,6,8,12,16,20,24]);fmt=v=>v==null?"—":mnHM(v*3600)+" h";eixo=v=>top<=1?Math.round(v*60)+" min":(Number.isInteger(v)?v:v.toLocaleString("pt-BR"))+" h";tit="horas operando e acima do limite";}
+  else{S=[{n:"RPM máximo",c:"var(--late)",v:serie(B=>B.max),w:2.5},{n:"RPM médio (motor ligado)",c:"var(--sky,#5fa8f0)",v:serie(B=>B.rs/B.lig),w:2.5}];
+    const vs=S.flatMap(x=>x.v).filter(v=>v!=null).concat(q.limVaria?[]:[q.lim]);top=Math.ceil(Math.max(...vs)/250)*250;bot=Math.max(0,Math.floor(Math.min(...vs)*.9/250)*250);if(top-bot<500)bot=Math.max(0,top-500);
+    fmt=v=>v==null?"—":mnNum(v)+" RPM";eixo=v=>mnNum(v);if(!q.limVaria)ref={v:q.lim,n:"limite "+mnNum(q.lim)+" RPM",c:"var(--late)"};tit="RPM máximo e RPM médio com motor ligado";}
+  const W=980,H=280,pl=52,pr=150,pt=16,pb=C.per==="turno"?34:24,PW=W-pl-pr,PH=H-pt-pb,X=i=>pl+(n===1?PW/2:PW*i/(n-1)),Y=v=>pt+PH-Math.max(0,Math.min(1,(v-bot)/(top-bot)))*PH;
+  /* marcas do eixo em passos redondos (1, 2, 2,5 ou 5 × 10^k) */
+  const bruto=(top-bot)/5,ex=Math.pow(10,Math.floor(Math.log10(bruto))),pY=[1,2,2.5,5,10].map(k=>k*ex).find(k=>k>=bruto*.999);
+  let o="";for(let v=Math.ceil(bot/pY-1e-9)*pY;v<=top+pY*1e-6;v+=pY){o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="11" fill="currentColor" opacity=".65">${eixo(v)}</text>`;}
+  const passo=C.per==="dia"?Math.max(1,Math.ceil(n/20)):1;
+  IX.forEach((b,i)=>{const r=R[i],x=X(i);
+    if(C.per==="turno"){if(n<=60)o+=`<text x="${x}" y="${H-19}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">${r.c}</text>`;if(r.d){o+=`<text x="${x}" y="${H-5}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".8">${r.d}</text><line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}" style="stroke:var(--line)" stroke-dasharray="2 3"/>`;}}
+    else if(C.per==="hora"){if(r.c)o+=`<text x="${x}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".8">${r.c}</text><line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+PH}" style="stroke:var(--line)" stroke-dasharray="2 3"/>`;}
+    else if(i%passo===0||i===n-1)o+=`<text x="${x}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".8">${r.c}</text>`;});
+  if(ref)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(ref.v)}" y2="${Y(ref.v)}" style="stroke:${ref.c||"currentColor"}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".75"/><text x="${W-pr+8}" y="${Y(ref.v)+3.5}" font-size="10.5" fill="currentColor" opacity=".7">${ref.n}</text>`;
+  const fins=[];
+  S.forEach(sr=>{let d="",on=false;sr.v.forEach((v,i)=>{if(v==null){on=false;return;}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);on=true;});
+    o+=`<path d="${d}" fill="none" style="stroke:${sr.c}" stroke-width="${sr.w}" stroke-linejoin="round" stroke-linecap="round" ${sr.o?`opacity="${sr.o}"`:""} ${sr.dash?`stroke-dasharray="${sr.dash}"`:""}/>`;
+    if(n<=60&&!sr.dash)sr.v.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" style="fill:${sr.c};stroke:var(--surface-2,var(--bg))" stroke-width="2"/>`;});
+    let u=-1;sr.v.forEach((v,i)=>{if(v!=null)u=i;});if(u>=0)fins.push({y:Y(sr.v[u]),t:sr.n,c:sr.c});});
+  fins.sort((a,b)=>a.y-b.y);for(let i=1;i<fins.length;i++)if(fins[i].y-fins[i-1].y<13)fins[i].y=fins[i-1].y+13;
+  fins.forEach(f=>{o+=`<text x="${W-pr+8}" y="${f.y+4}" font-size="11" font-weight="600" style="fill:${f.c==="currentColor"?"currentColor":f.c}">${f.t}</text>`;});
+  o+=`<line class="mnmaq-cx" x1="0" x2="0" y1="${pt}" y2="${pt+PH}" style="stroke:currentColor" opacity=".35" visibility="hidden"/>`;
+  for(let i=0;i<n;i++){const x0=i===0?pl-4:(X(i-1)+X(i))/2,x1=i===n-1?W-pr+4:(X(i)+X(i+1))/2;o+=`<rect data-mnmaqi="${i}" data-x="${X(i)}" x="${x0}" y="${pt}" width="${Math.max(1,x1-x0)}" height="${PH+pb}" fill="transparent"/>`;}
+  MN.maqTip={S,R,fmt,ref,q,IX,C};
+  return `<div class="mnmaq-linha" id="mnMaqLinha"><div class="mnmaq-lh"><b style="font-size:15px">${esc(k)}</b><span>${esc(mnTipoTxt(q.tipo))} · limite ${q.limR} · ${tit}, por ${per}</span>
+    <span>oper. ${mnHM(q.lig)} h · <b style="color:var(--late)">acima ${mnHM(q.exc)} h (${mnPct(q.exc/q.lig)})</b> · máx ${mnNum(q.max)}</span>
+    <span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="btn ghost" data-mneq="${esc(k)}">Abrir detalhe</button><button type="button" class="btn ghost" data-mnmaqfechar="1">Fechar</button></span></div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="${esc(k)}: ${tit} por ${per}">${o}</svg><div class="mnmaq-tip" hidden></div></div>`;}
+$("#mnMaqGraf").addEventListener("click",e=>{if(e.target.closest("[data-mneq]"))return;
+  if(e.target.closest("[data-mnmaqfechar]")){MN.maqSel=null;mnMaqRender();return;}
+  const c=e.target.closest("[data-mnmaqsel]");if(!c)return;const k=c.dataset.mnmaqsel;MN.maqSel=MN.maqSel===k?null:k;mnMaqRender();
+  if(MN.maqSel){const p=$("#mnMaqLinha");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});}});
+$("#mnMaqGraf").addEventListener("mousemove",e=>{const r=e.target.closest&&e.target.closest("rect[data-mnmaqi]"),box=$("#mnMaqLinha");if(!box)return;const tip=box.querySelector(".mnmaq-tip"),cx=box.querySelector(".mnmaq-cx");
+  if(!r||!MN.maqTip){if(tip)tip.hidden=true;if(cx)cx.setAttribute("visibility","hidden");return;}
+  const T=MN.maqTip,i=+r.dataset.mnmaqi,B=T.q.B[T.IX[i]];cx.setAttribute("x1",r.dataset.x);cx.setAttribute("x2",r.dataset.x);cx.setAttribute("visibility","visible");
+  tip.innerHTML=`<b>${T.R[i].l}</b>`+T.S.map(sr=>`<div><i style="background:${sr.c}"></i>${sr.n}: <b>${T.fmt(sr.v[i])}</b></div>`).join("")+
+    (B&&B.lig?`<div style="opacity:.75">operando ${mnHM(B.lig)} h · acima ${mnHM(B.exc)} h · máx ${mnNum(B.max)} RPM</div>`:`<div style="opacity:.75">sem motor ligado</div>`);
+  tip.hidden=false;const bb=box.getBoundingClientRect();let x=e.clientX-bb.left+14,y=e.clientY-bb.top+14;if(x+tip.offsetWidth>bb.width-6)x=e.clientX-bb.left-tip.offsetWidth-14;tip.style.left=x+"px";tip.style.top=y+"px";});
+$("#mnMaqGraf").addEventListener("mouseleave",()=>{const box=$("#mnMaqLinha");if(!box)return;const t=box.querySelector(".mnmaq-tip"),cx=box.querySelector(".mnmaq-cx");if(t)t.hidden=true;if(cx)cx.setAttribute("visibility","hidden");});
 ["#mnMaqFr","#mnMaqPer","#mnMaqMed"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="#mnMaqFr")MN.maqFil=$("#mnFrente").value;mnMaqRender();}));
 /* evolução por hora, por frente: minutos acima do limite de RPM e minutos de motor ocioso (só na tela) */
 const MN_HR_AC="#3d8ee8",MN_HR_OC="#26a69a";/* cores neutras: acima do RPM azul, ocioso verde-petróleo (sem vermelho e amarelo, a pedido do usuário) */
