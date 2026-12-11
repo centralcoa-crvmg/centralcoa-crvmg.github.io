@@ -1,4 +1,4 @@
-"""Mudança em avaliação (09/12/2026, pedido do usuário): Monit RPM › quadro **"Evolução por máquina da frente"**.
+"""Aplicada no oficial em 11/12/2026 (criada em 09/12/2026, pedido do usuário): Monit RPM › quadro **"Evolução por máquina da frente"**.
 - Escolhe a frente e vê todas as máquinas dela de uma vez (sem o corte das 4 principais), cada uma com a evolução no
   período De/Até do monit: por dia (padrão), por turno (A 07–15, B 15–23, C 23–07, pelo dia em que começa) ou por hora.
 - Medidas: % do motor ligado acima do limite (padrão; linha tracejada = média da máquina no período), horas operando ×
