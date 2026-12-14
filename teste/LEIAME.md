@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 14/12/2026: `29_monit_codigo_operador.py` Monit RPM — campo "Código do operador" ao lado do Buscar: procura o código na lista de operadores da Central (a mesma da Contingência) e abre a janela do operador (motor ligado, acima do limite, RPM máx., motor ocioso, por frota e por dia); avisa se o código não está na lista, se o operador não aparece no monit ou se está fora dos filtros.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
