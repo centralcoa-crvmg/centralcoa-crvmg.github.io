@@ -1,4 +1,4 @@
-"""Mudança (14/12/2026): Monit RPM — "Evolução por hora: acima do RPM e motor ocioso" também por equipamento.
+"""Aplicada no oficial em 14/12/2026 (pedido do usuário). Monit RPM — "Evolução por hora: acima do RPM e motor ocioso" também por equipamento.
 - Pedido do usuário: o mesmo gráfico de linhas (minutos acima do limite em azul e de motor ocioso em verde, hora a hora,
   com operando, acima, ocioso e pior hora no cabeçalho) para cada equipamento.
 - Agrupar ganha "Por equipamento"; aparece o filtro Frente (uma frente ou todas). Em cima vem o total da frente

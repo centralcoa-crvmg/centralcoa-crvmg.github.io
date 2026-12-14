@@ -7,8 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 14/12/2026: `26_monit_trator_sem_basculando.py` Monit RPM — trator sempre cobrado pelo "RPM do motor" dos Parâmetros (1.650), também basculando; sai o limite próprio do basculamento ("RPM basculhando", 1.250) e a coluna "Trator basculando" do quadro de limites. Basculando nunca gera motor ocioso: além do Estado BASCULANDO (que já não contava), a leitura com a Operação "Basculamento" também não conta, mesmo com o Estado PARADA.
-- 14/12/2026: `27_monit_hora_por_equipamento.py` Monit RPM — "Evolução por hora: acima do RPM e motor ocioso" com Agrupar "Por equipamento": filtro Frente (uma ou todas), total da frente em cima e um gráfico por frota (minutos acima do limite e de motor ocioso por hora, pior hora), da que mais passou do limite para a que menos passou; o número da frota abre as leituras.
+- Nada em avaliação no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -35,3 +34,5 @@
 - 09/12/2026: `23_monit_base.py` Monit RPM sem as frotas na **BASE** ou na **MAQNELSON** (planilha de disponibilidade, coluna "CÓDIGO"; `supabase/monit_base.sql`).
 - 11/12/2026: `24_monit_evolucao_maquinas.py` Monit RPM › **Evolução por máquina da frente** (todas as máquinas de uma frente por dia, turno ou hora; clique no cartão abre o gráfico de linhas da máquina).
 - 14/12/2026: `25_menu_bloqueado.py` menu mostra todas as telas de liberação por usuário, com cadeado e a página "Sem acesso" (Solicite a liberação ao administrador do sistema).
+- 14/12/2026: `26_monit_trator_sem_basculando.py` Monit RPM — trator só com o limite de 1.650 RPM, também basculando; basculando nunca gera motor ocioso.
+- 14/12/2026: `27_monit_hora_por_equipamento.py` Monit RPM — "Evolução por hora: acima do RPM e motor ocioso" por equipamento (filtro Frente, um gráfico por frota).

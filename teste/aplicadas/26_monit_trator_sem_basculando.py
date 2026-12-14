@@ -1,4 +1,4 @@
-"""Mudança (14/12/2026): Monit RPM — trator sempre com o "RPM do motor" dos Parâmetros (1.650), também basculando.
+"""Aplicada no oficial em 14/12/2026 (pedido do usuário). Monit RPM — trator sempre com o "RPM do motor" dos Parâmetros (1.650), também basculando.
 - Pedido do usuário: só a regra de 1.650 para os tratores. O limite próprio do basculamento ("RPM basculhando", 1.250),
   que entrou com a 15 em 04/12/2026, sai do Monit: a leitura em BASCULANDO passa a ser cobrada pelo mesmo RPM do motor do trator.
 - Quadro "Limites de RPM dos Parâmetros" perde a coluna "Trator basculando"; o texto explica a regra.
