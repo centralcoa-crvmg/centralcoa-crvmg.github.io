@@ -1,4 +1,4 @@
-"""Mudança (14/12/2026): Monit RPM — "Evolução por máquina da frente", Período "Por hora": a hora aparece no pé de cada barra.
+"""Aplicada no oficial em 14/12/2026 (pedido do usuário). Monit RPM — "Evolução por máquina da frente", Período "Por hora": a hora aparece no pé de cada barra.
 - Pedido do usuário: ver a hora embaixo das barras (antes só aparecia a data na meia-noite).
 - Embaixo de cada barra vai a hora (00, 01, ...); com muitas horas e barras finas, a cada 2, 3, 4, 6 ou 12 horas para caber.
   A data fica numa segunda linha, na primeira barra e em cada meia-noite (com a linha tracejada que já existia).
