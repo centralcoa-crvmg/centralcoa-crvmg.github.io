@@ -1,4 +1,4 @@
-"""Mudança (14/12/2026): Monit RPM — campo "Código do operador".
+"""Aplicada no oficial em 14/12/2026 (pedido do usuário). Monit RPM — campo "Código do operador".
 - Pedido do usuário: digitar o código (matrícula) do operador no Monit e puxar as informações dele.
 - Ao lado do "Buscar": campo "Código do operador" + botão "Ver" (ou Enter). O código é procurado na lista de operadores
   da Central (a mesma da Contingência, `molh_cont_oper_lista`, só leitura; a lista fica no banco, não no GitHub).
