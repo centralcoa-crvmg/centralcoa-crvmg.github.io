@@ -290,7 +290,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--water)}
 .mnevo>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.mnevo[open]>summary::after{content:"▴"}
 .mnevo>summary .note{font-weight:400;color:var(--muted);font-size:13px}
 .mnevo-in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
-.mnhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnhr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mnhr-h b{font-size:15px}.mnhr-h span{font-size:13px;color:var(--muted)}.mnhr .filters{margin:0}.mnhr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}@media (max-width:560px){.mnhr-g{grid-template-columns:1fr}}.mnhr-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;background:var(--bg)}.mnhr-card svg{display:block;width:100%;height:auto}.mnhr-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:2px}.mnhr-ct>b{font-size:14px}.mnhr-ct span{color:var(--muted)}.mnhr-ct .ac{color:#2f74c8;font-weight:600}.mnhr-ct .oc{color:#1f8a80;font-weight:600}[data-theme="dark"] .mnhr-ct .ac{color:#5aa2f0}[data-theme="dark"] .mnhr-ct .oc{color:#3cc0b3}.mnhr-tot{border-color:color-mix(in srgb,var(--accent,#3d8ee8) 45%,var(--line))}
+.mnhr{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.mnhr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mnhr-h b{font-size:15px}.mnhr-h span{font-size:13px;color:var(--muted)}.mnhr .filters{margin:0}.mnhr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:10px}@media (max-width:560px){.mnhr-g{grid-template-columns:1fr}}.mnhr-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px 4px;background:var(--bg)}.mnhr-card svg{display:block;width:100%;height:auto}.mnhr-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;margin-bottom:2px}.mnhr-ct>b{font-size:14px}.mnhr-ct button.lk{background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--sky,#1f6feb);text-decoration:underline;cursor:pointer}.mnhr-ct span{color:var(--muted)}.mnhr-ct .ac{color:#2f74c8;font-weight:600}.mnhr-ct .oc{color:#1f8a80;font-weight:600}[data-theme="dark"] .mnhr-ct .ac{color:#5aa2f0}[data-theme="dark"] .mnhr-ct .oc{color:#3cc0b3}.mnhr-tot{border-color:color-mix(in srgb,var(--accent,#3d8ee8) 45%,var(--line))}
 .mnlp table{border-collapse:collapse;width:auto}.mnlp th,.mnlp td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}.mnlp th{font-size:12px;color:var(--muted);font-weight:600}.mnlp td input{width:86px;padding:4px 6px;text-align:right}.mnlp td input.mudou{background:color-mix(in srgb,#f1c232 30%,var(--bg));border-color:#d6a400}.mnlp .org{color:var(--muted);font-size:12px}.mnlp tr.novo td{border-top:2px solid var(--line)}.mnlp .tu{font-weight:600}.mnlp .vz{color:var(--muted)}
 .mnevo-g{padding:8px 6px;color:var(--fg)}.mnevo-g svg{display:block;width:100%;height:auto}
 .mnevo-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.mnevo-leg:empty{display:none}
@@ -757,10 +757,11 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
         <label style="flex:0 1 auto;flex-direction:row;align-items:center;gap:6px">Relatório: excesso de RPM acima de<input type="number" id="mnRelExc" min="1" max="100" step="1" value="20" style="width:70px;padding:6px 8px">% do tempo</label></div>
       <div class="actions" id="mnRelFrentes" style="margin:-4px 0 12px;gap:14px"></div>
       <section class="mnhr" id="mnHr">
-        <div class="mnhr-h"><b>Evolução por hora: acima do RPM e motor ocioso</b><span>por frente ou por tipo de frota · só na tela, não entra no relatório</span></div>
+        <div class="mnhr-h"><b>Evolução por hora: acima do RPM e motor ocioso</b><span>por frente, tipo de frota ou equipamento · só na tela, não entra no relatório</span></div>
         <div class="filters mnf">
           <label>Dia<select id="mnHrDia"></select></label>
-          <label>Agrupar<select id="mnHrAg"><option value="frente">Por frente</option><option value="tipo">Por tipo de frota</option><option value="frtipo">Por frente e tipo de frota</option></select></label>
+          <label>Agrupar<select id="mnHrAg"><option value="frente">Por frente</option><option value="tipo">Por tipo de frota</option><option value="frtipo">Por frente e tipo de frota</option><option value="equip">Por equipamento</option></select></label>
+          <label id="mnHrFrL" style="display:none">Frente<select id="mnHrFr"></select></label>
           <label>Medida<select id="mnHrMed"><option value="min">Minutos na hora (soma das frotas)</option><option value="pct">% do motor ligado</option></select></label>
         </div>
         <div class="mnevo-leg" id="mnHrLeg"></div>
@@ -2241,7 +2242,15 @@ function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const
   const frs=[...C.FR.keys()].filter(f=>C.FR.get(f).some(B=>B.lig>0)).sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));
   /* grupos dos gráficos: por frente (soma das leituras da frente), por tipo de frota ou por frente e tipo (soma das frotas) */
   const ag=$("#mnHrAg").value;let grupos;
-  if(ag==="tipo"||ag==="frtipo"){const M=new Map();for(const [eq,Q] of C.EQ){if(!Q.lig)continue;const k=ag==="tipo"?Q.tipo:Q.g+"|"+Q.tipo;let x=M.get(k);
+  /* por equipamento: escolhe a frente (ou todas) e mostra um gráfico por frota */
+  const fSel=$("#mnHrFr");$("#mnHrFrL").style.display=ag==="equip"?"":"none";let frEq=null;
+  if(ag==="equip"){let v0=fSel.value;if(!v0)try{v0=localStorage.getItem("molh_monit_hrfr")||"";}catch(e){}
+    fSel.innerHTML=frs.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join("")+(frs.length>1?'<option value="*">Todas as frentes</option>':"");
+    fSel.value=frs.includes(v0)||(v0==="*"&&frs.length>1)?v0:(frs[0]||"");frEq=fSel.value;
+    grupos=[...C.EQ.entries()].filter(([,Q])=>Q.lig>0&&(frEq==="*"||Q.g===frEq))
+      .sort((a,b)=>(frEq==="*"?String(a[1].g).localeCompare(String(b[1].g),"pt",{numeric:true}):0)||b[1].exc-a[1].exc||(b[1].oc||0)-(a[1].oc||0)||a[0].localeCompare(b[0],"pt",{numeric:true}))
+      .map(([k,Q])=>[k,Q.B,Q]);}
+  else if(ag==="tipo"||ag==="frtipo"){const M=new Map();for(const [eq,Q] of C.EQ){if(!Q.lig)continue;const k=ag==="tipo"?Q.tipo:Q.g+"|"+Q.tipo;let x=M.get(k);
       if(!x){x={nome:ag==="tipo"?mnTipoTxt(Q.tipo):String(Q.g)+" · "+mnTipoTxt(Q.tipo),g:Q.g,tipo:Q.tipo,B:Array.from({length:C.NB},()=>({lig:0,exc:0,oc:0,eqs:new Set()}))};M.set(k,x);}
       Q.B.forEach((b,i)=>{if(!b.lig&&!b.oc)return;const t=x.B[i];t.lig+=b.lig;t.exc+=b.exc;t.oc+=b.oc;if(b.lig)t.eqs.add(eq);});}
     grupos=[...M.values()].sort((a,b)=>(ag==="tipo"?0:String(a.g).localeCompare(String(b.g),"pt",{numeric:true}))||mnTipoTxt(a.tipo).localeCompare(mnTipoTxt(b.tipo),"pt")).map(x=>[x.nome,x.B]);}
@@ -2266,17 +2275,18 @@ function mnHrRender(){const box=$("#mnHr");if(!box||!MN.rows.length)return;const
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rot}: ${pct?"% do motor ligado":"minutos"} acima do limite e de motor ocioso por hora">${o}</svg>`;};
   const soma=Bs=>HS.reduce((t,h)=>{const B=Bs[h];if(B){t.lig+=B.lig;t.exc+=B.exc;t.oc+=B.oc;}return t;},{lig:0,exc:0,oc:0});
   const pior=(Bs,k)=>{let m=null;for(const h of HS){const B=Bs[h];if(B&&B.lig&&B[k]>0&&(!m||val(B,k)>val(m.B,k)))m={h,B};}return m?`${hh(m.h)}h (${pct?mnPct(m.B[k]/m.B.lig):Math.round(m.B[k]/60)+" min"})`:"—";};
-  const cab=(nome,Bs,cls)=>{const T=soma(Bs),n=new Set(HS.flatMap(h=>Bs[h]?[...Bs[h].eqs]:[])).size;
-    return `<div class="mnhr-ct"><b>${esc(nome)}</b><span>${n} equip. · operando ${mnHM(T.lig)} h</span><span class="ac">acima ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)})</span><span class="oc">ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)})</span><span>pior hora: acima ${pior(Bs,"exc")} · ocioso ${pior(Bs,"oc")}</span></div>`;};
-  let mx=0;for(const [,F] of grupos){for(const h of HS)mx=Math.max(mx,val(F[h],"exc"),val(F[h],"oc"));}const yF=teto(mx||1);
-  let mxT=0;for(const h of HS)mxT=Math.max(mxT,val(C.G[h],"exc"),val(C.G[h],"oc"));
-  const totNome=ag==="frente"?"Todas as frentes":ag==="tipo"?"Todos os tipos":"Total";
-  g.innerHTML=(grupos.length>1?`<div class="mnhr-card mnhr-tot">${cab(totNome,C.G)}${graf(C.G,teto(mxT||1),totNome)}</div>`:"")+
-    grupos.map(([nome,F])=>`<div class="mnhr-card">${cab(nome,F)}${graf(F,yF,esc(nome))}</div>`).join("");
+  const cab=(nome,Bs,Q)=>{const T=soma(Bs),n=new Set(HS.flatMap(h=>Bs[h]?[...Bs[h].eqs]:[])).size;
+    return `<div class="mnhr-ct">${Q?`<button type="button" class="lk" data-mneq="${esc(nome)}" title="Ver as leituras de ${esc(nome)}">${esc(nome)}</button>`:`<b>${esc(nome)}</b>`}<span>${Q?`${esc(mnTipoTxt(Q.tipo))} · ${esc(String(Q.g).replace(/^frente\s*/i,"F"))} · limite ${Q.limR}`:`${n} equip.`} · operando ${mnHM(T.lig)} h</span><span class="ac">acima ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)})</span><span class="oc">ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)})</span><span>pior hora: acima ${pior(Bs,"exc")} · ocioso ${pior(Bs,"oc")}</span></div>`;};
+  let mx=0;for(const [,F] of grupos){for(const h of HS)mx=Math.max(mx,val(F[h],"exc"),val(F[h],"oc"));}const yF=ag==="equip"&&!pct?Math.min(60,teto(mx||1)):teto(mx||1);
+  const TG=ag==="equip"&&frEq!=="*"?(C.FR.get(frEq)||C.G):C.G;let mxT=0;for(const h of HS)mxT=Math.max(mxT,val(TG[h],"exc"),val(TG[h],"oc"));
+  const totNome=ag==="equip"?(frEq==="*"?"Todas as frentes":frEq+" · total"):ag==="frente"?"Todas as frentes":ag==="tipo"?"Todos os tipos":"Total";
+  g.innerHTML=(grupos.length>1?`<div class="mnhr-card mnhr-tot">${cab(totNome,TG)}${graf(TG,teto(mxT||1),esc(totNome))}</div>`:"")+
+    grupos.map(([nome,F,Q])=>`<div class="mnhr-card">${cab(nome,F,Q)}${graf(F,yF,esc(nome))}</div>`).join("");
   $("#mnHrLeg").innerHTML=`<span><i style="background:${MN_HR_AC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} acima do limite de RPM</span><span><i style="background:${MN_HR_OC};height:4px;vertical-align:3px"></i>${pct?"% do motor ligado":"minutos"} de motor ocioso</span>`;
-  const T=soma(C.G);$("#mnHrNota").textContent=`No dia ${$("#mnHrDia").selectedOptions[0]?.textContent||""}: acima do limite ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)}) · motor ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)}) · ${pct?"% de cada hora sobre o motor ligado naquela hora":"soma dos minutos de todas as frotas da frente em cada hora"} · os gráficos usam a mesma escala para comparar (o total tem a sua) · usa os filtros de frente e tipo de cima, o dia inteiro (sem o filtro de horário) · ocioso = parada com motor ligado, 90 s descontados de cada parada · passe o mouse na hora para ver os detalhes.`;}
-try{const a=localStorage.getItem("molh_monit_hrag");if(["frente","tipo","frtipo"].includes(a))$("#mnHrAg").value=a;}catch(e){}
-["#mnHrDia","#mnHrMed","#mnHrAg"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="#mnHrAg")try{localStorage.setItem("molh_monit_hrag",$("#mnHrAg").value);}catch(e){}mnHrRender();}));
+  const T=soma(TG);$("#mnHrNota").textContent=`No dia ${$("#mnHrDia").selectedOptions[0]?.textContent||""}${TG!==C.G?", "+frEq:""}: acima do limite ${mnHM(T.exc)} h (${mnPct(T.lig?T.exc/T.lig:0)}) · motor ocioso ${mnHM(T.oc)} h (${mnPct(T.lig?T.oc/T.lig:0)}) · ${pct?"% de cada hora sobre o motor ligado naquela hora":ag==="equip"?"minutos de cada frota em cada hora (até 60)":"soma dos minutos de todas as frotas da frente em cada hora"} · os gráficos usam a mesma escala para comparar (o total tem a sua) · usa os filtros de frente e tipo de cima, o dia inteiro (sem o filtro de horário) · ocioso = parada com motor ligado, 90 s descontados de cada parada · passe o mouse na hora para ver os detalhes${ag==="equip"?" · frotas da que mais passou do limite para a que menos passou · clique no número da frota para ver as leituras":""}.`;}
+try{const a=localStorage.getItem("molh_monit_hrag");if(["frente","tipo","frtipo","equip"].includes(a))$("#mnHrAg").value=a;}catch(e){}
+["#mnHrDia","#mnHrMed","#mnHrAg","#mnHrFr"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="#mnHrAg")try{localStorage.setItem("molh_monit_hrag",$("#mnHrAg").value);}catch(e){}
+  if(id==="#mnHrFr")try{localStorage.setItem("molh_monit_hrfr",$("#mnHrFr").value);}catch(e){}mnHrRender();}));
 /* gráfico por frente: frotas principais, hora a hora (operando, acima do limite e RPM máximo) */
 const MN_EVO_TOP=4;MN.evoTodas=MN.evoTodas||new Set();
 function mnEvoGrafFrentes(C){MN.evoEq=null;const g=$("#mnEvoGraf"),hrs=[];C.G.forEach((B,h)=>{if(B.lig>0)hrs.push(h);});
