@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 14/12/2026: `28_monit_maquina_hora_no_eixo.py` Monit RPM — "Evolução por máquina da frente" Por hora: a hora no pé de cada barra (a cada 2, 3… horas quando as barras ficam finas) e a data embaixo, na primeira barra e em cada meia-noite; o gráfico de linhas da máquina ganha o mesmo eixo.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
