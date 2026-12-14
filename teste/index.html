@@ -746,7 +746,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <details class="mnevo mnlp" id="mnLimPar" hidden>
       <summary>Limites de RPM dos Parâmetros <span class="note" id="mnLimParNota"></span></summary>
       <div class="mnevo-in">
-        <p class="note" style="margin:0;color:var(--muted);font-size:13px">Cada leitura é cobrada pelo RPM dos Parâmetros da frente no turno dela (A 07–15h, B 15–23h, C 23–07h, o C pelo dia em que começa). Turno sem parâmetro usa o último registrado da frente. Trator basculando usa o "RPM basculhando". Para mudar um valor só nesta análise, digite e tecle Enter: fica amarelo.</p>
+        <p class="note" style="margin:0;color:var(--muted);font-size:13px">Cada leitura é cobrada pelo RPM dos Parâmetros da frente no turno dela (A 07–15h, B 15–23h, C 23–07h, o C pelo dia em que começa). Turno sem parâmetro usa o último registrado da frente. Trator usa o "RPM do motor" em qualquer situação, também basculando. Para mudar um valor só nesta análise, digite e tecle Enter: fica amarelo.</p>
         <div class="tablebox"><table id="mnLimTab"></table></div>
         <div class="actions" style="margin:0"><button type="button" class="btn small ghost" id="mnLimVoltar" hidden>Voltar tudo aos Parâmetros</button></div>
       </div>
@@ -1792,7 +1792,7 @@ const mnFrN=g=>{const m=String(g||"").match(/frente\s*0*(\d+)/i);return m?+m[1]:
 /* chave do turno: dia (AAAAMMDD) × 10 + turno (A=0, B=1, C=2); o C (23–07h) vale pelo dia em que começa */
 function mnTurnoK(t){const d=new Date(t),h=d.getHours(),tu=h>=7&&h<15?0:h>=15&&h<23?1:2,dd=h<7?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d;return mnDiaKey(dd.getTime())*10+tu;}
 const mnTkTxt=k=>{const s=String(Math.floor(k/10));return s.slice(6,8)+"/"+s.slice(4,6)+" "+"ABC"[k%10];};
-const mnLimCampo=r=>/colhedora/i.test(r.tipo)?"rpm_colhedora":/transbordo|trator/i.test(r.tipo)?(r.est==="BASCULANDO"?"rpm_basculhando":"rpm_trator"):null;
+const mnLimCampo=r=>/colhedora/i.test(r.tipo)?"rpm_colhedora":/transbordo|trator/i.test(r.tipo)?"rpm_trator":null;
 function mnParVig(n,tk,c){const mk=n+"|"+tk+"|"+c;if(MN.par.memo.has(mk))return MN.par.memo.get(mk);const L=MN.par.porF.get(n)||[];let r=null;
   for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k<=tk&&x[c]!=null){r={v:+x[c],k:x.k};break;}}MN.par.memo.set(mk,r);return r;}
 function mnLimInfo(n,tk,c,pad){const key=n+"|"+tk+"|"+c,p=n?mnParVig(n,tk,c):null,auto=p?p.v:pad,ed=MN.limEdit[key];
@@ -1818,7 +1818,7 @@ function mnLimTab(){const box=$("#mnLimPar");if(!box)return;box.hidden=mnLimModo
   for(const r of MN.rows){if(!mnConta(r))continue;const n=mnFrN(r.g);if(!n)continue;const col=/colhedora/i.test(r.tipo),tra=/transbordo|trator/i.test(r.tipo);if(!col&&!tra)continue;
     if(r.tk==null)r.tk=mnTurnoK(r.t);const k=r.tk*100+n;let x=G.get(k);if(!x){x={tk:r.tk,n,c:false,t:false};G.set(k,x);}
     if(col){x.c=true;temC=true;pad.rpm_colhedora=LIMS[r.tipo]||2000;}else{x.t=true;temT=true;pad.rpm_trator=pad.rpm_basculhando=LIMS[r.tipo]||1650;}}
-  const campos=[...(temC?[["rpm_colhedora","Colhedora","c"]]:[]),...(temT?[["rpm_trator","Trator","t"],["rpm_basculhando","Trator basculando","t"]]:[])];
+  const campos=[...(temC?[["rpm_colhedora","Colhedora","c"]]:[]),...(temT?[["rpm_trator","Trator","t"]]:[])];
   const linhas=[...G.values()].sort((a,b)=>a.tk-b.tk||a.n-b.n);let ant=null,ed=0;
   const corpo=linhas.map(x=>{const novo=x.tk!==ant;ant=x.tk;let orig="";
     const cels=campos.map(([c,,q])=>{if(!x[q])return `<td class="vz">—</td>`;const I=mnLimInfo(x.n,x.tk,c,pad[c]);if(I.ed)ed++;if(!orig)orig=I.orig;

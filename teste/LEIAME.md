@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 14/12/2026: `26_monit_trator_sem_basculando.py` Monit RPM — trator sempre cobrado pelo "RPM do motor" dos Parâmetros (1.650), também basculando; sai o limite próprio do basculamento ("RPM basculhando", 1.250) e a coluna "Trator basculando" do quadro de limites.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
