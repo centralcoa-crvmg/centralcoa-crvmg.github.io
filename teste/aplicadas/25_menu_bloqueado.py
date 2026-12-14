@@ -1,4 +1,4 @@
-"""Mudança em avaliação (14/12/2026, pedido do usuário): todo mundo vê no menu o que a Central tem; o conteúdo só abre
+"""Aplicada no oficial em 14/12/2026 (pedido do usuário): todo mundo vê no menu o que a Central tem; o conteúdo só abre
 com a liberação.
 - Telas de liberação por usuário passam a aparecer no menu para todos, com um cadeado quando o usuário não tem acesso:
   Frota › Abastecimento e Parâmetros; Relatórios › Consumo (Colhedoras, Transbordos, Caminhões, Evolução semanal) e

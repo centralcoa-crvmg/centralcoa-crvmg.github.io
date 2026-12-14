@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 14/12/2026: `25_menu_bloqueado.py` todo mundo vê no menu o que a Central tem, e o conteúdo só abre com a liberação. As telas de liberação por usuário (Frota › Abastecimento e Parâmetros; Relatórios › Consumo: Colhedoras, Transbordos, Caminhões, Evolução semanal; Excessos › Velocidade; Fadiga › Ocorrências) aparecem para todos, com cadeado para quem não tem acesso. Clicar abre a página "Sem acesso" com o nome da tela, o que ela mostra e "Solicite a liberação ao administrador do sistema."; nada da tela é carregado (vale também para o link direto, ex. #ocorrencias). Registrar, Cadastros e Usuários (por papel) continuam só para quem pode usar. A liberação em Usuários continua igual.
+- Nada em avaliação no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -33,3 +33,4 @@
 - 09/12/2026: `22_evolucao_consumo.py` Relatórios › Consumo › **Evolução semanal** (por frota, esboço C escolhido pelo usuário em 08/12). Página em `consumo/evolucao/`, refeita pelo `consumo/sincronizar.py`.
 - 09/12/2026: `23_monit_base.py` Monit RPM sem as frotas na **BASE** ou na **MAQNELSON** (planilha de disponibilidade, coluna "CÓDIGO"; `supabase/monit_base.sql`).
 - 11/12/2026: `24_monit_evolucao_maquinas.py` Monit RPM › **Evolução por máquina da frente** (todas as máquinas de uma frente por dia, turno ou hora; clique no cartão abre o gráfico de linhas da máquina).
+- 14/12/2026: `25_menu_bloqueado.py` menu mostra todas as telas de liberação por usuário, com cadeado e a página "Sem acesso" (Solicite a liberação ao administrador do sistema).

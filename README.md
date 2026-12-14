@@ -23,6 +23,11 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Socorro (25/11/2026): além de **Resolvido**, cada reboque tem **Resolvido, aguardando caminhão** (a trela foi consertada e espera o caminhão buscar: continua em "Aguardando socorro", em amarelo, e sai no texto como "consertada, aguardando caminhão"; **Voltar para quebrado** desfaz) e todo registro aberto tem **Editar** (trela, caminhão, frente, carga, motivo, local e data/hora). Funções `molh_trela_aguardando` e `molh_socorro_editar`; coluna `aguardando_caminhao_em` em `molh_trelas`.
 - Relatório (texto) sai todo em maiúsculas (25/11/2026).
 
+## Menu com cadeado (14/12/2026)
+- Todo mundo vê no menu o que a Central tem. As telas de liberação por usuário (Frota › Abastecimento e Parâmetros; Relatórios › Consumo: Colhedoras, Transbordos, Caminhões, Evolução semanal; Excessos › Velocidade; Fadiga › Ocorrências) aparecem para todos, com cadeado para quem não tem acesso.
+- Clicar numa tela sem acesso abre a página "Sem acesso" (nome da tela, o que ela mostra e "Solicite a liberação ao administrador do sistema."); nada da tela é carregado, nem pelo link direto. A liberação continua em Usuários; o cadeado sai no próximo acesso (na hora, se for o próprio usuário).
+- Registrar, Cadastros e Usuários (por papel) continuam aparecendo só para quem pode usar. Código em `NAV_TRAVA` / `navTravas()` e na abertura de `aba()`.
+
 ## Caminhões e Socorro desativados (02/12/2026)
 - A pedido do usuário, as abas **Caminhões** e **Socorro** saíram do menu (não serão usadas) e o cadastro de caminhões canavieiros e frentes ficou escondido em Cadastros. O site não carrega mais esses dados.
 - O código, as funções (`molh_cam_*`, `molh_socorro_*`, `molh_trela_*`) e as tabelas continuam no Supabase, sem alteração: para voltar, é só repor os botões no menu, os nomes em `allowed()`, a chamada `carregarCam()` em `carregar()` e tirar o `hidden` do bloco de cadastro.
