@@ -743,6 +743,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
       <span class="mnturnos" role="group" aria-label="Atalhos de turno"><button type="button" class="btn small ghost" data-mnt="00:00|23:59">Dia todo</button><button type="button" class="btn small ghost" data-mnt="07:00|15:00">Turno A</button><button type="button" class="btn small ghost" data-mnt="15:00|23:00">Turno B</button><button type="button" class="btn small ghost" data-mnt="23:00|07:00">Turno C</button></span>
       <label>Buscar<input type="search" id="mnBusca" placeholder="Colhedora ou operador"></label>
       <label>Código do operador<span class="mncod"><input type="search" id="mnCod" inputmode="numeric" autocomplete="off" placeholder="Ex.: 6024743"><button type="button" class="btn small" id="mnCodBtn">Ver</button></span></label>
+      <label>Nº do equipamento<span class="mncod"><input type="search" id="mnEqCod" inputmode="numeric" autocomplete="off" placeholder="Ex.: 62215"><button type="button" class="btn small" id="mnEqBtn">Ver</button></span></label>
     </div>
     <p class="note" id="mnCodMsg" hidden style="margin:2px 0 8px;font-size:13px"></p>
     <details class="mnevo mnlp" id="mnLimPar" hidden>
@@ -2391,6 +2392,17 @@ async function mnCodBuscar(){const v=mnCodN($("#mnCod").value),msg=$("#mnCodMsg"
   const noArq=MN.rows.some(r=>mnNorm(r.oper)===alvo);
   diz(`<b>${esc(v)}</b> · ${esc(nome)}: ${noArq?"sem motor ligado com os filtros de cima (frente, equipamento, dia e hora). Mude os filtros para ver.":"não aparece no monit importado."}`,true);}
 $("#mnCodBtn").addEventListener("click",mnCodBuscar);$("#mnCod").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();mnCodBuscar();}});
+/* número do equipamento: abre a janela da frota */
+function mnEqBuscar(){const v=mnCodN($("#mnEqCod").value),msg=$("#mnCodMsg"),diz=(t,ruim)=>{msg.innerHTML=t;msg.hidden=!t;msg.style.color=ruim?"var(--late)":"";};
+  if(!v)return diz("Digite o número do equipamento.",true);
+  if(!MN.rows.length||!MN.res)return diz("Importe o monit primeiro.",true);
+  const k=[...MN.res.EQ.keys()].find(x=>mnCodN(x)===v);
+  if(k&&MN.res.EQ.get(k).lig>0){const e=MN.res.EQ.get(k);diz(`<b>${esc(k)}</b> · ${esc(mnTipoTxt(e.tipo))} · ${esc(e.g)} · <button type="button" class="lk" data-mneq="${esc(k)}">abrir de novo</button>`);mnAbrir("eq",k);return;}
+  const rs=MN.rows.filter(r=>mnCodN(r.eq)===v);
+  if(!rs.length)return diz(`Equipamento <b>${esc(v)}</b> não aparece no monit importado.`,true);
+  const conta=rs.some(r=>mnConta(r));
+  diz(`<b>${esc(rs[0].eq)}</b>: ${conta?"sem motor ligado com os filtros de cima (frente, equipamento, dia e hora). Mude os filtros para ver.":rs.some(r=>r.fora)?"está na BASE ou na MAQNELSON e fica fora do relatório (para ver, use \"Incluir mesmo assim\" no aviso de cima).":"não está em nenhuma frente no monit."}`,true);}
+$("#mnEqBtn").addEventListener("click",mnEqBuscar);$("#mnEqCod").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();mnEqBuscar();}});
 document.addEventListener("click",e=>{const eq=e.target.closest("[data-mneq]"),op=e.target.closest("[data-mnop]");if(!eq&&!op)return;if(!MN.res)return;
   const dentroOv=!!e.target.closest("#mnOv");if(dentroOv&&MN.atual)MN.pilha.push(MN.atual);eq?mnAbrir("eq",eq.dataset.mneq,dentroOv):mnAbrir("op",op.dataset.mnop,dentroOv);});
 try{const m=localStorage.getItem("molh_monit_limmodo");if(m==="fixo"||m==="par")$("#mnLimModo").value=m;}catch(e){}
