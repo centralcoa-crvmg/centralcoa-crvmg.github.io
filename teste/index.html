@@ -392,6 +392,11 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 #relFrame{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--sombra,none)}
 #v-relatorio .sec-head{align-items:center}
 .navsub{font-size:12px;font-weight:600;color:var(--muted);padding:6px 10px 2px 12px}
+.side nav button .trava-ic{display:none;margin-left:auto;opacity:.75;flex:none}.side nav button.trava .trava-ic{display:inline-flex}
+.side nav button.trava{color:var(--muted)}.side nav button.trava>svg:first-child{opacity:.6}
+.bloq{max-width:560px;margin:48px auto;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:32px 28px;box-shadow:var(--sombra,none)}
+.bloq .bq-ic{display:inline-flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted);margin-bottom:12px}
+.bloq h2{margin:0 0 6px;font-size:20px}.bloq p{margin:6px 0;line-height:1.5}.bloq .bq-pede{font-size:16px;font-weight:600;margin-top:14px}.bloq .bq-o{color:var(--muted);font-size:13.5px;margin-top:14px}
 .par-topo{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sombra,none)}
 .par-topo>label{flex:1 1 170px}.par-topo .par-turno{flex:0 1 300px}
 .par-turno{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--muted)}
@@ -856,6 +861,16 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
     <h2 id="ocOvTit"></h2><div id="ocOvCorpo" class="ocbody"></div>
     <div class="actions"><button class="btn" type="button" id="ocOvFechar">Fechar</button></div>
   </div></div>
+
+  <section id="v-bloqueado" class="sec" hidden>
+    <div class="bloq" role="status">
+      <span class="bq-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+      <h2 id="bqTit"></h2>
+      <p>Você ainda não tem acesso a esta tela.</p>
+      <p class="bq-pede">Solicite a liberação ao administrador do sistema.</p>
+      <p class="bq-o" id="bqO" hidden></p>
+    </div>
+  </section>
 
   <section id="v-relatorio" class="sec" hidden>
     <div class="sec-head"><span class="note" id="relNota"></span><a class="btn ghost small" id="relAbrir" target="_blank" rel="noopener" style="margin-left:auto">Abrir em tela cheia</a></div>
@@ -2811,7 +2826,7 @@ async function ocFichaPdf(o){
   baixarArquivo(doc.output("blob"),"Ocorrencia_"+o.numero+".pdf");}
 $("#uTable").addEventListener("change",async e=>{const c=e.target.closest("[data-ocac]");if(!c)return;const id=c.dataset.ocac,lib=c.checked,u=usuarios.find(x=>String(x.id)===id);c.disabled=true;
   try{await rpc("molh_oc_acesso",{p_token:token,p_ambiente:OC_AMBIENTE,p_usuario_id:+id,p_liberar:lib});if(u)u.ocorrencias=lib;
-    if(u&&String(u.id)===String(perfil.id)){perfil.ocorrencias=lib;$("#tabOc").hidden=!lib;}
+    if(u&&String(u.id)===String(perfil.id)){perfil.ocorrencias=lib;$("#tabOc").hidden=!lib;lyGrupos();}
     const eu=u&&String(u.id)===String(perfil.id);
     setMsg("#uMsg",(lib?"Aba Ocorrências liberada para ":"Aba Ocorrências retirada de ")+(u?u.nome:"usuário")+(lib?(eu?". A aba já aparece para você.":". Ela aparece no próximo acesso."):"."));}
   catch(err){c.checked=!lib;setMsg("#uMsg",msgErr(err),true);}finally{c.disabled=false;}});
@@ -2824,7 +2839,15 @@ const LY_PAG={contingencia:["Frota","Contingência de cargas"],parametros:["Frot
 const LY_TIT=document.title;
 function lyPagina(v){const p=LY_PAG[v]||["",""];$("#pgGrupo").textContent=p[0];$("#pgTit").textContent=p[1];document.title=p[1]?p[1]+" · "+LY_TIT:LY_TIT;}
 /* grupo do menu sem nenhuma tela liberada some */
-function lyGrupos(){document.querySelectorAll("#tabs .navgrp").forEach(g=>{g.hidden=![...g.querySelectorAll("button[data-v]")].some(b=>!b.hidden);});}
+/* telas que aparecem no menu para todos; o conteúdo só abre com a liberação do usuário */
+const NAV_TRAVA={abastecimento:()=>relPode("abastecimento"),parametros:()=>relPode("parametros"),"consumo-colhedoras":()=>relPode("consumo"),"consumo-transbordos":()=>relPode("consumo"),"consumo-caminhoes":()=>relPode("consumo"),"consumo-evolucao":()=>relPode("consumo"),excessos:()=>relPode("excessos"),ocorrencias:()=>ocPode()};
+const NAV_TRAVA_O={abastecimento:"Nível de combustível e autonomia da frota (projeto Abastecimento da Frota).",parametros:"Parâmetros operacionais de cada frente por turno, com as imagens para enviar e o histórico.",ocorrencias:"Ocorrências vistas nos vídeos do cartão de memória das frotas e o tratamento de cada uma."};
+const NAV_CADEADO='<span class="trava-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>';
+function navTravas(){if(!perfil)return;document.querySelectorAll("#tabs button[data-v]").forEach(b=>{const f=NAV_TRAVA[b.dataset.v];if(!f)return;const ok=!!f();
+    b.hidden=false;b.classList.toggle("trava",!ok);if(!b.querySelector(".trava-ic"))b.insertAdjacentHTML("beforeend",NAV_CADEADO);
+    if(ok)b.removeAttribute("title");else b.title="Sem acesso: solicite a liberação ao administrador do sistema";});
+  ["#navSubCons","#navSubExc"].forEach(x=>{const e=$(x);if(e)e.hidden=false;});}
+function lyGrupos(){navTravas();document.querySelectorAll("#tabs .navgrp").forEach(g=>{g.hidden=![...g.querySelectorAll("button[data-v]")].some(b=>!b.hidden);});}
 function lyIniciais(n){const p=String(n||"").trim().split(/\s+/).filter(Boolean);return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();}
 function lyQuem(){if(!perfil)return;$("#whoAv").textContent=lyIniciais(perfil.nome);$("#whoHead").innerHTML="<b>"+esc(perfil.nome)+"</b>"+esc(PAPEL[perfil.papel]||perfil.papel);}
 function lyMenu(abrir){$("#uMenu").hidden=!abrir;$("#uMenuBtn").setAttribute("aria-expanded",abrir?"true":"false");}
@@ -3248,7 +3271,12 @@ $("#ctExportar").addEventListener("click",()=>{const L=ctFiltrados(),q=v=>`"${St
   const linhas=L.map(x=>[ctDataBR(x.dia),x.numero,x.frente,x.turno||"",`${ctDataBR(ctDiaLocal(x.carga_ini))} ${ctHM(x.carga_ini)}`,`${ctDataBR(ctDiaLocal(x.carga_fim))} ${ctHM(x.carga_fim)}`,x.caminhao,x.motorista,x.ordem_corte,x.fazenda,ctMaqTxt(x,"Colhedora"),ctMaqTxt(x,"Transbordo"),x.criado_por_nome,`${ctDM(x.criado_em)} ${ctHM(x.criado_em)}`,x.excluido_em?"sim":""].map(q).join(";"));
   baixarArquivo(new Blob(["﻿"+[cab.join(";")].concat(linhas).join("\r\n")],{type:"text/csv;charset=utf-8"}),"Contingencias.csv");});
 function allowed(){const v=["painel","historico","monit","contingencia"];if(relPode("consumo"))v.push("consumo-colhedoras","consumo-transbordos","consumo-caminhoes","consumo-evolucao");if(relPode("excessos"))v.push("excessos");if(relPode("abastecimento"))v.push("abastecimento");if(relPode("parametros"))v.push("parametros");if(canReg())v.push("registrar");if(canReg())v.push("cadastros");if(canAdmin())v.push("usuarios");if(ocPode())v.push("ocorrencias");return v;}
-function aba(v){const ok=allowed();if(!ok.includes(v))v="painel";if(v==="monit"&&token)mnRestaurar();
+function aba(v){const ok=allowed();
+  if(perfil&&!ok.includes(v)&&NAV_TRAVA[v]){["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias","parametros","contingencia","relatorio"].forEach(x=>{const e=$("#v-"+x);if(e)e.hidden=true;});
+    $("#v-bloqueado").hidden=false;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));lyPagina(v);
+    const p=LY_PAG[v]||["",""],rel=v.startsWith("consumo-")?v.slice(8):v,o=NAV_TRAVA_O[v]||(typeof REL_NOTA!=="undefined"&&REL_NOTA[rel])||"";
+    $("#bqTit").textContent=p[1]||"Tela";$("#bqO").hidden=!o;$("#bqO").textContent=o?"O que tem nesta tela: "+o:"";return;}
+  $("#v-bloqueado").hidden=true;if(!ok.includes(v))v="painel";if(v==="monit"&&token)mnRestaurar();
   ["painel","registrar","historico","caminhoes","trelas","cadastros","usuarios","monit","ocorrencias"].forEach(x=>$("#v-"+x).hidden=x!==v);$("#v-parametros").hidden=v!=="parametros";$("#v-contingencia").hidden=v!=="contingencia";
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"true":"false"));lyPagina(v);
   if(v!=="cadastros"&&editando){editando=null;renderCadastros();}if(v!=="cadastros"&&camEdit){camEdit=null;renderCamCadastros();}if(v!=="trelas"&&(trRes||socEdit)){trRes=null;socEdit=null;renderTrelas();}if(v!=="historico"&&editMol){editMol=null;renderHistorico();}
