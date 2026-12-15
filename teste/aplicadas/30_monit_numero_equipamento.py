@@ -1,4 +1,4 @@
-"""Mudança (14/12/2026): Monit RPM — campo "Nº do equipamento".
+"""Aplicada no oficial em 15/12/2026 (pedido do usuário). Monit RPM — campo "Nº do equipamento".
 - Pedido do usuário: igual ao "Código do operador", digitar o número do equipamento e ver as informações dele.
 - Campo separado (há 48 códigos de operador com 5 dígitos, que podem bater com número de frota), ao lado do código do
   operador, com botão "Ver" (ou Enter). Abre a janela do equipamento (por hora do dia, por operador e por dia, com motor

@@ -1,4 +1,4 @@
-"""Mudança (15/12/2026): Monit RPM — "Evolução por máquina da frente" também com motor ocioso.
+"""Aplicada no oficial em 15/12/2026 (pedido do usuário). Monit RPM — "Evolução por máquina da frente" também com motor ocioso.
 - Pedido do usuário: a evolução por máquina mostra o RPM; quer também o motor ocioso.
 - Medida ganha duas opções: "% do motor ligado em motor ocioso" e "Horas operando e motor ocioso".
 - Motor ocioso pela mesma regra do resto do Monit: sequência de leituras em PARADA com motor ligado (basculando não

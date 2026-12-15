@@ -1,4 +1,4 @@
-"""Mudança (15/12/2026): Monit RPM — quadro "Ranking de RPM e motor ocioso".
+"""Aplicada no oficial em 15/12/2026 (pedido do usuário). Monit RPM — quadro "Ranking de RPM e motor ocioso".
 - Pedido do usuário: um ranking de RPM e de motor ocioso dentro do Monit RPM.
 - Fica logo acima de "Evolução por hora". Dois cartões lado a lado: "Acima do limite de RPM" e "Motor ocioso",
   cada um com posição, nome (clique abre a janela, como no resto do Monit), barra e valor.

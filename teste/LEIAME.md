@@ -7,9 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 14/12/2026: `30_monit_numero_equipamento.py` Monit RPM — campo "Nº do equipamento" ao lado do código do operador: abre a janela da frota (por hora do dia, por operador e por dia); avisa se não aparece no monit, se está na BASE/MAQNELSON, se não está em frente ou se está fora dos filtros.
-- 15/12/2026: `31_monit_ranking.py` Monit RPM — quadro "Ranking de RPM e motor ocioso" acima da evolução por hora: cartões "Acima do limite de RPM" e "Motor ocioso" com posição, nome clicável, barra, %, horas e RPM máx./paradas; de equipamentos ou operadores, por % ou horas, 10/20/todos; usa os filtros de cima e o mínimo de motor ligado.
-- 15/12/2026: `32_monit_maquina_ocioso.py` Monit RPM — "Evolução por máquina da frente" com motor ocioso: Medida "% do motor ligado em motor ocioso" (barra verde, média da máquina e linha do limite de 10%) e "Horas operando e motor ocioso"; cartões, resumo, pior período, tabela e gráfico de linhas seguem a medida; ordem pelo motor ocioso.
+- Nada em avaliação no momento.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -40,3 +38,6 @@
 - 14/12/2026: `27_monit_hora_por_equipamento.py` Monit RPM — "Evolução por hora: acima do RPM e motor ocioso" por equipamento (filtro Frente, um gráfico por frota).
 - 14/12/2026: `28_monit_maquina_hora_no_eixo.py` Monit RPM — "Evolução por máquina da frente" Por hora: hora no pé de cada barra e data embaixo; mesmo eixo no gráfico de linhas.
 - 14/12/2026: `29_monit_codigo_operador.py` Monit RPM — campo "Código do operador" (lista da Contingência) que abre a janela do operador.
+- 14/12/2026: `30_monit_numero_equipamento.py` Monit RPM — campo "Nº do equipamento" que abre a janela da frota.
+- 15/12/2026: `31_monit_ranking.py` Monit RPM — ranking de RPM e motor ocioso (equipamentos ou operadores).
+- 15/12/2026: `32_monit_maquina_ocioso.py` Monit RPM — motor ocioso na evolução por máquina da frente.
