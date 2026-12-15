@@ -9,6 +9,7 @@
 ## Em avaliação
 - 14/12/2026: `30_monit_numero_equipamento.py` Monit RPM — campo "Nº do equipamento" ao lado do código do operador: abre a janela da frota (por hora do dia, por operador e por dia); avisa se não aparece no monit, se está na BASE/MAQNELSON, se não está em frente ou se está fora dos filtros.
 - 15/12/2026: `31_monit_ranking.py` Monit RPM — quadro "Ranking de RPM e motor ocioso" acima da evolução por hora: cartões "Acima do limite de RPM" e "Motor ocioso" com posição, nome clicável, barra, %, horas e RPM máx./paradas; de equipamentos ou operadores, por % ou horas, 10/20/todos; usa os filtros de cima e o mínimo de motor ligado.
+- 15/12/2026: `32_monit_maquina_ocioso.py` Monit RPM — "Evolução por máquina da frente" com motor ocioso: Medida "% do motor ligado em motor ocioso" (barra verde, média da máquina e linha do limite de 10%) e "Horas operando e motor ocioso"; cartões, resumo, pior período, tabela e gráfico de linhas seguem a medida; ordem pelo motor ocioso.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
