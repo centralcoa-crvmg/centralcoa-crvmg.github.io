@@ -7,7 +7,7 @@
   Parâmetros do turno e sem as frotas na BASE/MAQNELSON. Só frota, sem nome de operador.
 - Frente 6 do monit aparece como Frente 20, como nas planilhas de entrada de cana e de disponibilidade.
 - Mostra a hora de cada dado; fica amarelo quando está velho (monit 2 h, planilha de cana 1 h 30, disponibilidade 20 min).
-- Banco: `supabase/tv.sql` (molh_tv_cana, só leitura; ainda NÃO aplicado) e função `cana-coleta` (lê a planilha ENTRADA DE CANA a cada 5 min)."""
+- Banco: `supabase/tv.sql` (molh_tv_cana, só leitura) e função `cana-coleta` (lê a planilha ENTRADA DE CANA a cada 5 min)."""
 import sys
 p=sys.argv[1];s=open(p).read()
 def R(a,b,n=1):
@@ -39,7 +39,7 @@ assert s.count('</head>')>=1
 i=s.index('</head>'); s=s[:i]+CSS+s[i+len('</head>'):]
 
 ICONE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
-i=s.index('<button data-v="contingencia" id="tabCont">'); j=s.index('</button>',i)+len('</button>')
+i=s.index('<button data-v="monit" id="tabMonit">'); j=s.index('</button>',i)+len('</button>')
 s=s[:j]+'\n      <button type="button" id="tabTv">'+ICONE+'<span>Modo TV</span></button>'+s[j:]
 
 R('document.body.classList.toggle("app",v==="vApp");','document.body.classList.toggle("app",v==="vApp");if(TV_ON){if(v==="vApp")tvIniciar();else tvSair();}')

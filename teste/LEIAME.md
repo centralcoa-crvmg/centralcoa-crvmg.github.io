@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): entrada de cana, ranking de motor ocioso, ranking de RPM e máquinas paradas, trocando a cada 20 s. Usa o monit oficial (só leitura). A entrada de cana espera `supabase/tv.sql` e a função `supabase/cana-coleta/`, ainda não aplicados no banco.
+- 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): entrada de cana, ranking de motor ocioso, ranking de RPM e máquinas paradas, trocando a cada 20 s. Usa o monit oficial (só leitura). A entrada de cana vem da planilha ENTRADA DE CANA (`supabase/tv.sql` e função `supabase/cana-coleta/`), que precisa estar liberada por link no Drive.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -41,3 +41,4 @@
 - 14/12/2026: `30_monit_numero_equipamento.py` Monit RPM — campo "Nº do equipamento" que abre a janela da frota.
 - 15/12/2026: `31_monit_ranking.py` Monit RPM — ranking de RPM e motor ocioso (equipamentos ou operadores).
 - 15/12/2026: `32_monit_maquina_ocioso.py` Monit RPM — motor ocioso na evolução por máquina da frente.
+- 16/12/2026: `34_sem_contingencia.py` sai a tela Frota › Contingência (pedido do usuário). Direto para o oficial; os dados continuam no banco.

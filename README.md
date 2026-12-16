@@ -93,6 +93,8 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Acesso por liberação de usuário, separado para Consumo e Excessos (tela Usuários, coluna Relatórios; `molh_usuarios.rel_consumo`/`rel_excessos`, `supabase/relatorios_acesso.sql`). Ninguém tem acesso automático.
 
 ## Contingência de cargas (07/12/2026, no oficial)
+- **Retirada em 16/12/2026, a pedido do usuário** (não fazem mais contingência). A tela saiu do sistema; as tabelas e funções `molh_cont_*` continuam no banco (o Monit RPM usa a lista de códigos dos operadores e o Modo TV usa `molh_cont_disp`). O que segue fica como histórico.
+- 16/12/2026: a função `disp-coleta` (versão 5) acha a coluna da tabela pelo título "FROTA". Uma coluna nova na aba Colhedora tinha deixado as colhedoras sem leitura de 14/12 19:40 a 16/12. Aba sem nenhuma máquina agora dá erro no registro e mantém a última leitura boa.
 - Frota › **Contingência**: quando o sistema da cana fica sem a informação de quem carregou, a Central gera a contingência no lugar das abas "CONTIG FRENTE N" da planilha ENTRADA DE CANA.
 - **Automático** (pedido do usuário, 07/12/2026): escolhe a frente, digita o caminhão e o código do motorista (Enter no motorista já gera) e clica em **Gerar contingência**: o sistema sorteia as frotas, salva e mostra a imagem e o texto. Não precisa escolher frota. "Desfazer" exclui a que acabou de sair.
 - Horário da carga: a última hora, atualizada sozinha (dá para mudar à mão; "Agora" volta); serve para achar quem operou, não sai na imagem. Sem motivo (retirado a pedido do usuário em 07/12/2026). **Ordem de corte e fazenda já vêm preenchidas** pelo padrão da frente, guardado no sistema e igual para todos; gerar com outra ordem de corte ou fazenda atualiza o padrão.

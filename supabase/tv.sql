@@ -1,4 +1,4 @@
--- AINDA NÃO APLICADO no banco (aguarda autorização do usuário).
+-- Aplicado em 16/12/2026.
 -- Modo TV (16/12/2026). Resumo da planilha ENTRADA DE CANA, lido de 5 em 5 minutos pela função cana-coleta.
 create table if not exists public.tv_entrada_cana(
   id int primary key check (id = 1),
