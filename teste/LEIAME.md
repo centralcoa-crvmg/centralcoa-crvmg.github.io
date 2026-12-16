@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-(nada no momento)
+- 16/12/2026: `35_tv_pagina2.py` **Modo TV, página 2**: densidade por frente (exportação do CHB "Entrada de Cana por Hora", botão "Importar pesagem (CHB)") e controle de poeira; as duas páginas revezam a cada 2 minutos. Banco: `supabase/tv_pesagem.sql`; no teste a pesagem fica separada do oficial.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
