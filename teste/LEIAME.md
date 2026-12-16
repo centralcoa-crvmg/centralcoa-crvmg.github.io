@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 16/12/2026: `35_tv_pagina2.py` **Modo TV, página 2**: densidade por frente (exportação do CHB "Entrada de Cana por Hora", botão "Importar pesagem (CHB)") e controle de poeira; as duas páginas revezam a cada 2 minutos. Banco: `supabase/tv_pesagem.sql`; no teste a pesagem fica separada do oficial.
+(nada no momento)
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
@@ -43,3 +43,4 @@
 - 15/12/2026: `32_monit_maquina_ocioso.py` Monit RPM — motor ocioso na evolução por máquina da frente.
 - 16/12/2026: `34_sem_contingencia.py` sai a tela Frota › Contingência (pedido do usuário). Direto para o oficial; os dados continuam no banco.
 - 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): acompanhamento de manutenção no estilo do Painel CTT do SIGA-MG, quadro da planilha ENTRADA DE CANA, motor ocioso e RPM, tudo numa tela só, fixa e colorida. Usa o monit oficial (só leitura). A manutenção vem da planilha de disponibilidade (`supabase/tv_manutencao.sql` e `supabase/tv-manutencao/`) e a entrada de cana de `supabase/tv.sql` e `supabase/cana-coleta/`; a planilha precisa estar liberada por link no Drive. No oficial em 16/12/2026, a pedido do usuário.
+- 16/12/2026: `35_tv_pagina2.py` **Modo TV, página 2**: densidade por frente (exportação do CHB "Entrada de Cana por Hora", botão "Importar pesagem (CHB)") e controle de poeira; as duas páginas revezam a cada 2 minutos. Banco: `supabase/tv_pesagem.sql`; pesagem do teste separada da do oficial. Poeira em cartões como no Painel; sem a Frente 20, que parou (`TV_PARADAS`). No oficial em 16/12/2026, a pedido do usuário.

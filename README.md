@@ -115,6 +115,9 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Frota › **Modo TV** abre outra janela (`?tv=1`), com tudo numa tela só, fixa, para a TV do COA (65"). Precisa estar logado; aparece para todos os perfis. F = tela cheia.
 - Manutenção no layout do Painel CTT do SIGA-MG: planilha de disponibilidade, função `supabase/tv-manutencao/` e `supabase/tv_manutencao.sql`, a cada 5 min.
 - Moagem de cana: planilha ENTRADA DE CANA (liberada por link no Drive), função `supabase/cana-coleta/` e `supabase/tv.sql`, a cada 5 min.
+- **Duas páginas, revezando a cada 2 minutos** (setas ou teclas 1 e 2 trocam na hora). Página 2: densidade por frente e controle de poeira (cartões do Painel, mesmas contas).
+- Densidade: exportação do CHB "Entrada de Cana por Hora" (RSC0165R, modelo Total), importada à mão em "Importar pesagem (CHB)" nos botões do Modo TV; `supabase/tv_pesagem.sql`. Média de t líquidas por viagem, pela hora de entrada; sem tara = bruto menos 35 t (com *). A frente vem da fazenda (`tv_fazenda_frente` para as informadas à mão).
+- Frentes que já pararam não aparecem na TV: lista `TV_PARADAS` no `index.html` (hoje, a 20).
 - Motor ocioso e RPM: último monit importado. Cores só da Central COA; vermelho, amarelo e verde apenas em alerta ou meta.
 
 ## Base de teste
