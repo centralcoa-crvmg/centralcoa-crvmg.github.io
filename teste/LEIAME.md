@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- Nada em avaliação no momento.
+- 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): entrada de cana, ranking de motor ocioso, ranking de RPM e máquinas paradas, trocando a cada 20 s. Usa o monit oficial (só leitura). A entrada de cana espera `supabase/tv.sql` e a função `supabase/cana-coleta/`, ainda não aplicados no banco.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
