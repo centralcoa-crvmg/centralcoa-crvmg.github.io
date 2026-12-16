@@ -111,5 +111,11 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Banco: `supabase/contingencia.sql` (`molh_contingencias` com `ambiente`, funções `molh_cont_lista`, `molh_cont_salvar`, `molh_cont_excluir`, `molh_cont_disp`; códigos: `molh_cont_operadores`, `molh_cont_oper_lista`, `molh_cont_oper_importar`; último operador: `molh_cont_ultimo_oper`, `molh_cont_ultimos`). Histórico da disponibilidade: `disp_maquina_hist`, gravado por um gatilho em `disp_maquina_atual` a cada leitura da planilha (começou em 07/12/2026; antes disso vale o "parada desde" da planilha).
 - A leitura de 5 em 5 minutos da planilha de disponibilidade (agendamento `disp-coleta-5min` no pg_cron, chave no cofre `disp_coleta_chave`) foi religada em 07/12/2026; estava parada desde 03/11/2026.
 
+## Modo TV (16/12/2026)
+- Frota › **Modo TV** abre outra janela (`?tv=1`), com tudo numa tela só, fixa, para a TV do COA (65"). Precisa estar logado; aparece para todos os perfis. F = tela cheia.
+- Manutenção no layout do Painel CTT do SIGA-MG: planilha de disponibilidade, função `supabase/tv-manutencao/` e `supabase/tv_manutencao.sql`, a cada 5 min.
+- Moagem de cana: planilha ENTRADA DE CANA (liberada por link no Drive), função `supabase/cana-coleta/` e `supabase/tv.sql`, a cada 5 min.
+- Motor ocioso e RPM: último monit importado. Cores só da Central COA; vermelho, amarelo e verde apenas em alerta ou meta.
+
 ## Base de teste
 - https://centralcoa-crvmg.github.io/teste/ — só leitura no banco; mudanças em avaliação ficam em `teste/mudancas/` (ver `teste/LEIAME.md`).
