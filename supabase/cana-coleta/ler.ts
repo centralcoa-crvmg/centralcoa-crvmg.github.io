@@ -36,9 +36,13 @@ export function lerEntrada(ws: any) {
     const k = COL_F[f];
     return { f, t: r2(s), v: vi, meta_ac: r2(n(k + rMa)), meta_dia: r2(n(k + rMd)), dens: vi ? r2(s / vi) : null, km: rKm ? n(k + rKm) : null, faz: rFz ? v(k + rFz) : null };
   });
+  const nn = (a: string) => { const x = v(a); return typeof x === 'number' && isFinite(x) ? x : null; };
+  const rMo = acha('AG', 'moenda:');
   const rPat = acha('AG', 'carregados no'), rTra = acha('AG', 'caminhões no trajeto'), rProj = acha('AH', 'projeção'), rMh = acha('AJ', 'meta moagem'), rMed = acha('AJ', 'média ton');
   const total = r2(frentes.reduce((a, x) => a + x.t, 0));
   return { horas, ultima, frentes, total, viagens: frentes.reduce((a, x) => a + x.v, 0), meta_ac: r2(n('AO' + rMa)), meta_dia: r2(n('AO' + rMd)),
     meta_hora: rMh ? n('AK' + rMh) : null, media: rMed ? r2(n('AK' + rMed)) : null, projecao: rProj ? r2(n('AI' + rProj)) : null,
-    patio: rPat ? n('AH' + rPat) : null, trajeto: rTra ? n('AH' + rTra) : null };
+    // célula em branco fica null (a tela mostra "—"), para não parecer que o pátio está vazio
+    patio: rPat ? nn('AH' + rPat) : null, trajeto: rTra ? nn('AH' + rTra) : null, moenda_txt: rMo ? String(v('AG' + rMo)).trim() : null,
+    difusor: r2(n('AP' + rTot)), moenda: r2(n('AQ' + rTot)), raio: rKm ? nn('AO' + rKm) : null };
 }
