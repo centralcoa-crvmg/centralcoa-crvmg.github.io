@@ -7,7 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): acompanhamento de manutenção no estilo do Painel CTT do SIGA-MG, quadro da planilha ENTRADA DE CANA, motor ocioso e RPM, tudo numa tela só, fixa e colorida. Usa o monit oficial (só leitura). A entrada de cana vem de `supabase/tv.sql` e `supabase/cana-coleta/`; a planilha precisa estar liberada por link no Drive.
+- 16/12/2026: `33_modo_tv.py` Frota › **Modo TV** (abre com `?tv=1`): acompanhamento de manutenção no estilo do Painel CTT do SIGA-MG, quadro da planilha ENTRADA DE CANA, motor ocioso e RPM, tudo numa tela só, fixa e colorida. Usa o monit oficial (só leitura). A manutenção vem da planilha de disponibilidade (`supabase/tv_manutencao.sql` e `supabase/tv-manutencao/`) e a entrada de cana de `supabase/tv.sql` e `supabase/cana-coleta/`; a planilha precisa estar liberada por link no Drive.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
 - 02/12/2026: `01_monit_por_hora.py` (gráfico e tabela "Por hora do dia" na janela da frota) e `02_monit_comparar_hora_anterior.py` (comparação do tempo acima do limite com o intervalo anterior).
