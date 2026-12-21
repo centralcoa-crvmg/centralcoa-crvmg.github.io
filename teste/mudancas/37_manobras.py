@@ -151,17 +151,28 @@ async function mbTexto(){if(!MB.ok)return;const T=mbTipos(),todas=MB.frotas.filt
   catch(e){baixarArquivo(new Blob([t],{type:"text/plain;charset=utf-8"}),mbNomeArq(".txt"));setMsg("#mbMsg","O navegador não deixou copiar; o texto foi baixado em arquivo.");}}
 /* imagem do quadro para enviar */
 async function mbImagem(){if(!MB.ok)return;try{await document.fonts.ready;}catch(e){}
-  const T=mbTipos().filter(t=>mbDoTipo(t).length),W=1200,M=36,G=14,CW=(W-2*M-2*G)/3,cv=document.createElement("canvas"),c=cv.getContext("2d"),ft=(p,t,n)=>c.font=`${p} ${t}px ${n?"'Barlow Condensed','Arial Narrow',Arial":"Arial"}, sans-serif`;
+  /* compacta: uma linha por frota, grupos em 3 colunas, tudo numa página */
+  const T=mbTipos().filter(t=>mbDoTipo(t).length),W=1500,M=28,G=18,NC=3,CW=(W-2*M-(NC-1)*G)/NC,cv=document.createElement("canvas"),c=cv.getContext("2d"),ft=(p,t)=>c.font=`${p} ${t}px Arial, sans-serif`;
   const quebra=(t,w)=>{const L=[];let l="";String(t||"").split(/\s+/).forEach(x=>{const n=l?l+" "+x:x;if(l&&c.measureText(n).width>w){L.push(l);l=x;}else l=n;});if(l)L.push(l);return L;};
   const corta=(t,w)=>{t=String(t);if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…";};
-  const P=T.map(t=>({t,L:mbDoTipo(t).map(f=>{const x=mbLinhas(f),l=[];ft(600,17);if(x.ob)quebra(x.ob,CW-32).forEach(y=>l.push([y,600,17,"#12283f",23]));if(x.para){ft(400,15.5);quebra((x.de?x.de+" ":"")+"→ "+x.para,CW-32).forEach(y=>l.push([y,400,15.5,"#12283f",21]));}ft(400,14);[x.inf,x.obs].forEach(z=>quebra(z,CW-32).forEach(y=>l.push([y,400,14,"#48607a",19])));return{f,x,l,h:52+l.reduce((a,y)=>a+y[4],0)+8};})}));
-  let H=110;P.forEach(p=>{p.rows=[];for(let i=0;i<p.L.length;i+=3)p.rows.push(p.L.slice(i,i+3));H+=46+p.rows.reduce((a,r)=>a+Math.max(...r.map(x=>x.h))+G,0)+12;});H+=14;
-  cv.width=W*2;cv.height=H*2;c.scale(2,2);c.fillStyle="#f3f7fb";c.fillRect(0,0,W,H);c.fillStyle="#0b2a4a";c.fillRect(0,0,W,84);c.textBaseline="middle";c.fillStyle="#fff";ft(700,32);c.fillText("Manobras fora da usina"+(MB_S[MB.aba]?": "+MB_S[MB.aba]:""),M,44);ft(400,17);c.textAlign="right";c.fillText(fmtDH(new Date())+(OC_AMBIENTE==="teste"?" · TESTE":""),W-M,44);c.textAlign="left";
-  let y=110;const C={man:["#1f6fd1","#dcebfb"],dis:["#1f8a4c","#dcf2e4"],ofi:["#c23a3a","#f8dddd"]};
-  P.forEach(p=>{c.fillStyle="#0b2a4a";ft(700,23);c.fillText(MB_S[p.t],M,y+12);const w=c.measureText(MB_S[p.t]).width;ft(400,15.5);c.fillStyle="#48607a";c.fillText(mbResumo(mbDoTipo(p.t)),M+w+14,y+14);y+=46;
-    p.rows.forEach(r=>{const h=Math.max(...r.map(x=>x.h));r.forEach((o,i)=>{const x=M+i*(CW+G),[a,s]=C[mbSt(o.f)];c.fillStyle="#fff";c.fillRect(x,y,CW,h);c.strokeStyle="#cfdcea";c.lineWidth=1;c.strokeRect(x+.5,y+.5,CW-1,h-1);c.fillStyle=a;c.fillRect(x,y,5,h);
-      ft(700,13);const tw=c.measureText(o.x.tag).width+18;c.fillStyle=s;c.fillRect(x+CW-tw-12,y+14,tw,24);c.fillStyle=a;c.fillText(o.x.tag,x+CW-tw-3,y+27);c.fillStyle="#12283f";ft(700,22);const n=corta(o.f.numero,CW-tw-40);c.fillText(n,x+18,y+27);const nw=c.measureText(n).width;ft(400,13.5);c.fillStyle="#48607a";const sob=CW-tw-nw-50;if(o.f.modelo&&sob>40)c.fillText(corta(o.f.modelo,sob),x+26+nw,y+28);
-      let z=y+50;o.l.forEach(l=>{ft(l[1],l[2]);c.fillStyle=l[3];c.fillText(l[0],x+18,z+l[4]/2);z+=l[4];});});y+=h+G;});y+=12;});
+  const COR={man:"#1f6fd1",dis:"#1f8a4c",ofi:"#c23a3a"},NX=88,TW=CW-NX-10,LH=19,HH=32;
+  const txt=f=>{const st=mbSt(f),m=mbAberta(f);if(st==="man")return mbObra(m)+" · "+(m.origem?m.origem+" → ":"→ ")+m.destino+(m.motorista?" · "+m.motorista:"")+" · há "+mbHa(m.saida);
+    if(st==="ofi")return "Manutenção: "+(f.motivo||"motivo não informado")+" · há "+mbHa(f.desde);return f.posto||f.local||"Disponível";};
+  ft(400,14);
+  const B=T.map(t=>{const L=mbDoTipo(t).map(f=>{const st=mbSt(f);let l=quebra(txt(f),TW);if(l.length>2)l=[l[0],corta(l.slice(1).join(" "),TW)];return{f,st,l,h:l.length*LH+9};});return{t,L,h:HH+L.reduce((a,x)=>a+x.h,0)+G};});
+  const tot=B.reduce((a,b)=>a+b.h,0),alvo=tot/NC,COL=[[]];let hc=0;
+  B.forEach(b=>{if(COL[COL.length-1].length&&hc+b.h/2>alvo&&COL.length<NC){COL.push([]);hc=0;}COL[COL.length-1].push(b);hc+=b.h;});
+  const H0=96,H=H0+Math.max(...COL.map(k=>k.reduce((a,b)=>a+b.h,0)))+10;
+  cv.width=W*2;cv.height=H*2;c.scale(2,2);c.fillStyle="#fff";c.fillRect(0,0,W,H);c.textBaseline="middle";
+  c.fillStyle="#0b2a4a";c.fillRect(0,0,W,58);c.fillStyle="#fff";ft(700,26);c.fillText("Manobras fora da usina"+(MB_S[MB.aba]?": "+MB_S[MB.aba]:""),M,30);ft(400,16);c.textAlign="right";c.fillText(fmtDH(new Date())+(OC_AMBIENTE==="teste"?" · TESTE":""),W-M,30);c.textAlign="left";
+  const todas=MB.frotas.filter(f=>f.em_uso&&T.includes(mbSec(f))),n=mbConta(todas);let x=M;
+  [[n.man,"em manobra","man"],[n.dis,n.dis===1?"disponível":"disponíveis","dis"],[n.ofi,"em manutenção","ofi"]].forEach(([v,t,k])=>{c.fillStyle=COR[k];c.beginPath();c.arc(x+6,77,6,0,7);c.fill();c.fillStyle="#12283f";ft(700,17);c.fillText(v,x+18,77);const w=c.measureText(v).width;ft(400,15);c.fillStyle="#48607a";c.fillText(t,x+24+w,77);x+=24+w+c.measureText(t).width+28;});
+  COL.forEach((k,ci)=>{const x0=M+ci*(CW+G);let y=H0;
+    k.forEach(b=>{c.fillStyle="#e7eef6";c.fillRect(x0,y,CW,HH);c.fillStyle="#0b2a4a";c.fillRect(x0,y,4,HH);ft(700,17);c.fillText(MB_S[b.t],x0+14,y+HH/2);const w=c.measureText(MB_S[b.t]).width;ft(400,13.5);c.fillStyle="#48607a";c.fillText(corta(mbResumo(b.L.map(r=>r.f)),CW-w-34),x0+24+w,y+HH/2+1);y+=HH;
+      b.L.forEach((r,i)=>{if(i%2){c.fillStyle="#f5f8fb";c.fillRect(x0,y,CW,r.h);}c.fillStyle=COR[r.st];c.beginPath();c.arc(x0+14,y+4.5+LH/2,5.5,0,7);c.fill();
+        c.fillStyle="#12283f";ft(700,16);c.fillText(r.f.numero,x0+26,y+4.5+LH/2);
+        r.l.forEach((l,j)=>{ft(r.st==="man"&&j===0?600:400,14);c.fillStyle=r.st==="dis"&&!r.f.posto?"#48607a":"#12283f";c.fillText(l,x0+NX,y+4.5+LH/2+j*LH);});y+=r.h;});
+      c.strokeStyle="#cfdcea";c.lineWidth=1;c.strokeRect(x0+.5,y-b.h+G+.5-0,CW-1,b.h-G-1);y+=G;});});
   cv.toBlob(b=>{baixarArquivo(b,mbNomeArq(".png"));setMsg("#mbMsg","Imagem baixada.");},"image/png");}
 
 '''
