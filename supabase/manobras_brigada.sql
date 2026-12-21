@@ -73,7 +73,8 @@ end $$;
 -- base de teste: pipas do herbicida e da calda pronta e as que não estão no relatório saem (sem histórico); Imave fora de uso
 delete from public.manob_frotas f where f.ambiente='teste' and f.tipo='pipa' and f.numero in ('46147','20909','60901','60902','60903','60904','60906','60911','60912','60913','60916','60917')
   and not exists (select 1 from public.manob_manobras m where m.frota_id=f.id);
-update public.manob_frotas set em_uso=false where ambiente='teste' and tipo='imave';
+-- Imave junto com as pranchas (pedido do usuário em 21/12/2026)
+update public.manob_frotas set tipo='prancha', modelo=coalesce(modelo,'Imave'), em_uso=true where ambiente='teste' and tipo='imave';
 insert into public.manob_frotas(ambiente,tipo,numero,modelo,criado_por)
 select 'teste', t, n, md, 'Relatório de Frotas por Programação (14/12/2026)' from (values
  ('comboio','61149','VM 270'),('comboio','61150','VM 270'),('comboio','61151','VM 270'),('comboio','61152','VM 270'),('comboio','61153','VM 290'),
