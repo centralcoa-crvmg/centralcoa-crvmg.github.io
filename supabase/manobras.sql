@@ -1,12 +1,12 @@
--- Manobras de prancha, pipa e Imave (17/12/2026). Tudo manual. 'teste' separado do 'oficial'.
+-- Manobras fora da usina: prancha, pipa, brigada, comboio, caçamba e Imave (17/12/2026; comboio, caçamba e brigada em 21/12/2026). Tudo manual. 'teste' separado do 'oficial'.
 create table if not exists public.manob_frotas(
   id bigint generated always as identity primary key,
   ambiente text not null check (ambiente in ('oficial','teste')),
-  tipo text not null check (tipo in ('prancha','pipa','imave')),
+  tipo text not null check (tipo in ('prancha','pipa','comboio','cacamba','imave')),
   numero text not null, modelo text, motorista text, obs text,
   em_uso boolean not null default true,
   situacao text not null default 'disponivel' check (situacao in ('disponivel','manutencao')),
-  motivo text, local text, desde timestamptz not null default now(),
+  motivo text, local text, posto text, desde timestamptz not null default now(),
   criado_por text, criado_em timestamptz not null default now());
 create unique index if not exists manob_frotas_num on public.manob_frotas(ambiente, upper(numero));
 create table if not exists public.manob_manobras(
@@ -41,18 +41,18 @@ begin
   u := molh__cont_usuario(p_token, p_ambiente, true);
   -- textos: sem espaço sobrando, vazio vira nulo, no máximo 200 letras
   tx := '{}';
-  foreach k in array array['tipo','numero','modelo','motorista','obs','motivo','local','atividade','carga','origem','destino','pedido_por'] loop
+  foreach k in array array['tipo','numero','modelo','motorista','obs','motivo','local','posto','atividade','carga','origem','destino','pedido_por'] loop
     tx := tx || jsonb_build_object(k, nullif(left(btrim(coalesce(p->>k,'')),200),''));
   end loop;
   if q > now() + interval '10 minutes' then raise exception 'MANOB_FUTURO'; end if;
 
   if p_acao = 'frota_salvar' then
-    if tx->>'numero' is null or coalesce(tx->>'tipo','') not in ('prancha','pipa','imave') then raise exception 'MANOB_DADOS'; end if;
+    if tx->>'numero' is null or coalesce(tx->>'tipo','') not in ('prancha','pipa','comboio','cacamba','imave') then raise exception 'MANOB_DADOS'; end if;
     if exists (select 1 from manob_frotas x where x.ambiente = p_ambiente and upper(x.numero) = upper(tx->>'numero') and x.id is distinct from v_id) then raise exception 'MANOB_REPETIDA'; end if;
     if v_id is null then
-      insert into manob_frotas(ambiente,tipo,numero,modelo,motorista,obs,criado_por) values (p_ambiente,tx->>'tipo',tx->>'numero',tx->>'modelo',tx->>'motorista',tx->>'obs',u.nome) returning id into v_id;
+      insert into manob_frotas(ambiente,tipo,numero,modelo,motorista,obs,posto,local,criado_por) values (p_ambiente,tx->>'tipo',tx->>'numero',tx->>'modelo',tx->>'motorista',tx->>'obs',case when tx->>'tipo'='pipa' then tx->>'posto' end,'Base',u.nome) returning id into v_id;
     else
-      update manob_frotas set tipo=tx->>'tipo', numero=tx->>'numero', modelo=tx->>'modelo', motorista=tx->>'motorista', obs=tx->>'obs' where id=v_id and ambiente=p_ambiente;
+      update manob_frotas set tipo=tx->>'tipo', numero=tx->>'numero', modelo=tx->>'modelo', motorista=tx->>'motorista', obs=tx->>'obs', posto=case when tx->>'tipo'='pipa' then tx->>'posto' end where id=v_id and ambiente=p_ambiente;
       if not found then raise exception 'MANOB_NAO_ACHADA'; end if;
     end if;
     return jsonb_build_object('id', v_id);
