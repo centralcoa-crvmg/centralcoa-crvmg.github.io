@@ -482,6 +482,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 #tv .mo2 td:first-child{color:#0b2a4a;font-weight:600}#tv .kp div{border-color:#b9cbde}#tv .kp span{color:#0b2a4a;font-weight:600}
 #tv .nn small,#tv .gz p small{font-weight:600}#tv .fs h3{font-size:1.2em}#tv .gh .c span{color:#2f4a66;font-weight:600}
 /* Manobras */
+#v-manobras .mb-ex{position:relative}#v-manobras .mb-exm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:250px;box-shadow:0 10px 28px rgba(0,0,0,.35);display:grid;gap:2px}#v-manobras .mb-exm button{font:500 14px var(--body);color:var(--fg);background:transparent;border:0;border-radius:7px;padding:10px 12px;text-align:left;cursor:pointer}#v-manobras .mb-exm button:hover,#v-manobras .mb-exm button:focus-visible{background:var(--surface-2)}
 #v-manobras .mb-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}#v-manobras .mb-ac{display:flex;gap:8px;flex-wrap:wrap}
 #v-manobras .mb-tabs{display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:4px;max-width:100%;overflow-x:auto}#v-manobras .mb-tabs button{font:600 14px var(--body);color:var(--muted);background:transparent;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}#v-manobras .mb-tabs button[aria-pressed=true]{background:#0b2a4a;color:#fff;box-shadow:inset 0 0 0 1px #8eaac6}#v-manobras .mb-tabs i{font-style:normal;font-size:12px;opacity:.75;margin-left:6px}
 #v-manobras #mbForm,#v-manobras #mbMsg,#v-manobras #mbCadF{scroll-margin-top:78px}#v-manobras #mbMsg:empty{display:none}#v-manobras #mbTb td{padding-left:10px;padding-right:10px}#v-manobras #mbMsg.err{color:var(--late)}
@@ -764,7 +765,7 @@ body.app main,body.app .assinatura-jv{margin-left:var(--sidew)}
 
   <!-- USUÁRIOS -->
   <section id="v-manobras" class="sec" hidden>
-    <div class="mb-top"><div class="mb-tabs" id="mbTabs" role="group" aria-label="Tipo de frota"></div><div class="mb-ac"><button class="btn ghost" type="button" id="mbImg">Baixar imagem</button><button class="btn" type="button" id="mbNova" hidden>Lançar manobra</button></div></div>
+    <div class="mb-top"><div class="mb-tabs" id="mbTabs" role="group" aria-label="Tipo de frota"></div><div class="mb-ac"><div class="mb-ex" id="mbExpW"><button class="btn ghost" type="button" id="mbExp" aria-haspopup="true" aria-expanded="false">Exportar <span aria-hidden="true">▾</span></button><div class="mb-exm" id="mbExpM" role="menu" hidden><button type="button" role="menuitem" data-mbexp="img">Imagem do quadro (PNG)</button><button type="button" role="menuitem" data-mbexp="csv">Planilha (abre no Excel)</button><button type="button" role="menuitem" data-mbexp="txt">Copiar texto para o WhatsApp</button></div></div><button class="btn" type="button" id="mbNova" hidden>Lançar manobra</button></div></div>
     <div class="msg" id="mbMsg" role="status"></div>
     <div id="mbForm" hidden></div>
     <div id="mbCorpo"></div>
@@ -3828,7 +3829,7 @@ function mbRender(){mbTabs();mbForm();const c=$("#mbCorpo");
   mbLista();}
 function mbTabs(){const n=t=>MB.frotas.filter(f=>f.em_uso&&(!t||mbSec(f)===t)).length;
   $("#mbTabs").innerHTML=[["todos","Todos",n()],...Object.keys(MB_S).filter(k=>k!=="imave"||n(k)||MB.aba===k).map(k=>[k,MB_S[k],n(k)]),["historico","Histórico"],["cadastro","Cadastro"]].map(([k,t,q])=>`<button type="button" data-mbaba="${k}" aria-pressed="${MB.aba===k}">${t}${q!=null&&MB.ok?`<i>${q}</i>`:""}</button>`).join("");
-  $("#mbImg").hidden=MB.aba==="historico"||MB.aba==="cadastro";}
+  $("#mbExpW").hidden=MB.aba==="historico"||MB.aba==="cadastro";mbExpMenu(false);}
 const mbConta=L=>{const n=k=>L.filter(f=>mbSt(f)===k).length;return{man:n("man"),dis:n("dis"),ofi:n("ofi")};};
 const mbResumo=L=>{const n=mbConta(L),r=[];if(n.man)r.push(n.man+" em manobra");if(n.dis)r.push(mbPl(n.dis,"disponível","disponíveis"));if(n.ofi)r.push(n.ofi+" em manutenção");return r.join(", ");};
 const mbTipos=()=>MB_S[MB.aba]?[MB.aba]:Object.keys(MB_S).filter(k=>k!=="imave"||mbDoTipo(k).length),mbOrd={man:0,dis:1,ofi:2};
@@ -3884,7 +3885,8 @@ $("#v-manobras").addEventListener("click",async e=>{const b=e.target.closest("bu
     if(F.k==="parar"&&!(v.motivo||"").trim()){setMsg("#mbMsg","Informe o motivo.",true);return;}
     b.disabled=true;const nm=mbFr(byId(MB.frotas,F.frota));const ok=await mbGravar(F.k,{...v,id:F.id,frota_id:F.frota},{lancar:`Manobra da ${nm} lançada.`,alterar:"Manobra alterada.",encerrar:`${nm} disponível.`,parar:`${nm} em manutenção.`}[F.k]);if(!ok)b.disabled=false;return;}
   if(b.id==="mbCsv"){const q=v=>{v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},L=[["Frota","Tipo","O que fez","Máquina ou carga","Origem","Destino","Motorista","Saída","Encerrada","Duração (min)","Pedido por","Observação","Lançado por","Encerrado por"],...mbHist().map(m=>{const f=byId(MB.frotas,m.frota_id),dt=t=>t?new Date(t).toLocaleString("pt-BR").replace(",",""):"";return[f.numero,MB_T[f.tipo],m.atividade,m.carga,m.origem,m.destino,m.motorista,dt(m.saida),dt(m.encerrada_em),m.encerrada_em?Math.round((new Date(m.encerrada_em)-new Date(m.saida))/6e4):"",m.pedido_por,m.obs,m.lancado_por,m.encerrado_por];})];baixarArquivo(new Blob(["\ufeff"+L.map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"Manobras.csv");return;}
-  if(b.id==="mbImg"){mbImagem();return;}
+  if(b.id==="mbExp"){mbExpMenu($("#mbExpM").hidden);return;}
+  if(d.mbexp){mbExpMenu(false);if(d.mbexp==="img")mbImagem();if(d.mbexp==="csv")mbPlanilha();if(d.mbexp==="txt")mbTexto();return;}
   const m=byId(MB.manobras,id);
   if(d.mb==="lancar")mbNova(id);
   if(d.mb==="parar"){MB.form={k:"parar",id,frota:id,v:{quando:toLocalInput(new Date())}};mbForm();mbVai();}
@@ -3895,6 +3897,26 @@ $("#v-manobras").addEventListener("click",async e=>{const b=e.target.closest("bu
   if(d.mb==="editar"){const f=byId(MB.frotas,id);MB.cad={id,tipo:f.tipo,numero:f.numero,modelo:f.modelo||"",motorista:f.motorista||"",posto:f.posto||"",obs:f.obs||""};mbCadForm();$("#mbCadF").scrollIntoView({block:"nearest"});}
   if(d.mb==="uso")mbGravar("frota_uso",{id},"Cadastro salvo.");
   if(d.mb==="frotaexcluir"){const f=byId(MB.frotas,id);if(confirm(`Excluir a ${mbFr(f)} do cadastro? Não dá para desfazer.`))mbGravar("frota_excluir",{id},"Frota excluída.");}});
+/* exportar o quadro: imagem, planilha e texto */
+function mbExpMenu(on){const m=$("#mbExpM");if(!m)return;m.hidden=!on;$("#mbExp").setAttribute("aria-expanded",String(on));if(on)m.querySelector("button").focus();}
+document.addEventListener("click",e=>{if(!e.target.closest("#mbExpW"))mbExpMenu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#mbExpM")&&!$("#mbExpM").hidden){mbExpMenu(false);$("#mbExp").focus();}});
+const mbNomeArq=x=>"Manobras"+(MB_S[MB.aba]?" "+MB_S[MB.aba]:"")+" "+toLocalInput(new Date()).slice(0,16).replace("T"," ").replace(":","h")+x;
+function mbPlanilha(){if(!MB.ok)return;const q=v=>{v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},dt=t=>t?new Date(t).toLocaleString("pt-BR").replace(",",""):"";
+  const L=[["Grupo","Frota","Modelo","Situação","O que está fazendo","Origem","Destino","Motorista","Desde","Há quanto tempo","Posto da brigada","Local","Quem pediu","Observação"]];
+  mbTipos().forEach(t=>mbDoTipo(t).forEach(f=>{const st=mbSt(f),m=mbAberta(f),x=mbLinhas(f),ds=st==="man"?m.saida:f.desde;
+    L.push([MB_S[t],f.numero,f.modelo,x.tag,st==="man"?mbObra(m):st==="ofi"?f.motivo:"",st==="man"?m.origem:"",st==="man"?m.destino:"",st==="man"?m.motorista:f.motorista,dt(ds),ds?mbHa(ds):"",f.posto,st==="man"?"":f.local,st==="man"?m.pedido_por:"",st==="man"?m.obs:f.obs]);}));
+  baixarArquivo(new Blob(["\ufeff"+L.map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),mbNomeArq(".csv"));setMsg("#mbMsg","Planilha baixada.");}
+async function mbTexto(){if(!MB.ok)return;const T=mbTipos(),todas=MB.frotas.filter(f=>f.em_uso&&T.includes(mbSec(f))),B={man:"🔵",dis:"🟢",ofi:"🔴"};
+  let t=`*Manobras fora da usina${MB_S[MB.aba]?": "+MB_S[MB.aba]:""}*\n${fmtDH(new Date())}\n${mbResumo(todas)}`;
+  T.forEach(k=>{const L=mbDoTipo(k);if(!L.length)return;t+=`\n\n*${MB_S[k]}* (${mbResumo(L)})`;
+    L.forEach(f=>{const st=mbSt(f),m=mbAberta(f),x=mbLinhas(f);let l=`${B[st]} *${f.numero}*`;
+      if(st==="man")l+=` ${mbObra(m)}${m.origem||m.destino?" · "+(m.origem?m.origem+" → ":"→ ")+m.destino:""}${m.motorista?" · "+m.motorista:""} · há ${mbHa(m.saida)}`;
+      else if(st==="ofi")l+=` Manutenção: ${f.motivo||"motivo não informado"} · há ${mbHa(f.desde)}`;
+      else l+=f.posto?` No posto: ${f.posto}`:` Disponível${f.local?" · "+f.local:""}`;
+      t+="\n"+l;});});
+  try{await navigator.clipboard.writeText(t);setMsg("#mbMsg","Texto copiado. Cole no grupo do WhatsApp.");}
+  catch(e){baixarArquivo(new Blob([t],{type:"text/plain;charset=utf-8"}),mbNomeArq(".txt"));setMsg("#mbMsg","O navegador não deixou copiar; o texto foi baixado em arquivo.");}}
 /* imagem do quadro para enviar */
 async function mbImagem(){if(!MB.ok)return;try{await document.fonts.ready;}catch(e){}
   const T=mbTipos().filter(t=>mbDoTipo(t).length),W=1200,M=36,G=14,CW=(W-2*M-2*G)/3,cv=document.createElement("canvas"),c=cv.getContext("2d"),ft=(p,t,n)=>c.font=`${p} ${t}px ${n?"'Barlow Condensed','Arial Narrow',Arial":"Arial"}, sans-serif`;
@@ -3908,7 +3930,7 @@ async function mbImagem(){if(!MB.ok)return;try{await document.fonts.ready;}catch
     p.rows.forEach(r=>{const h=Math.max(...r.map(x=>x.h));r.forEach((o,i)=>{const x=M+i*(CW+G),[a,s]=C[mbSt(o.f)];c.fillStyle="#fff";c.fillRect(x,y,CW,h);c.strokeStyle="#cfdcea";c.lineWidth=1;c.strokeRect(x+.5,y+.5,CW-1,h-1);c.fillStyle=a;c.fillRect(x,y,5,h);
       ft(700,13);const tw=c.measureText(o.x.tag).width+18;c.fillStyle=s;c.fillRect(x+CW-tw-12,y+14,tw,24);c.fillStyle=a;c.fillText(o.x.tag,x+CW-tw-3,y+27);c.fillStyle="#12283f";ft(700,22);const n=corta(o.f.numero,CW-tw-40);c.fillText(n,x+18,y+27);const nw=c.measureText(n).width;ft(400,13.5);c.fillStyle="#48607a";const sob=CW-tw-nw-50;if(o.f.modelo&&sob>40)c.fillText(corta(o.f.modelo,sob),x+26+nw,y+28);
       let z=y+50;o.l.forEach(l=>{ft(l[1],l[2]);c.fillStyle=l[3];c.fillText(l[0],x+18,z+l[4]/2);z+=l[4];});});y+=h+G;});y+=12;});
-  cv.toBlob(b=>baixarArquivo(b,"Manobras "+toLocalInput(new Date()).slice(0,16).replace("T"," ").replace(":","h")+".png"),"image/png");}
+  cv.toBlob(b=>{baixarArquivo(b,mbNomeArq(".png"));setMsg("#mbMsg","Imagem baixada.");},"image/png");}
 
 /* ---------- início ---------- */
 tick();
