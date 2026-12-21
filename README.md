@@ -111,6 +111,11 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Banco: `supabase/contingencia.sql` (`molh_contingencias` com `ambiente`, funções `molh_cont_lista`, `molh_cont_salvar`, `molh_cont_excluir`, `molh_cont_disp`; códigos: `molh_cont_operadores`, `molh_cont_oper_lista`, `molh_cont_oper_importar`; último operador: `molh_cont_ultimo_oper`, `molh_cont_ultimos`). Histórico da disponibilidade: `disp_maquina_hist`, gravado por um gatilho em `disp_maquina_atual` a cada leitura da planilha (começou em 07/12/2026; antes disso vale o "parada desde" da planilha).
 - A leitura de 5 em 5 minutos da planilha de disponibilidade (agendamento `disp-coleta-5min` no pg_cron, chave no cofre `disp_coleta_chave`) foi religada em 07/12/2026; estava parada desde 03/11/2026.
 
+## Manobras: frotas fora da usina (21/12/2026, no oficial)
+- Frota › **Manobras**: frotas que fazem manobra fora da usina, em lista compacta (uma linha por frota, grupos lado a lado): **Prancha** (60521, 60524, 60530, 60543 e as Imaves 60806 e 60808), **Pipa** (60907, 60908, 60910), **Brigada** (pipa com posto: 60905 Apoio KM 90, 60909 Apoio R3, 60914 Apoio Mamona, 60915 Apoio São Paulo (Ipiaçu)), **Comboio** (61149 a 61153) e **Caçamba** (61250 a 61254). Todas começam na Base.
+- Lançar manobra tira a frota do grupo e coloca na área **Em manobra** (topo); encerrar devolve ao grupo, no local informado (brigada volta ao posto). Também: alterar, parar para manutenção e liberar, histórico com CSV, cadastro (com "Posto da brigada" na pipa) e **Exportar**: imagem compacta numa página, planilha e texto para o WhatsApp.
+- Operador e administrador gravam; consulta acompanha. Banco: `supabase/manobras.sql` e `supabase/manobras_brigada.sql`; `ambiente` separa oficial e teste.
+
 ## Modo TV (16/12/2026)
 - Frota › **Modo TV** abre outra janela (`?tv=1`), com tudo numa tela só, fixa, para a TV do COA (65"). Precisa estar logado; aparece para todos os perfis. F = tela cheia.
 - Manutenção no layout do Painel CTT do SIGA-MG: planilha de disponibilidade, função `supabase/tv-manutencao/` e `supabase/tv_manutencao.sql`, a cada 5 min.
