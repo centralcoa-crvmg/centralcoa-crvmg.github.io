@@ -39,6 +39,7 @@ R("</style>\n</head>","""/* Manobras */
 #v-manobras .mb-cols{columns:400px;column-gap:14px}#v-manobras .mb-g{break-inside:avoid;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;display:inline-block;width:100%}
 #v-manobras .mb-gh{display:flex;align-items:baseline;gap:10px;padding:8px 12px;background:var(--surface-2);border-left:4px solid #8eaac6}#v-manobras .mb-gh b{font:700 17px var(--display);color:var(--fg)}#v-manobras .mb-gh span{font-size:12.5px;color:var(--muted)}
 #v-manobras .mb-r{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 12px;min-height:36px;border-top:1px solid var(--line);font-size:14px}#v-manobras .mb-r:nth-child(odd){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+#v-manobras .mb-gm .mb-gh{border-left-color:var(--water);background:var(--water-soft)}#v-manobras .mb-tp{flex:none;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:1px 8px}
 #v-manobras .mb-r .mb-pt{width:9px;height:9px}#v-manobras .mb-man .mb-pt{background:var(--water)}#v-manobras .mb-dis .mb-pt{background:var(--ok)}#v-manobras .mb-ofi .mb-pt{background:var(--late)}
 #v-manobras .mb-r .n{font:700 16px var(--display);min-width:50px}#v-manobras .mb-r .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}#v-manobras .mb-man .t,#v-manobras .mb-ofi .t{color:var(--fg);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}#v-manobras .mb-r .t strong{font-weight:600}
 #v-manobras .mb-r .bt{display:flex;gap:5px;flex:none}#v-manobras .mb-r .bt .btn{padding:3px 9px;font-size:12.5px}
@@ -74,6 +75,8 @@ const mbConta=L=>{const n=k=>L.filter(f=>mbSt(f)===k).length;return{man:n("man")
 const mbResumo=L=>{const n=mbConta(L),r=[];if(n.man)r.push(n.man+" em manobra");if(n.dis)r.push(mbPl(n.dis,"disponível","disponíveis"));if(n.ofi)r.push(n.ofi+" em manutenção");return r.join(", ");};
 const mbTipos=()=>MB_S[MB.aba]?[MB.aba]:Object.keys(MB_S).filter(k=>k!=="imave"||mbDoTipo(k).length),mbOrd={man:0,dis:1,ofi:2};
 const mbDoTipo=t=>MB.frotas.filter(f=>f.em_uso&&mbSec(f)===t).sort((a,b)=>mbOrd[mbSt(a)]-mbOrd[mbSt(b)]||a.numero.localeCompare(b.numero,"pt-BR",{numeric:true}));
+const mbGrupos=()=>{const T=mbTipos(),man=T.flatMap(t=>mbDoTipo(t).filter(f=>mbSt(f)==="man")).sort((a,b)=>new Date(mbAberta(a).saida)-new Date(mbAberta(b).saida));
+  return[{k:"manobra",t:"Em manobra",L:man},...T.map(t=>{const A=mbDoTipo(t);return{k:t,t:MB_S[t],L:A.filter(f=>mbSt(f)!=="man"),tem:A.length};})];};
 const mbHojeN=T=>{const h=new Date().toDateString();return MB.manobras.filter(m=>{const f=byId(MB.frotas,m.frota_id);return m.encerrada_em&&f&&T.includes(mbSec(f))&&new Date(m.encerrada_em).toDateString()===h;}).length;};
 function mbLinhas(f){const st=mbSt(f),m=mbAberta(f);
   if(st==="man")return{tag:"Em manobra",ob:mbObra(m),de:m.origem,para:m.destino,inf:[m.motorista?"Motorista "+m.motorista:"",(m.motorista?"desde ":"Desde ")+mbQd(m.saida)+", há "+mbHa(m.saida)].filter(Boolean).join(" · "),obs:[f.posto?"Brigada: "+f.posto:"",m.obs,m.pedido_por?"Pedido por "+m.pedido_por:""].filter(Boolean).join(" · ")};
@@ -88,10 +91,10 @@ function mbLista(){mbTabs();const reg=canReg();
   if(q){const T=mbTipos(),todas=MB.frotas.filter(f=>f.em_uso&&T.includes(mbSec(f))),n=mbConta(todas),h=mbHojeN(T);
     const bt=(a,id,t,g)=>`<button class="btn small${g?" ghost":""}" type="button" data-mb="${a}" data-id="${id}">${t}</button>`;
     q.innerHTML=`<div class="mb-kl">${[[n.man,"em manobra","var(--water)"],[n.dis,n.dis===1?"disponível":"disponíveis","var(--ok)"],[n.ofi,"em manutenção","var(--late)"]].map(([v,t,c])=>`<span><i class="mb-pt" style="background:${c}"></i><b>${v}</b> ${t}</span>`).join("")}<span class="mb-kh">${h} ${h===1?"manobra encerrada hoje":"manobras encerradas hoje"}</span></div><div class="mb-cols">`+
-    T.map(t=>{const L=mbDoTipo(t);return `<div class="mb-g"><div class="mb-gh"><b>${MB_S[t]}</b><span>${L.length?mbResumo(L):""}</span></div>`+(L.length?L.map(f=>{const st=mbSt(f),x=mbLinhas(f),m=mbAberta(f);
+    mbGrupos().map(g=>{const L=g.L,t=g.k;return `<div class="mb-g${t==="manobra"?" mb-gm":""}"><div class="mb-gh"><b>${g.t}</b><span>${L.length?mbResumo(L):""}</span></div>`+(L.length?L.map(f=>{const st=mbSt(f),x=mbLinhas(f),m=mbAberta(f);
       const tx=st==="man"?`<strong>${esc(x.ob)}</strong> ${x.de?esc(x.de)+" ":""}→ ${esc(x.para)} · há ${mbHa(m.saida)}`:st==="ofi"?`<strong>Manutenção:</strong> ${esc(x.ob)} · há ${mbHa(f.desde)}`:esc(f.posto||f.local||"Disponível");
       const tip=[mbFr(f)+(f.modelo?" ("+f.modelo+")":""),x.tag,x.ob,x.para?(x.de?x.de+" ":"")+"→ "+x.para:"",x.inf,x.obs].filter(Boolean).join("\n");
-      return `<div class="mb-r mb-${st}" title="${esc(tip)}"><i class="mb-pt"></i><b class="n">${esc(f.numero)}</b><span class="t">${tx}</span>${reg?`<span class="bt">${st==="man"?bt("encerrar",m.id,"Encerrar")+bt("alterar",m.id,"Alterar",1):st==="dis"?bt("lancar",f.id,"Lançar")+bt("parar",f.id,"Parar",1):bt("liberar",f.id,"Liberar")}</span>`:""}</div>`;}).join(""):`<div class="mb-r"><span class="t note">Nada cadastrado.${reg?` <button class="btn small ghost" type="button" data-mbcad="${mbTipoDe(t)}">Cadastrar</button>`:""}</span></div>`)+`</div>`;}).join("")+`</div>`;}
+      return `<div class="mb-r mb-${st}" title="${esc(tip)}"><i class="mb-pt"></i><b class="n">${esc(f.numero)}</b>${t==="manobra"?`<span class="mb-tp">${MB_S[mbSec(f)]}</span>`:""}<span class="t">${tx}</span>${reg?`<span class="bt">${st==="man"?bt("encerrar",m.id,"Encerrar")+bt("alterar",m.id,"Alterar",1):st==="dis"?bt("lancar",f.id,"Lançar")+bt("parar",f.id,"Parar",1):bt("liberar",f.id,"Liberar")}</span>`:""}</div>`;}).join(""):`<div class="mb-r"><span class="t note">${t==="manobra"?"Nenhuma frota em manobra agora.":g.tem?"Todas em manobra.":"Nada cadastrado."}${reg&&t!=="manobra"&&!g.tem?` <button class="btn small ghost" type="button" data-mbcad="${mbTipoDe(t)}">Cadastrar</button>`:""}</span></div>`)+`</div>`;}).join("")+`</div>`;}
   if(tb&&MB.aba==="cadastro"){const N={man:["Em manobra","var(--water)"],dis:["Disponível","var(--ok)"],ofi:["Manutenção","var(--late)"],fora:["Fora de uso","var(--muted)"]},ot=Object.keys(MB_T);
     tb.innerHTML=[...MB.frotas].sort((a,b)=>ot.indexOf(a.tipo)-ot.indexOf(b.tipo)||a.numero.localeCompare(b.numero,"pt-BR",{numeric:true})).map(f=>{const s=N[mbSt(f)];return `<tr><td><b>${esc(f.numero)}</b></td><td>${MB_T[f.tipo]}</td><td>${esc(f.modelo||"—")}</td><td>${esc(f.motorista||"—")}</td><td>${esc(f.posto||"—")}</td><td class="wr">${esc(f.obs||"—")}</td><td><i class="mb-pt" style="background:${s[1]};margin-right:7px"></i>${s[0]}</td><td style="text-align:right">${reg?`<button class="btn small ghost" type="button" data-mb="editar" data-id="${f.id}">Editar</button>`:""}</td></tr>`;}).join("")||'<tr><td colspan="8">Nenhuma frota cadastrada.</td></tr>';}
   if(tb&&MB.aba==="historico"){tb.innerHTML=mbHist().map(m=>{const f=byId(MB.frotas,m.frota_id);return `<tr><td><b>${esc(f.numero)}</b> ${MB_T[f.tipo]}</td><td class="wr">${esc(mbObra(m))}${m.obs||m.pedido_por?`<br><span class="note">${esc([m.obs,m.pedido_por?"Pedido por "+m.pedido_por:""].filter(Boolean).join(" · "))}</span>`:""}</td><td>${esc(m.origem||"—")}</td><td>${esc(m.destino)}</td><td>${esc(m.motorista||"—")}</td><td>${fmtDH(new Date(m.saida))}</td><td>${m.encerrada_em?fmtDH(new Date(m.encerrada_em)):"Em andamento"}</td><td>${fmtDur((new Date(m.encerrada_em||Date.now())-new Date(m.saida))/6e4)}</td><td style="text-align:right">${reg?`<button class="btn small ghost" type="button" data-mb="alterar" data-id="${m.id}">Alterar</button>`:""}${canAdmin()?`<button class="btn small danger" type="button" data-mb="excluir" data-id="${m.id}">Excluir</button>`:""}</td></tr>`;}).join("")||'<tr><td colspan="9">Nenhuma manobra no período.</td></tr>';}}
@@ -147,14 +150,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#mbExpM")&&!$("#
 const mbNomeArq=x=>"Manobras"+(MB_S[MB.aba]?" "+MB_S[MB.aba]:"")+" "+toLocalInput(new Date()).slice(0,16).replace("T"," ").replace(":","h")+x;
 function mbPlanilha(){if(!MB.ok)return;const q=v=>{v=v==null?"":String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},dt=t=>t?new Date(t).toLocaleString("pt-BR").replace(",",""):"";
   const L=[["Grupo","Frota","Modelo","Situação","O que está fazendo","Origem","Destino","Motorista","Desde","Há quanto tempo","Posto da brigada","Local","Quem pediu","Observação"]];
-  mbTipos().forEach(t=>mbDoTipo(t).forEach(f=>{const st=mbSt(f),m=mbAberta(f),x=mbLinhas(f),ds=st==="man"?m.saida:f.desde;
-    L.push([MB_S[t],f.numero,f.modelo,x.tag,st==="man"?mbObra(m):st==="ofi"?f.motivo:"",st==="man"?m.origem:"",st==="man"?m.destino:"",st==="man"?m.motorista:f.motorista,dt(ds),ds?mbHa(ds):"",f.posto,st==="man"?"":f.local,st==="man"?m.pedido_por:"",st==="man"?m.obs:f.obs]);}));
+  mbGrupos().forEach(g=>g.L.forEach(f=>{const st=mbSt(f),m=mbAberta(f),x=mbLinhas(f),ds=st==="man"?m.saida:f.desde;
+    L.push([MB_S[mbSec(f)],f.numero,f.modelo,x.tag,st==="man"?mbObra(m):st==="ofi"?f.motivo:"",st==="man"?m.origem:"",st==="man"?m.destino:"",st==="man"?m.motorista:f.motorista,dt(ds),ds?mbHa(ds):"",f.posto,st==="man"?"":f.local,st==="man"?m.pedido_por:"",st==="man"?m.obs:f.obs]);}));
   baixarArquivo(new Blob(["\ufeff"+L.map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),mbNomeArq(".csv"));setMsg("#mbMsg","Planilha baixada.");}
 async function mbTexto(){if(!MB.ok)return;const T=mbTipos(),todas=MB.frotas.filter(f=>f.em_uso&&T.includes(mbSec(f))),B={man:"🔵",dis:"🟢",ofi:"🔴"};
   let t=`*Manobras fora da usina${MB_S[MB.aba]?": "+MB_S[MB.aba]:""}*\n${fmtDH(new Date())}\n${mbResumo(todas)}`;
-  T.forEach(k=>{const L=mbDoTipo(k);if(!L.length)return;t+=`\n\n*${MB_S[k]}* (${mbResumo(L)})`;
+  mbGrupos().forEach(g=>{const L=g.L;if(!L.length)return;t+=`\n\n*${g.t}* (${mbResumo(L)})`;
     L.forEach(f=>{const st=mbSt(f),m=mbAberta(f),x=mbLinhas(f);let l=`${B[st]} *${f.numero}*`;
-      if(st==="man")l+=` ${mbObra(m)}${m.origem||m.destino?" · "+(m.origem?m.origem+" → ":"→ ")+m.destino:""}${m.motorista?" · "+m.motorista:""} · há ${mbHa(m.saida)}`;
+      if(st==="man")l+=` (${MB_S[mbSec(f)]}) ${mbObra(m)}${m.origem||m.destino?" · "+(m.origem?m.origem+" → ":"→ ")+m.destino:""}${m.motorista?" · "+m.motorista:""} · há ${mbHa(m.saida)}`;
       else if(st==="ofi")l+=` Manutenção: ${f.motivo||"motivo não informado"} · há ${mbHa(f.desde)}`;
       else l+=f.posto?` No posto: ${f.posto}`:` Disponível${f.local?" · "+f.local:""}`;
       t+="\n"+l;});});
@@ -163,14 +166,14 @@ async function mbTexto(){if(!MB.ok)return;const T=mbTipos(),todas=MB.frotas.filt
 /* imagem do quadro para enviar */
 async function mbImagem(){if(!MB.ok)return;try{await document.fonts.ready;}catch(e){}
   /* compacta: uma linha por frota, grupos em 3 colunas, tudo numa página */
-  const T=mbTipos().filter(t=>mbDoTipo(t).length),W=1500,M=28,G=18,NC=3,CW=(W-2*M-(NC-1)*G)/NC,cv=document.createElement("canvas"),c=cv.getContext("2d"),ft=(p,t)=>c.font=`${p} ${t}px Arial, sans-serif`;
+  const GR=mbGrupos().filter(g=>g.L.length),T=mbTipos(),W=1500,M=28,G=18,NC=3,CW=(W-2*M-(NC-1)*G)/NC,cv=document.createElement("canvas"),c=cv.getContext("2d"),ft=(p,t)=>c.font=`${p} ${t}px Arial, sans-serif`;
   const quebra=(t,w)=>{const L=[];let l="";String(t||"").split(/\s+/).forEach(x=>{const n=l?l+" "+x:x;if(l&&c.measureText(n).width>w){L.push(l);l=x;}else l=n;});if(l)L.push(l);return L;};
   const corta=(t,w)=>{t=String(t);if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…";};
   const COR={man:"#1f6fd1",dis:"#1f8a4c",ofi:"#c23a3a"},NX=88,TW=CW-NX-10,LH=19,HH=32;
-  const txt=f=>{const st=mbSt(f),m=mbAberta(f);if(st==="man")return mbObra(m)+" · "+(m.origem?m.origem+" → ":"→ ")+m.destino+(m.motorista?" · "+m.motorista:"")+" · há "+mbHa(m.saida);
+  const txt=f=>{const st=mbSt(f),m=mbAberta(f);if(st==="man")return MB_S[mbSec(f)]+" · "+mbObra(m)+" · "+(m.origem?m.origem+" → ":"→ ")+m.destino+(m.motorista?" · "+m.motorista:"")+" · há "+mbHa(m.saida);
     if(st==="ofi")return "Manutenção: "+(f.motivo||"motivo não informado")+" · há "+mbHa(f.desde);return f.posto||f.local||"Disponível";};
   ft(400,14);
-  const B=T.map(t=>{const L=mbDoTipo(t).map(f=>{const st=mbSt(f);let l=quebra(txt(f),TW);if(l.length>2)l=[l[0],corta(l.slice(1).join(" "),TW)];return{f,st,l,h:l.length*LH+9};});return{t,L,h:HH+L.reduce((a,x)=>a+x.h,0)+G};});
+  const B=GR.map(g=>{const t=g.t,L=g.L.map(f=>{const st=mbSt(f);ft(st==="man"?600:400,14);let l=quebra(txt(f),TW);if(l.length>2)l=[l[0],corta(l.slice(1).join(" "),TW)];return{f,st,l,h:l.length*LH+9};});return{t,L,h:HH+L.reduce((a,x)=>a+x.h,0)+G};});
   const tot=B.reduce((a,b)=>a+b.h,0),alvo=tot/NC,COL=[[]];let hc=0;
   B.forEach(b=>{if(COL[COL.length-1].length&&hc+b.h/2>alvo&&COL.length<NC){COL.push([]);hc=0;}COL[COL.length-1].push(b);hc+=b.h;});
   const H0=96,H=H0+Math.max(...COL.map(k=>k.reduce((a,b)=>a+b.h,0)))+10;
@@ -179,7 +182,7 @@ async function mbImagem(){if(!MB.ok)return;try{await document.fonts.ready;}catch
   const todas=MB.frotas.filter(f=>f.em_uso&&T.includes(mbSec(f))),n=mbConta(todas);let x=M;
   [[n.man,"em manobra","man"],[n.dis,n.dis===1?"disponível":"disponíveis","dis"],[n.ofi,"em manutenção","ofi"]].forEach(([v,t,k])=>{c.fillStyle=COR[k];c.beginPath();c.arc(x+6,77,6,0,7);c.fill();c.fillStyle="#12283f";ft(700,17);c.fillText(v,x+18,77);const w=c.measureText(v).width;ft(400,15);c.fillStyle="#48607a";c.fillText(t,x+24+w,77);x+=24+w+c.measureText(t).width+28;});
   COL.forEach((k,ci)=>{const x0=M+ci*(CW+G);let y=H0;
-    k.forEach(b=>{c.fillStyle="#e7eef6";c.fillRect(x0,y,CW,HH);c.fillStyle="#0b2a4a";c.fillRect(x0,y,4,HH);ft(700,17);c.fillText(MB_S[b.t],x0+14,y+HH/2);const w=c.measureText(MB_S[b.t]).width;ft(400,13.5);c.fillStyle="#48607a";c.fillText(corta(mbResumo(b.L.map(r=>r.f)),CW-w-34),x0+24+w,y+HH/2+1);y+=HH;
+    k.forEach(b=>{const gm=b.t==="Em manobra";c.fillStyle=gm?"#dcebfb":"#e7eef6";c.fillRect(x0,y,CW,HH);c.fillStyle=gm?"#1f6fd1":"#0b2a4a";c.fillRect(x0,y,4,HH);c.fillStyle="#0b2a4a";ft(700,17);c.fillText(b.t,x0+14,y+HH/2);const w=c.measureText(b.t).width;ft(400,13.5);c.fillStyle="#48607a";c.fillText(corta(mbResumo(b.L.map(r=>r.f)),CW-w-34),x0+24+w,y+HH/2+1);y+=HH;
       b.L.forEach((r,i)=>{if(i%2){c.fillStyle="#f5f8fb";c.fillRect(x0,y,CW,r.h);}c.fillStyle=COR[r.st];c.beginPath();c.arc(x0+14,y+4.5+LH/2,5.5,0,7);c.fill();
         c.fillStyle="#12283f";ft(700,16);c.fillText(r.f.numero,x0+26,y+4.5+LH/2);
         r.l.forEach((l,j)=>{ft(r.st==="man"&&j===0?600:400,14);c.fillStyle=r.st==="dis"&&!r.f.posto?"#48607a":"#12283f";c.fillText(l,x0+NX,y+4.5+LH/2+j*LH);});y+=r.h;});
