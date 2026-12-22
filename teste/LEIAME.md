@@ -7,6 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 22/12/2026: `39_manobras_a4.py` Manobras › Exportar › **Imagem em folha A4** (em pé, 2480 x 3508 px, grupos em 2 colunas, rodapé com data e legenda; a letra diminui se não couber).
 - 22/12/2026: `38_manobra_no_grupo.py` Manobras: a frota em manobra aparece na área **Em manobra** e continua no seu grupo, no alto, com a etiqueta azul "Em manobra" e o que está fazendo. Imagem e texto iguais à tela; planilha com uma linha por frota.
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
