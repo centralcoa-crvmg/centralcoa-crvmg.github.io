@@ -7,6 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 23/12/2026: `48_turno_apoio.py` Turno: área **Apoio** (stand-by, sem frota): grade só com matrícula e nome; na lista e no relatório a frota aparece como "Stand-by". Banco: área `apoio` (aplicado).
 - 23/12/2026: `47_turno_janela_hora.py` Turno: Saiu / Voltou abrem uma **janela com a hora de agora** (pode mudar) e só gravam ao Confirmar; na volta mostra quanto deu; clicar numa hora lançada abre a mesma janela com Apagar.
 - 23/12/2026: `46_turno_relatorio_resumo.py` relatório do Turno mais estreito e com **Resumo por operador** (dias, almoço e intervalo médios, vezes acima de 1 hora); planilha da vista escolhida. Simulado de 16 a 22/12/2026 gravado só na área "teste" (lancado_por = "Simulação (teste)", 278 lançamentos; apagar com delete where lancado_por = 'Simulação (teste)').
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
