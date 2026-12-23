@@ -7,6 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 23/12/2026: `46_turno_relatorio_resumo.py` relatório do Turno mais estreito e com **Resumo por operador** (dias, almoço e intervalo médios, vezes acima de 1 hora); planilha da vista escolhida. Simulado de 16 a 22/12/2026 gravado só na área "teste" (lancado_por = "Simulação (teste)", 278 lançamentos; apagar com delete where lancado_por = 'Simulação (teste)').
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
