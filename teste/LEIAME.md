@@ -7,6 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 23/12/2026 (esboço): `43_turno_operadores.py` Manobras › aba **Turno**: dia e turno (1º 06–14, 2º 14–22, 3º 22–06), operadores por área (Pipa, Prancha, Caçamba, Preparo de solo) puxados pela matrícula da lista de ativos do RH, frota opcional, "Repetir operadores" do último dia; almoço e intervalo (Saiu / Voltou, 1 hora cada) com situação, aviso quando passa de 1 hora e planilha. Banco: `supabase/manobras_turno.sql` (aplicado; tabela `manob_turno`).
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
