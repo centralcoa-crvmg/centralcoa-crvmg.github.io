@@ -119,6 +119,11 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - 23/12/2026: o tempo previsto saiu da manobra (a pedido do usuário).
 - Operador e administrador gravam; consulta acompanha. Banco: `supabase/manobras.sql`, `supabase/manobras_apontamentos.sql` e `supabase/manobras_brigada.sql`; `ambiente` separa oficial e teste.
 
+## Turno: operadores, almoço e intervalo (23/12/2026, no oficial)
+- Manobras › **Turno**: no início do turno (1º 07h–19h, 2º 19h–07h), clicar na área (Pipa, Prancha, Comboio, Caçamba, Preparo de solo) abre uma grade de 10 linhas; a matrícula puxa nome e função da lista de ativos do RH (a da Fadiga); frota opcional (no preparo, Trator). "Salvar" grava todas e avisa as que não entraram. "Repetir operadores" copia a turma do último dia do mesmo turno.
+- Almoço e intervalo, 1 hora cada: "Saiu" e "Voltou" gravam a hora; clicar na hora corrige ou apaga. Passou de 1 hora fica vermelho e avisa no canto da tela.
+- **Relatório**: período (até 400 dias), área, turno e busca; saída, volta e tempo de cada almoço e intervalo; planilha (CSV). Tudo fica gravado em `manob_turno` (`supabase/manobras_turno.sql`, `supabase/manobras_turno_lote.sql`).
+
 ## Modo TV (16/12/2026)
 - Frota › **Modo TV** abre outra janela (`?tv=1`), com tudo numa tela só, fixa, para a TV do COA (65"). Precisa estar logado; aparece para todos os perfis. F = tela cheia.
 - Manutenção no layout do Painel CTT do SIGA-MG: planilha de disponibilidade, função `supabase/tv-manutencao/` e `supabase/tv_manutencao.sql`, a cada 5 min.
