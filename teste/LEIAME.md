@@ -7,11 +7,10 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 23/12/2026: `47_turno_janela_hora.py` Turno: Saiu / Voltou abrem uma **janela com a hora de agora** (pode mudar) e só gravam ao Confirmar; na volta mostra quanto deu; clicar numa hora lançada abre a mesma janela com Apagar.
-- 23/12/2026: `46_turno_relatorio_resumo.py` relatório do Turno mais estreito e com **Resumo por operador** (dias, almoço e intervalo médios, vezes acima de 1 hora); planilha da vista escolhida. Simulado de 16 a 22/12/2026 gravado só na área "teste" (lancado_por = "Simulação (teste)", 278 lançamentos; apagar com delete where lancado_por = 'Simulação (teste)').
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
+- 23/12/2026: `46_turno_relatorio_resumo.py` e `47_turno_janela_hora.py` (no oficial, a pedido do usuário): relatório do Turno com **Detalhe** dia a dia (vista principal) e **Resumo por operador**, tabela mais estreita; Saiu / Voltou abrem a **janela com a hora de agora** para confirmar (corrigir e apagar na mesma janela). O simulado de 16 a 22/12/2026 fica só na área "teste" (lancado_por = "Simulação (teste)").
 - 23/12/2026: `48_turno_apoio.py` (no oficial, a pedido do usuário): Turno com a área **Apoio** (stand-by, sem frota; grade só com matrícula; "Stand-by" na frota e "Em stand-by" na situação).
 - 23/12/2026: `43_turno_operadores.py` e `44_turno_lote_relatorio.py` (no oficial em 23/12/2026, a pedido do usuário): Manobras › **Turno**. 1º turno 07h–19h e 2º turno 19h–07h (do dia em que começou); áreas Pipa, Prancha, Comboio, Caçamba e Preparo de solo (Trator, digitado livre); grade de 10 linhas por área (matrícula puxa nome e função da lista de ativos do RH, frota sugerida pela área, Salvar grava todas); almoço e intervalo (Saiu / Voltou, 1 hora cada, corrigir clicando na hora), aviso quando passa de 1 hora; "Repetir operadores"; **Relatório** por período (até 400 dias), área, turno e busca, com planilha. Banco: `supabase/manobras_turno.sql` e `supabase/manobras_turno_lote.sql` (aplicados; tabela `manob_turno`).
 - 23/12/2026: `45_sem_tempo_previsto.py` (no oficial, a pedido do usuário): Lançar e Alterar manobra **sem tempo previsto**; sem prazo não há "Atrasada" nem alerta de prazo.
