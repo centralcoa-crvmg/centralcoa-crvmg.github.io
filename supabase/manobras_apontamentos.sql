@@ -19,9 +19,9 @@ begin
   return jsonb_build_object('agora', now(),
     'frotas', coalesce((select jsonb_agg(to_jsonb(f) - 'ambiente' order by f.numero) from manob_frotas f where f.ambiente = p_ambiente), '[]'),
     'manobras', coalesce((select jsonb_agg(to_jsonb(m) - 'ambiente' order by m.saida desc) from manob_manobras m
-      where m.ambiente = p_ambiente and (m.encerrada_em is null or m.saida > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),400)))), '[]'),
+      where m.ambiente = p_ambiente and (m.encerrada_em is null or m.saida > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),3660)))), '[]'),
     'apontamentos', coalesce((select jsonb_agg(to_jsonb(a) - 'ambiente' order by a.inicio desc) from manob_apontamentos a
-      where a.ambiente = p_ambiente and (a.fim is null or a.inicio > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),400)))), '[]'));
+      where a.ambiente = p_ambiente and (a.fim is null or a.inicio > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),3660)))), '[]'));
 end $$;
 
 create or replace function public.molh_cont_manob_gravar(p_token text, p_ambiente text, p_acao text, p jsonb)
