@@ -5,7 +5,7 @@ create table if not exists public.manob_frotas(
   tipo text not null check (tipo in ('prancha','pipa','comboio','cacamba','imave')),
   numero text not null, modelo text, motorista text, obs text,
   em_uso boolean not null default true,
-  situacao text not null default 'disponivel' check (situacao in ('disponivel','manutencao')),
+  situacao text not null default 'disponivel' check (situacao in ('disponivel','manutencao','turno','refeicao')),
   motivo text, local text, posto text, desde timestamptz not null default now(),
   criado_por text, criado_em timestamptz not null default now());
 create unique index if not exists manob_frotas_num on public.manob_frotas(ambiente, upper(numero));
@@ -29,12 +29,16 @@ begin
   return jsonb_build_object('agora', now(),
     'frotas', coalesce((select jsonb_agg(to_jsonb(f) - 'ambiente' order by f.numero) from manob_frotas f where f.ambiente = p_ambiente), '[]'),
     'manobras', coalesce((select jsonb_agg(to_jsonb(m) - 'ambiente' order by m.saida desc) from manob_manobras m
-      where m.ambiente = p_ambiente and (m.encerrada_em is null or m.saida > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),400)))), '[]'));
+      where m.ambiente = p_ambiente and (m.encerrada_em is null or m.saida > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),400)))), '[]'),
+    'apontamentos', coalesce((select jsonb_agg(to_jsonb(a) - 'ambiente' order by a.inicio desc) from manob_apontamentos a
+      where a.ambiente = p_ambiente and (a.fim is null or a.inicio > now() - make_interval(days => least(greatest(coalesce(p_dias,30),1),400)))), '[]'));
 end $$;
 
 create or replace function public.molh_cont_manob_gravar(p_token text, p_ambiente text, p_acao text, p jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare u molh_usuarios; f manob_frotas; m manob_manobras; v_id bigint := nullif(p->>'id','')::bigint;
+  v_sit text := coalesce(nullif(p->>'situacao',''),'manutencao');
+  v_prazo int := nullif(p->>'prazo_min','')::numeric::int;
   q timestamptz := coalesce(nullif(p->>'quando','')::timestamptz, now());
   tx jsonb; k text;
 begin
@@ -45,6 +49,7 @@ begin
     tx := tx || jsonb_build_object(k, nullif(left(btrim(coalesce(p->>k,'')),200),''));
   end loop;
   if q > now() + interval '10 minutes' then raise exception 'MANOB_FUTURO'; end if;
+  if v_prazo is not null and (v_prazo < 5 or v_prazo > 2880) then raise exception 'MANOB_DADOS'; end if;
 
   if p_acao = 'frota_salvar' then
     if tx->>'numero' is null or coalesce(tx->>'tipo','') not in ('prancha','pipa','comboio','cacamba','imave') then raise exception 'MANOB_DADOS'; end if;
@@ -69,23 +74,28 @@ begin
     if exists (select 1 from manob_manobras x where x.frota_id = f.id and x.encerrada_em is null) then raise exception 'MANOB_OCUPADA'; end if;
     update manob_frotas set em_uso = not em_uso where id = f.id;
   elsif p_acao = 'frota_excluir' then
-    if exists (select 1 from manob_manobras x where x.frota_id = f.id) then raise exception 'MANOB_TEM_HISTORICO'; end if;
+    if exists (select 1 from manob_manobras x where x.frota_id = f.id) or exists (select 1 from manob_apontamentos x where x.frota_id = f.id) then raise exception 'MANOB_TEM_HISTORICO'; end if;
     delete from manob_frotas where id = f.id;
   elsif p_acao = 'parar' then
     if exists (select 1 from manob_manobras x where x.frota_id = f.id and x.encerrada_em is null) then raise exception 'MANOB_OCUPADA'; end if;
-    update manob_frotas set situacao='manutencao', motivo=tx->>'motivo', desde=q where id = f.id;
+    if v_sit not in ('manutencao','turno','refeicao') then raise exception 'MANOB_DADOS'; end if;
+    if v_sit = 'manutencao' and tx->>'motivo' is null then raise exception 'MANOB_DADOS'; end if;
+    if f.situacao <> 'disponivel' then raise exception 'MANOB_OCUPADA'; end if;
+    update manob_frotas set situacao=v_sit, motivo=tx->>'motivo', desde=q where id = f.id;
+    insert into manob_apontamentos(ambiente,frota_id,situacao,motivo,inicio,lancado_por) values (p_ambiente,f.id,v_sit,tx->>'motivo',q,u.nome);
   elsif p_acao = 'liberar' then
+    update manob_apontamentos set fim=greatest(now(),inicio), encerrado_por=u.nome where frota_id = f.id and fim is null;
     update manob_frotas set situacao='disponivel', motivo=null, desde=now() where id = f.id;
   elsif p_acao = 'lancar' then
     if tx->>'atividade' is null or tx->>'destino' is null then raise exception 'MANOB_DADOS'; end if;
     if not f.em_uso or f.situacao <> 'disponivel' or exists (select 1 from manob_manobras x where x.frota_id = f.id and x.encerrada_em is null) then raise exception 'MANOB_OCUPADA'; end if;
-    insert into manob_manobras(ambiente,frota_id,atividade,carga,origem,destino,motorista,pedido_por,obs,saida,lancado_por)
-      values (p_ambiente,f.id,tx->>'atividade',tx->>'carga',tx->>'origem',tx->>'destino',tx->>'motorista',tx->>'pedido_por',tx->>'obs',q,u.nome) returning id into v_id;
+    insert into manob_manobras(ambiente,frota_id,atividade,carga,origem,destino,motorista,pedido_por,obs,saida,prazo_min,lancado_por)
+      values (p_ambiente,f.id,tx->>'atividade',tx->>'carga',tx->>'origem',tx->>'destino',tx->>'motorista',tx->>'pedido_por',tx->>'obs',q,v_prazo,u.nome) returning id into v_id;
   elsif p_acao = 'alterar' then
     if tx->>'atividade' is null or tx->>'destino' is null then raise exception 'MANOB_DADOS'; end if;
     if m.encerrada_em is not null and q > m.encerrada_em then raise exception 'MANOB_HORA'; end if;
     update manob_manobras set atividade=tx->>'atividade', carga=tx->>'carga', origem=tx->>'origem', destino=tx->>'destino', motorista=tx->>'motorista',
-      pedido_por=tx->>'pedido_por', obs=tx->>'obs', saida=q, alterado_por=u.nome, alterado_em=now() where id = m.id;
+      pedido_por=tx->>'pedido_por', obs=tx->>'obs', saida=q, prazo_min=coalesce(v_prazo,m.prazo_min), alterado_por=u.nome, alterado_em=now() where id = m.id;
   elsif p_acao = 'encerrar' then
     if m.encerrada_em is not null then raise exception 'MANOB_JA_ENCERRADA'; end if;
     if q < m.saida then raise exception 'MANOB_HORA'; end if;
@@ -99,6 +109,7 @@ begin
   return jsonb_build_object('id', coalesce(v_id, f.id));
 exception when unique_violation then raise exception 'MANOB_OCUPADA';
 end $$;
+
 revoke all on function public.molh_cont_manob_dados(text,text,int), public.molh_cont_manob_gravar(text,text,text,jsonb) from public;
 grant execute on function public.molh_cont_manob_dados(text,text,int), public.molh_cont_manob_gravar(text,text,text,jsonb) to anon, authenticated;
 

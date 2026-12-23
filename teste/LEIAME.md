@@ -7,6 +7,9 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 23/12/2026: `40_apontamentos.py` Manobras: botão **Apontar** (troca de turno, refeição ou manutenção), bolinha amarela e botão "Voltou"; apontamentos no histórico, na contagem e no Exportar.
+- 23/12/2026: `41_prazo_manobra.py` Manobras: **tempo previsto** ao lançar; manobra vencida fica "Atrasada" em vermelho e dispara alerta (aviso na tela, som e notificação do navegador).
+- Banco das duas: `supabase/manobras_apontamentos.sql` (a aplicar).
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
