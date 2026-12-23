@@ -115,7 +115,8 @@ Perfis: **Administrador** (cadastra pontos, frotas e usuários), **Operador** (r
 - Frota › **Manobras**: frotas que fazem manobra fora da usina, em lista compacta (uma linha por frota, grupos lado a lado): **Prancha** (60521, 60524, 60530, 60543 e as Imaves 60806 e 60808), **Pipa** (60907, 60908, 60910), **Brigada** (pipa com posto: 60905 Apoio KM 90, 60909 Apoio R3, 60914 Apoio Mamona, 60915 Apoio São Paulo (Ipiaçu)), **Comboio** (61149 a 61153) e **Caçamba** (61250 a 61254). Todas começam na Base.
 - Lançar manobra tira a frota do grupo e coloca na área **Em manobra** (topo); encerrar devolve ao grupo, no local informado (brigada volta ao posto). Também: alterar, parar para manutenção e liberar, histórico com CSV, cadastro (com "Posto da brigada" na pipa) e **Exportar**: imagem compacta numa página, planilha e texto para o WhatsApp.
 - 22/12/2026: a frota em manobra fica na área Em manobra **e** no seu grupo (etiqueta "Em manobra" e o que está fazendo); a imagem exportada sai em **folha A4** em pé.
-- 23/12/2026: **Apontar** troca de turno, refeição ou manutenção; **tempo previsto** da manobra com alerta quando vence (aviso, som e notificação do navegador, com a Central aberta); **Histórico** guardado sem prazo, com período até "Tudo", busca e planilha.
+- 23/12/2026: **Apontar** troca de turno, refeição ou manutenção; **Histórico** guardado sem prazo, com período até "Tudo", busca e planilha.
+- 23/12/2026: o tempo previsto saiu da manobra (a pedido do usuário).
 - Operador e administrador gravam; consulta acompanha. Banco: `supabase/manobras.sql`, `supabase/manobras_apontamentos.sql` e `supabase/manobras_brigada.sql`; `ambiente` separa oficial e teste.
 
 ## Modo TV (16/12/2026)
