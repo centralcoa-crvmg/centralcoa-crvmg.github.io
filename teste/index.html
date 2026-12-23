@@ -3947,7 +3947,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mbal]");if
 setInterval(()=>{if(!perfil||document.hidden&&!("Notification"in window&&Notification.permission==="granted"))return;if($("#v-manobras").hidden&&!MB.salvando)mbCarregar();else mbAlertas();},60000);
 /* ===== Turno: operadores de cada área, almoço e intervalo (1 hora cada) ===== */
 Object.assign(ERROS,{TURNO_MATRICULA:"Essa matrícula não está na lista de ativos do RH.",TURNO_REPETIDO:"Esse operador já está neste turno.",TURNO_HORA:"Horário fora de ordem: a volta tem de ser depois da saída (e para apagar a saída, apague a volta antes).",TURNO_DADOS:"Preencha os campos obrigatórios.",TURNO_NAO_ACHADO:"Esse lançamento não existe mais. A lista foi atualizada."});
-const TN_A={pipa:"Pipa",prancha:"Prancha",cacamba:"Caçamba",preparo:"Preparo de solo"},TN_T={"1":"1º turno","2":"2º turno","3":"3º turno"},TN_MAX=60;
+const TN_A={pipa:"Pipa",prancha:"Prancha",comboio:"Comboio",cacamba:"Caçamba",preparo:"Preparo de solo"},TN_T={"1":"1º turno","2":"2º turno","3":"3º turno"},TN_MAX=60;
 const tnHoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());},tnTurnoAgora=()=>{const h=new Date().getHours();return h>=6&&h<14?"1":h>=14&&h<22?"2":"3";};
 const TN={dia:tnHoje(),turno:tnTurnoAgora(),linhas:[],anterior:null,ok:false,chave:"",area:"pipa",mat:"",col:null,frota:"",salvando:false,vista:"lancar",grade:null,rasc:{},rel:null,relF:{de:"",ate:"",area:"",turno:"",busca:""}};
 const tnNovaLinha=()=>({mat:"",frota:"",col:null}),tnGrade=a=>TN.rasc[a]||(TN.rasc[a]=Array.from({length:10},tnNovaLinha));

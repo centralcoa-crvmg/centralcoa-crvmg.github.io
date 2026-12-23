@@ -1,5 +1,5 @@
 """Esboço (23/12/2026, pedido do usuário). Manobras › aba **Turno**: controle dos operadores de cada área no turno, com almoço e intervalo de 1 hora cada.
-- No início do turno: escolher o dia e o turno (1º, 2º ou 3º), a área (Pipa, Prancha, Caçamba, Preparo de solo) e digitar a **matrícula**: o nome e a função vêm da lista de ativos do RH (a mesma da Fadiga). Frota é opcional. "Repetir operadores" copia a turma do mesmo turno do último dia lançado.
+- No início do turno: escolher o dia e o turno (1º, 2º ou 3º), a área (Pipa, Prancha, Comboio, Caçamba, Preparo de solo) e digitar a **matrícula**: o nome e a função vêm da lista de ativos do RH (a mesma da Fadiga). Frota é opcional. "Repetir operadores" copia a turma do mesmo turno do último dia lançado.
 - Na frente de cada operador: Almoço (Saiu / Voltou) e Intervalo (Saiu / Voltou). O botão grava a hora de agora; clicar na hora permite corrigir ou apagar.
 - Situação: "No almoço, volta às 12:40"; passou de 1 hora fica em vermelho e dispara o mesmo aviso das manobras atrasadas. Depois de voltar, mostra quanto durou.
 - Contagem no topo e planilha (CSV) do turno.
@@ -17,7 +17,7 @@ R('''  else c.innerHTML='<div id="mbQuadro"></div>';
   mbLista();}''')
 R("/* exportar o quadro: imagem, planilha e texto */",r'''/* ===== Turno: operadores de cada área, almoço e intervalo (1 hora cada) ===== */
 Object.assign(ERROS,{TURNO_MATRICULA:"Essa matrícula não está na lista de ativos do RH.",TURNO_REPETIDO:"Esse operador já está neste turno.",TURNO_HORA:"Horário fora de ordem: a volta tem de ser depois da saída (e para apagar a saída, apague a volta antes).",TURNO_DADOS:"Preencha os campos obrigatórios.",TURNO_NAO_ACHADO:"Esse lançamento não existe mais. A lista foi atualizada."});
-const TN_A={pipa:"Pipa",prancha:"Prancha",cacamba:"Caçamba",preparo:"Preparo de solo"},TN_T={"1":"1º turno","2":"2º turno","3":"3º turno"},TN_MAX=60;
+const TN_A={pipa:"Pipa",prancha:"Prancha",comboio:"Comboio",cacamba:"Caçamba",preparo:"Preparo de solo"},TN_T={"1":"1º turno","2":"2º turno","3":"3º turno"},TN_MAX=60;
 const tnHoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());},tnTurnoAgora=()=>{const h=new Date().getHours();return h>=6&&h<14?"1":h>=14&&h<22?"2":"3";};
 const TN={dia:tnHoje(),turno:tnTurnoAgora(),linhas:[],anterior:null,ok:false,chave:"",area:"pipa",mat:"",col:null,frota:"",salvando:false};
 async function tnCarregar(){if(!token)return;const ch=TN.dia+"|"+TN.turno;try{const r=await rpc("molh_cont_turno_dados",{p_token:token,p_ambiente:OC_AMBIENTE,p_dia:TN.dia,p_turno:TN.turno});if(ch!==TN.dia+"|"+TN.turno)return;TN.linhas=r.linhas||[];TN.anterior=r.anterior;TN.ok=true;TN.chave=ch;tnAlertas();}catch(e){setMsg("#mbMsg",msgErr(e),true);}if(MB.aba==="turno")tnLista();}

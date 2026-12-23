@@ -1,4 +1,6 @@
--- 23/12/2026: Turno: inclusão em lote (10 linhas por área) e relatório por período.
+-- 23/12/2026: Turno: inclusão em lote (10 linhas por área) e relatório por período; área Comboio.
+alter table public.manob_turno drop constraint if exists manob_turno_area_check;
+alter table public.manob_turno add constraint manob_turno_area_check check (area in ('pipa','prancha','comboio','cacamba','preparo'));
 create or replace function public.molh_cont_turno_gravar(p_token text, p_ambiente text, p_acao text, p jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare u molh_usuarios; c molh_colaboradores; t manob_turno; v_id bigint := nullif(p->>'id','')::bigint; v_campo text := p->>'campo';
@@ -6,7 +8,7 @@ declare u molh_usuarios; c molh_colaboradores; t manob_turno; v_id bigint := nul
 begin
   u := molh__cont_usuario(p_token, p_ambiente, true);
   if p_acao = 'incluir' then
-    if coalesce(p->>'area','') not in ('pipa','prancha','cacamba','preparo') or coalesce(p->>'turno','') not in ('1','2','3') then raise exception 'TURNO_DADOS'; end if;
+    if coalesce(p->>'area','') not in ('pipa','prancha','comboio','cacamba','preparo') or coalesce(p->>'turno','') not in ('1','2','3') then raise exception 'TURNO_DADOS'; end if;
     select * into c from molh_colaboradores where ambiente = p_ambiente and matricula = nullif(p->>'matricula','')::int;
     if c.matricula is null then raise exception 'TURNO_MATRICULA'; end if;
     insert into manob_turno(ambiente,dia,turno,area,matricula,nome,funcao,frota,lancado_por)
@@ -14,7 +16,7 @@ begin
     return jsonb_build_object('id', v_id);
   elsif p_acao = 'incluir_lote' then
     -- p.linhas = [{matricula, frota}, ...]: grava as válidas e devolve as que não entraram, com o motivo
-    if coalesce(p->>'area','') not in ('pipa','prancha','cacamba','preparo') or coalesce(p->>'turno','') not in ('1','2','3') then raise exception 'TURNO_DADOS'; end if;
+    if coalesce(p->>'area','') not in ('pipa','prancha','comboio','cacamba','preparo') or coalesce(p->>'turno','') not in ('1','2','3') then raise exception 'TURNO_DADOS'; end if;
     for l in select * from jsonb_array_elements(coalesce(p->'linhas','[]')) loop
       v_mat := nullif(regexp_replace(coalesce(l->>'matricula',''),'\D','','g'),'')::int;
       continue when v_mat is null;
@@ -39,7 +41,7 @@ begin
   select * into t from manob_turno where id = v_id and ambiente = p_ambiente for update;
   if t.id is null then raise exception 'TURNO_NAO_ACHADO'; end if;
   if p_acao = 'editar' then
-    if coalesce(p->>'area','') not in ('pipa','prancha','cacamba','preparo') then raise exception 'TURNO_DADOS'; end if;
+    if coalesce(p->>'area','') not in ('pipa','prancha','comboio','cacamba','preparo') then raise exception 'TURNO_DADOS'; end if;
     update manob_turno set area=p->>'area', frota=nullif(left(btrim(coalesce(p->>'frota','')),30),''), obs=nullif(left(btrim(coalesce(p->>'obs','')),200),''), alterado_por=u.nome, alterado_em=now() where id = t.id;
   elsif p_acao = 'marcar' then
     if v_campo not in ('alm_ini','alm_fim','int_ini','int_fim') then raise exception 'TURNO_DADOS'; end if;
