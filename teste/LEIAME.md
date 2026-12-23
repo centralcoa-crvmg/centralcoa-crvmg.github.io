@@ -7,6 +7,7 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
+- 23/12/2026: `49_turno_alerta_almoco.py` Turno: **alerta às 5h30 do início do turno** (12h30 no 1º, 00h30 no 2º) para quem está lançado e ainda não tem saída para o almoço; aviso com nomes e área, som e notificação; situação em vermelho "Sem saída para o almoço (5h30 do turno)".
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
