@@ -7,10 +7,10 @@
 - Aprovada uma mudança: aplicar o mesmo script no `index.html` oficial (`python3 teste/mudancas/NN_x.py index.html`), tirar o script de `mudancas/` e gerar o teste de novo.
 
 ## Em avaliação
-- 23/12/2026: `49_turno_alerta_almoco.py` Turno: **alerta às 5h30 do início do turno** (12h30 no 1º, 00h30 no 2º) para quem está lançado e ainda não tem saída para o almoço; aviso com nomes e área, som e notificação; situação em vermelho "Sem saída para o almoço (5h30 do turno)".
 - 17/12/2026: `36_tv_titulos.py` Modo TV: títulos dos quadros em faixa azul-marinho com letra branca e rótulos mais escuros, nas duas páginas; medidores de disponibilidade em vermelho abaixo da meta de 80%.
 
 ## Já aplicadas no oficial (scripts em `aplicadas/`)
+- 24/12/2026: `49_turno_alerta_almoco.py` (no oficial, a pedido do usuário): Turno com **alerta às 5h30 do início do turno** (12h30 no 1º, 00h30 no 2º) para quem ainda não tem saída para o almoço; aviso com nomes e área, som e notificação; situação em vermelho na lista.
 - 23/12/2026: `46_turno_relatorio_resumo.py` e `47_turno_janela_hora.py` (no oficial, a pedido do usuário): relatório do Turno com **Detalhe** dia a dia (vista principal) e **Resumo por operador**, tabela mais estreita; Saiu / Voltou abrem a **janela com a hora de agora** para confirmar (corrigir e apagar na mesma janela). O simulado de 16 a 22/12/2026 fica só na área "teste" (lancado_por = "Simulação (teste)").
 - 23/12/2026: `48_turno_apoio.py` (no oficial, a pedido do usuário): Turno com a área **Apoio** (stand-by, sem frota; grade só com matrícula; "Stand-by" na frota e "Em stand-by" na situação).
 - 23/12/2026: `43_turno_operadores.py` e `44_turno_lote_relatorio.py` (no oficial em 23/12/2026, a pedido do usuário): Manobras › **Turno**. 1º turno 07h–19h e 2º turno 19h–07h (do dia em que começou); áreas Pipa, Prancha, Comboio, Caçamba e Preparo de solo (Trator, digitado livre); grade de 10 linhas por área (matrícula puxa nome e função da lista de ativos do RH, frota sugerida pela área, Salvar grava todas); almoço e intervalo (Saiu / Voltou, 1 hora cada, corrigir clicando na hora), aviso quando passa de 1 hora; "Repetir operadores"; **Relatório** por período (até 400 dias), área, turno e busca, com planilha. Banco: `supabase/manobras_turno.sql` e `supabase/manobras_turno_lote.sql` (aplicados; tabela `manob_turno`).
